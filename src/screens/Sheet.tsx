@@ -17,6 +17,7 @@ import { ABILITY_NAMES, ABILITY_TEXT, SKILLS } from '../rules/skills';
 import { EMBLEMS } from '../theme/frames';
 import { Frame } from '../ui/frame';
 import { Btn, Deeds, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useRolling } from '../ui/kit';
+import { turnSound } from '../sound/player';
 import { openExplanation, Rich, x, xStat, type Explanation } from '../ui/explain';
 import { editor, type Edit } from './Builder';
 import { todo } from '../rules/todo';
@@ -369,7 +370,7 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
   // Only the Play tab shows every number, unless the screen is wide. The other tabs start with one short line.
   const short = !wide && !all && now !== 'play';
   // On a wide screen, a new tab starts at its top line, but the page does not move if that line is already in view.
-  const turn = (id: string) => { go(`hero/${c.id}/${id}`, true); const y = area.current?.getBoundingClientRect().top ?? 0; if (!wide) window.scrollTo(0, 0); else if (y < 0) window.scrollBy(0, y - 6); };
+  const turn = (id: string) => { if (id !== now) turnSound(); go(`hero/${c.id}/${id}`, true); const y = area.current?.getBoundingClientRect().top ?? 0; if (!wide) window.scrollTo(0, 0); else if (y < 0) window.scrollBy(0, y - 6); };
   return (
     <div className="sheet">
       {short ? (

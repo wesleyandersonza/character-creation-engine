@@ -31,6 +31,7 @@ export function Help() {
         <Fold title={<b>Rolling the dice</b>}>
         <ol><li>Choose any button with a dice sign. The dice roll over a small tray for three seconds and settle for one second.</li><li>Wait for the result, or choose the tray to see it at once.</li><li>The bright number on each die is the number that counts.</li></ol>
         <p>The dice for damage show the damage type. For example, fire damage leaves a burnt mark on the tray. More damage leaves a larger mark, and the mark then fades. A critical hit has the largest effect, and the page shakes slightly.</p>
+        <p>You can also hear the roll: the dice on the tray, a hit or a miss, and a different sound for each type of damage. If an attack misses, choose “Miss” beside the result. To turn the sound off quickly, choose the small speaker on the tray. In Settings you can also choose a softer volume. If you hear nothing on a phone, check that the phone itself is not silent.</p>
         <p>To stop all movement, choose “No movement on the page” in Settings. To hide the dice, turn off “Show the dice when they roll”.</p>
         </Fold>
         <Fold title={<b>For the Game Master</b>}>

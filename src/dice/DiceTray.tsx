@@ -3,6 +3,7 @@ import { ThemeContext } from '../theme';
 import { palette } from '../theme/palette';
 import { LAND, TOTAL } from './plan';
 import { sceneFor, type Cast } from './scene';
+import { diceSound } from '../sound/player';
 
 /** The page shakes slightly for less than half a second. */
 function shake() {
@@ -28,7 +29,7 @@ export function DiceTray({ cast, rolling, skip }: { cast: Cast; rolling: boolean
     const fit = () => {
       const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
       el.width = Math.round(w * k); el.height = Math.round(h * k); c.setTransform(k, 0, 0, k, 0, 0);
-      scene = sceneFor(cast, w, h, pal); cancelAnimationFrame(frame); step();
+      scene = sceneFor(cast, w, h, pal); if (!cast.calm) diceSound(cast.dice, scene.plan, cast.start); cancelAnimationFrame(frame); step();
     };
     const watch = new ResizeObserver(fit); watch.observe(el);
     return () => { watch.disconnect(); cancelAnimationFrame(frame); };

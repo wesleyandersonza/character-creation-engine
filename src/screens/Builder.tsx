@@ -13,6 +13,7 @@ import { ABILITIES, type Ability } from '../rules/types';
 import { allLanguages, derive, languageChoices, signed, type Derived } from '../rules/engine';
 import { fillChoices, fillImprovements, fillRaceBonus, fillSkills, finishFor, pickSpells, startingItems, suggestedScores } from '../rules/quick';
 import { Btn, Field, Fold, Foot, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
+import { turnSound } from '../sound/player';
 import { Rich, x } from '../ui/explain';
 import { ClassPicker, SubclassPicker } from './pickers';
 import { SpellChooser } from './Spells';
@@ -275,7 +276,7 @@ export function Builder({ c, step = 'class' }: { c: Character; step?: string }) 
   const missing = new Set(todo(c, d).map((t) => t.step));
   // A phone shows only the number of the step. "All steps" opens the list.
   const room = useRoom(46), [list, setList] = useState(false);
-  const to = (id: string) => { setList(false); go(`edit/${c.id}/${id}`); window.scrollTo(0, 0); };
+  const to = (id: string) => { setList(false); if (id !== now.id) turnSound(); go(`edit/${c.id}/${id}`); window.scrollTo(0, 0); };
   const edit = editor(c);
   for (const s of SKILLS) x(`skillinfo:${s.id}`, { title: s.name, what: s.text, how: `This skill uses ${ABILITY_NAMES[s.ability]}. If you are proficient in it, you add your proficiency bonus to the roll.`, see: ['proficient', 'check'] });
   return (

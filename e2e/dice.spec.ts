@@ -68,3 +68,49 @@ test.describe('without movement', () => {
     await expect(result(page)).toBeVisible(); await expect(page.locator('.tray')).toHaveCount(0);
   });
 });
+/** Writes down every sound that the page starts: its length in seconds. */
+const listen = (page: Page) => page.addInitScript(() => {
+  const w = window as unknown as { heard: number[] }, start = AudioBufferSourceNode.prototype.start; w.heard = [];
+  AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...at: number[]) { w.heard.push(this.buffer!.duration); return start.apply(this, at as [number]); };
+});
+const heard = (page: Page) => page.evaluate(() => { const w = window as unknown as { heard: number[] }, l = w.heard.map((s) => Math.round(s * 100) / 100); w.heard = []; return l; });
+/** The lengths of the sounds in src/sound/recipes.ts. */
+const LONG = { knock: 0.16, hit: 0.7, page: 0.5, tap: 0.3 };
+test.describe('sounds', () => {
+  test('the dice, a hit, a miss and the tabs have a sound', async ({ page }) => {
+    const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await listen(page); await hero(page, 'Warrior', [13, 5, 5]); await page.waitForTimeout(900); await heard(page);
+    const box = result(page), hit = page.getByRole('button', { name: /: to hit/ }).first();
+    await hit.click(); await expect(box).toContainText('d20 (13)'); await expect.poll(() => heard(page)).toContain(LONG.knock);
+    // A hit: the blow, the dice and then the sound of the damage type, which is longer than one second.
+    await page.waitForTimeout(300); await heard(page);
+    await box.getByRole('button', { name: /^Damage/ }).first().click(); await page.waitForTimeout(900);
+    const blow = await heard(page); expect(blow).toContain(LONG.hit); expect(blow).toContain(LONG.knock); expect(Math.max(...blow)).toBeGreaterThan(1);
+    await page.evaluate(() => { (window as unknown as { next: number[] }).next = [9]; });
+    await hit.click(); await expect(box).toContainText('d20 (9)'); await page.waitForTimeout(500); await heard(page);
+    await box.getByRole('button', { name: 'Miss', exact: true }).click(); await expect(box).toHaveCount(0); await expect(page.getByText('The attack misses.')).toBeVisible(); await expect.poll(() => heard(page)).toEqual([0.7]);
+    await page.getByRole('navigation', { name: 'Parts of the sheet' }).getByRole('button', { name: 'Gear' }).click(); await expect.poll(() => heard(page)).toEqual([LONG.page]);
+    // The tab that is already open stays quiet.
+    await page.getByRole('navigation', { name: 'Parts of the sheet' }).getByRole('button', { name: 'Gear' }).click(); await page.waitForTimeout(300); expect(await heard(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+  test('a person can turn the sound off beside the dice, and it stays off', async ({ page }) => {
+    await listen(page); await hero(page, 'Mage', [13]);
+    const box = result(page), hit = page.getByRole('button', { name: /: to hit/ }).first();
+    await hit.click(); await box.getByRole('button', { name: 'Turn the sound off' }).click(); await expect(box.getByRole('button', { name: 'Turn the sound on' })).toBeVisible();
+    await page.waitForTimeout(500); await page.reload(); await heard(page);
+    await hit.click(); await expect(box).toContainText('Quarterstaff'); await page.waitForTimeout(600); expect(await heard(page)).toEqual([]);
+    await page.goto('#/settings'); await expect(page.getByRole('group', { name: 'Volume' })).toHaveCount(0);
+    await page.getByText('Play sounds').click(); await expect.poll(() => heard(page)).toEqual([LONG.tap]); await expect(page.getByText('Volume')).toBeVisible();
+  });
+});
+test.describe('sounds with movement', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+  test('the clicks follow the dice, and a tap on the tray brings the landing at once', async ({ page }) => {
+    await listen(page); await hero(page, 'Warrior', [13, 5, 5]); await page.waitForTimeout(900); await heard(page);
+    const box = result(page); await page.getByRole('button', { name: /: Damage/ }).first().click(); await page.waitForTimeout(500);
+    const first = await heard(page); expect(first.filter((s) => s === LONG.knock).length).toBeGreaterThan(12); expect(first.filter((s) => s > 1)).toHaveLength(1);
+    await box.getByRole('button', { name: 'Show the result now' }).click(); await page.waitForTimeout(500);
+    const then = await heard(page); expect(then.filter((s) => s === LONG.knock).length).toBeGreaterThan(1); expect(then.filter((s) => s === LONG.knock).length).toBeLessThan(10); expect(then.filter((s) => s > 1)).toHaveLength(1);
+  });
+});

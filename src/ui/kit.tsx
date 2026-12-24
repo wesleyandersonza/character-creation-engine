@@ -11,6 +11,7 @@ import { DiceTray } from '../dice/DiceTray';
 import { looksOf } from '../dice/looks';
 import { nameOf, TOTAL, type Thrown } from '../dice/plan';
 import type { Cast } from '../dice/scene';
+import { hush as quiet, play, rollDone, rollSound, switchSound } from '../sound/player';
 
 // ---- Small shared state: messages and dice ----
 function cell<T>(value: T) {
@@ -26,7 +27,7 @@ export const hush = () => message.set(null);
 /** A message stays on the page that it opens. It closes when the person goes on to another page. */
 export const turnPage = () => { const m = message.get(); if (m?.seen) message.set(null); else if (m) message.set({ ...m, seen: true }); };
 
-export interface RollNote { roll: Roll; bonus: number; damage?: { text: string; label: string; type?: string }[]; next?: { label: string; run: () => void }; cast?: Cast; rolling?: boolean; /** What happens when the dice lie still. */ after?: () => void }
+export interface RollNote { roll: Roll; bonus: number; damage?: { text: string; label: string; type?: string }[]; next?: { label: string; run: () => void }; cast?: Cast; rolling?: boolean; /** What happens when the dice lie still. */ after?: () => void; /** The person said that the attack misses. */ missed?: boolean }
 const rolled = cell<RollNote[]>([]);
 const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let timer = 0;
@@ -36,19 +37,20 @@ export function finishRoll() {
   const [top, ...rest] = rolled.get();
   if (!top?.rolling) return;
   const cast = top.cast && { ...top.cast, start: Math.min(top.cast.start, performance.now() - TOTAL * 1000) };
-  rolled.set([{ ...top, cast, rolling: false, after: undefined }, ...rest]);
+  rolled.set([{ ...top, cast, rolling: false, after: undefined }, ...rest]); rollDone();
   top.after?.();
 }
 export const useRolling = () => !!rolled.use()[0]?.rolling;
-export const clearRolls = () => { finishRoll(); rolled.set([]); };
+export const clearRolls = () => { quiet(); finishRoll(); rolled.set([]); };
 /** Throws the dice of a roll. The result appears when they lie still, or at once if the person wants no movement. */
 function put(note: RollNote, type = '', big = false, replace = false) {
-  finishRoll();
+  quiet(); finishRoll();
   const m = message.get(); if (m && !m.undo && !m.acts) hush();
   const { roll } = note, show = getSettings().dice && roll.set.length > 0, calm = still(), looks = looksOf(type), attack = !!note.damage;
   const dice = roll.set.map((d, i): Thrown => ({ ...d, look: looks[i % looks.length], still: replace && i === 0 }));
-  const cast: Cast | undefined = show ? { dice, total: roll.total, crit: big || (attack && roll.crit === 'hit'), lucky: roll.crit === 'hit', calm, start: performance.now() } : undefined;
-  const rolling = show && !calm, old = replace ? rolled.get().slice(1) : rolled.get();
+  const how = { dice, total: roll.total, crit: big || (attack && roll.crit === 'hit'), lucky: roll.crit === 'hit' }, rolling = show && !calm;
+  if (dice.length) rollSound(how, { attack, one: roll.crit === 'miss' }, rolling);
+  const cast: Cast | undefined = show ? { ...how, calm, start: performance.now() } : undefined, old = replace ? rolled.get().slice(1) : rolled.get();
   rolled.set([{ ...note, cast, rolling, after: rolling ? note.after : undefined }, ...old.map((r) => (r.cast ? { ...r, cast: undefined } : r))].slice(0, 12));
   if (rolling) timer = window.setTimeout(finishRoll, TOTAL * 1000); else note.after?.();
 }
@@ -78,6 +80,7 @@ const UI: Record<string, string> = {
   undo: 'M8 4L3 9L8 14M3 9H14A6.5 6.5 0 0 1 14 22H9', home: 'M3 11L12 3L21 11M6 9V21H18V9M10 21V14H14V21', up: 'M4 15L12 7L20 15', down: 'M4 9L12 17L20 9', edit: 'M4 20L5 15L16 4L20 8L9 19Z', share: 'M12 15V3M7 8L12 3L17 8M5 13V21H19V13',
   settings: 'M4 7H11M17 7H20M4 17H7M13 17H20M14 4V10M10 14V20', help: 'M8.5 8.5A3.6 3.6 0 1 1 12 12.6V14.6M12 18.4V19', check: 'M4 13L9.5 18.5L20 6', add: 'M12 4V20M4 12H20', heal: 'M12 4V20M4 12H20', book: 'M5 4H18V20H7A2 2 0 0 1 5 18ZM5 18A2 2 0 0 1 7 16H18M9 8H14', page: 'M6 3H14L19 8V21H6ZM14 3V8H19M9 13H16M9 17H16', shield: 'M12 3L20 6C20 13 17 18 12 21C7 18 4 13 4 6Z', star: 'M12 3L14.6 9L21 9.6L16.2 14L17.6 20.4L12 17L6.4 20.4L7.8 14L3 9.6L9.4 9Z', search: 'M10.5 4A6.5 6.5 0 1 1 10.4 4ZM15.4 15.4L21 21',
   tent: 'M12 5L3 20H21ZM12 5L13.4 2.6M12 5L10.6 2.6M12 11L8 20M12 11L16 20', more: 'M5 12H5.1M12 12H12.1M19 12H19.1', print: 'M7 9V3H17V9M7 17H3V9H21V17H17M7 14H17V21H7Z', level: 'M5 21H19M12 17V4M6.5 9.5L12 4L17.5 9.5', copy: 'M9 9H20V20H9ZM15 9V4H4V15H9', long: 'M4 5H20M4 10H20M4 15H20M4 20H13',
+  sound: 'M4 9.5V14.5H7.5L12.5 18.5V5.5L7.5 9.5ZM15.5 9A4.4 4.4 0 0 1 15.5 15M18 6.2A8.4 8.4 0 0 1 18 17.8', mute: 'M4 9.5V14.5H7.5L12.5 18.5V5.5L7.5 9.5ZM16 9.5L21 14.5M21 9.5L16 14.5',
   person: 'M12 3A4.5 4.5 0 1 1 11.9 3ZM3.5 21C4 15 8 13.4 12 13.4C16 13.4 20 15 20.5 21',
 };
 export const Glyph = ({ name }: { name: string }) => <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={UI[name]} /></svg>;
@@ -218,6 +221,8 @@ export function NumberPad({ start = 0, children }: { start?: number; children: (
 }
 
 // ---- The result box and the message line ----
+/** Turns the sound off quickly, for example when other people talk. */
+const SoundBtn = () => { const on = useStore((s) => s.settings.sound); return <Btn className="mute" glyph={on ? 'sound' : 'mute'} aria-label={on ? 'Turn the sound off' : 'Turn the sound on'} title={on ? 'Turn the sound off' : 'Turn the sound on'} onClick={() => switchSound(!on)} />; };
 export function RollBox() {
   const list = rolled.use();
   const [all, setAll] = useState(false);
@@ -233,20 +238,23 @@ export function RollBox() {
     const r: Roll = { ...roll, id: roll.id + 0.5, d20: use, total: use + bonus, detail: `${mode === 'adv' ? 'higher' : 'lower'} of ${first} and ${second}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`, crit: use === 20 ? 'hit' : use === 1 ? 'miss' : undefined, set: [{ sides: 20, value: first, out: use !== first }, { sides: 20, value: second, out: use === first }] };
     put({ ...top, roll: r }, '', false, true);
   };
-  const plain = roll.d20 !== undefined && Number.isInteger(roll.id);
+  const plain = roll.d20 !== undefined && Number.isInteger(roll.id), open = damage && !roll.crit && !top.missed;
+  const missed = () => { play('miss'); if (!next) { clearRolls(); say('The attack misses.'); } else rolled.set([{ ...top, missed: true }, ...list.slice(1)]); };
   return (
     <section className={`rollbox ${cast?.crit && !rolling ? 'great' : ''}`} ref={box} tabIndex={-1} data-tool aria-label="Dice result">
-      {cast && <DiceTray cast={cast} rolling={!!rolling} skip={finishRoll} />}
+      {cast && <div className="tray-area"><DiceTray cast={cast} rolling={!!rolling} skip={finishRoll} /><SoundBtn /></div>}
       <div className="roll-main">
         <output key={rolling ? 'wait' : `total${roll.id}`} className={`roll-total ${rolling ? '' : `shown ${roll.crit ?? ''}`}`} aria-hidden="true">{rolling ? '…' : roll.total}</output>
         <div className="roll-text" role="status"><strong>{roll.label}</strong>{rolling ? <span>Rolling {nameOf(roll.set)}.</span> : <><span className="sr"> total {roll.total}, </span><span>{roll.detail}</span>
-          {roll.crit === 'hit' && <b>You rolled a 20{damage ? '. This is a critical hit' : ''}.</b>}{roll.crit === 'miss' && <b>You rolled a 1{damage ? '. The attack misses' : ''}.</b>}{roll.note && <span>{roll.note}</span>}</>}</div>
+          {roll.crit === 'hit' && <b>You rolled a 20{damage ? '. This is a critical hit' : ''}.</b>}{roll.crit === 'miss' && <b>You rolled a 1{damage ? '. The attack misses' : ''}.</b>}{top.missed && <b>The attack misses.</b>}{roll.note && <span>{roll.note}</span>}</>}</div>
         <Btn onClick={clearRolls}>Close</Btn>
       </div>
       <div className="row">
-        {damage?.map((d) => <Btn key={d.label} look={!rolling && roll.crit === 'miss' ? undefined : 'main'} glyph="dice" disabled={rolling} onClick={() => rollDamage(`${d.label}${roll.crit === 'hit' ? ', critical' : ''}`, d.text, roll.crit === 'hit', d.type)}>{!rolling && roll.crit === 'hit' ? `Critical damage: ${d.label}` : `Damage: ${d.label}`}</Btn>)}
+        {!top.missed && damage?.map((d) => <Btn key={d.label} look={!rolling && roll.crit === 'miss' ? undefined : 'main'} glyph="dice" disabled={rolling} onClick={() => { play('hit'); rollDamage(`${d.label}${roll.crit === 'hit' ? ', critical' : ''}`, d.text, roll.crit === 'hit', d.type); }}>{!rolling && roll.crit === 'hit' ? `Critical damage: ${d.label}` : `Damage: ${d.label}`}</Btn>)}
+        {open && <Btn disabled={rolling} onClick={missed}>Miss</Btn>}
         {next && <Btn look="main" disabled={rolling} onClick={next.run}>{next.label}</Btn>}
         {plain && <><Btn disabled={rolling} onClick={() => again('adv')}>Advantage</Btn><Btn disabled={rolling} onClick={() => again('dis')}>Disadvantage</Btn></>}
+        {!cast && <SoundBtn />}
         {list.length > 1 && <Btn look="quiet" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Hide' : 'Show'} earlier rolls</Btn>}
       </div>
       {all && <ol className="roll-old">{list.slice(1).map((r) => <li key={r.roll.id}><b>{r.roll.total}</b> {r.roll.label} <span className="soft">{r.roll.detail}</span></li>)}</ol>}

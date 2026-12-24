@@ -27,6 +27,7 @@ At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc w
 
 - The **?** button stays on the screen. Choose it, then choose any number, word or button to read an explanation in plain English. The explanation also shows how the sheet worked out the number.
 - **Dice:** the dice roll over a small tray for three seconds and settle for one second. Each damage type has its own dice and leaves its own mark. A critical hit has the largest effect. Read [docs/DICE.md](docs/DICE.md) for every combination.
+- **Sounds:** you can hear the dice on the tray, a hit or a miss, a different sound for each damage type, and a very soft page when you change tabs. You can make the sounds softer or turn them off.
 - **Look up** is at the top of every page. It is a quick reference with guides for new players, rules, classes, races, conditions, skills, items, spells, backgrounds and feats.
 - You never need to drag, hold or type in order to play. Every button is at least 48 pixels wide and high, and you can make the buttons larger in the settings.
 - The Undo button takes back your last changes.
@@ -81,6 +82,7 @@ The season and the words of the opening page are at the top of `src/ui/camp-art.
 | Folder | Contents |
 | --- | --- |
 | `src/rules` | The classes, races, spells and other rules, and the code that works out the numbers |
+| `src/sound` | The sounds, which are calculated in code. There are no sound files |
 | `src/theme` | The colours, icons and borders |
 | `src/pdf` | The code that makes the PDF files. The browser loads it only when somebody asks for a PDF |
 | `src/screens` | The pages of the app |

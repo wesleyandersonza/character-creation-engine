@@ -5,9 +5,9 @@ export interface Settings {
   size: 'normal' | 'large' | 'huge';
   text: number;
   tone: 'light' | 'dark';
-  contrast: boolean; calm: boolean; hand: 'right' | 'left'; scroll: boolean; tips: boolean; font: 'plain' | 'style'; dice: boolean;
+  contrast: boolean; calm: boolean; hand: 'right' | 'left'; scroll: boolean; tips: boolean; font: 'plain' | 'style'; dice: boolean; sound: boolean; loud: 'soft' | 'normal';
 }
-export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style', dice: true };
+export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style', dice: true, sound: true, loud: 'normal' };
 
 const ENTRY = 'csm5e:entry:', SETTINGS = 'csm5e:settings', PROFILE = 'csm5e:profile';
 /** The name of the person who uses this device, and what they do at the table. */
@@ -25,6 +25,7 @@ function readSettings(): Settings {
     if (typeof v === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = v;
   }
   if (s.tone !== 'dark') s.tone = 'light';
+  if (s.loud !== 'soft') s.loud = 'normal';
   s.text = Math.min(200, Math.max(90, s.text));
   return s;
 }

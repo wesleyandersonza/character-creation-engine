@@ -244,7 +244,8 @@ span.num { border-color: var(--hair); }
 .message, .rollbox, .explain { background: var(--panel); color: var(--ink); border: 1.5px solid var(--accent-line); border-radius: 12px; padding: .8rem .9rem; box-shadow: 0 8px 28px var(--shade), 0 1px 4px var(--shade); }
 .message { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; } .message p { flex: 1 1 11rem; } .message .row { gap: .5rem; margin-left: auto; }
 /* The dice tray. Its height stays the same during the roll, so nothing on the page moves. */
-.tray { display: block; position: relative; width: 100%; padding: 0; margin: 0 0 .75rem; overflow: hidden; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; background: radial-gradient(120% 130% at 50% 35%, var(--panel), color-mix(in srgb, var(--field), var(--accent) 16%)); box-shadow: inset 0 3px 12px var(--shade); height: min(13rem, 30dvh); }
+.tray-area { position: relative; margin: 0 0 .75rem; } .mute { min-width: var(--tap); padding-inline: 0; justify-content: center; } .tray-area .mute { position: absolute; top: 3px; right: 3px; color: var(--soft); background: transparent; border-color: transparent; border-radius: 50%; box-shadow: none; } .tray-area .mute .glyph { color: inherit; stroke: currentColor; } @media (hover: hover) { .tray-area .mute:hover { background: color-mix(in srgb, var(--panel), transparent 15%); } }
+.tray { display: block; position: relative; width: 100%; padding: 0; margin: 0; overflow: hidden; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; background: radial-gradient(120% 130% at 50% 35%, var(--panel), color-mix(in srgb, var(--field), var(--accent) 16%)); box-shadow: inset 0 3px 12px var(--shade); height: min(13rem, 30dvh); }
 .tray.some { height: min(14.5rem, 32dvh); } .tray.many { height: min(18rem, 36dvh); } .tray:disabled { cursor: default; opacity: 1; } .tray canvas { display: block; position: relative; width: 100%; height: 100%; }
 .dusk .tray { background: radial-gradient(120% 130% at 50% 35%, color-mix(in srgb, var(--field), white 8%), color-mix(in srgb, var(--field), black 12%)); }
 .tray-tip { position: absolute; inset: auto 0 .45rem; text-align: center; font-size: .85rem; color: var(--ink); pointer-events: none; opacity: .8; }
@@ -299,6 +300,8 @@ span.num { border-color: var(--hair); }
   .vitals .nums, .mini .row { grid-template-columns: minmax(0, 1fr); } .vitals .nums > *, .vitals .nums[data-n] > :nth-child(n) { grid-column: auto; }
   .card-text > *, .card-open { max-width: 100%; min-width: 0; overflow-wrap: anywhere; } .step-line { flex-wrap: wrap; } .step-line .btn { flex: 1 1 100%; }
   .topbar .glyph { display: none; } .stepper, .coins .stepper, .abil-row .stepper, .roll-main, .dialog .head, .explain .head, .row.even { flex-wrap: wrap; } .add-list li { flex-direction: column; align-items: stretch; } .btn { padding-inline: .5rem; max-width: 100%; }
+  /* The result stays in view, and its text comes on the next line. */
+  .roll-main .roll-text { order: 3; flex: 1 1 100%; } .rollbox .tray, .rollbox .tray.some, .rollbox .tray.many { height: min(9rem, 24dvh); }
   .ask-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ask { padding-right: 7px; }
 }
 
@@ -310,8 +313,8 @@ span.num { border-color: var(--hair); }
   .abil-row > :first-child { flex: 1 1 12rem; } .abil-row .field { flex: 0 1 9rem; } .abil-total { min-width: 6rem; margin-left: 0; }
   .stick { margin-inline: 0; padding-inline: 1rem; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
   /* The result of a roll is low and wide, so that it covers less of the page. */
-  .dock-info:has(.rollbox) { width: min(46rem, 100%); }
-  .rollbox:has(.tray) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 1rem; align-content: center; } .rollbox .tray { grid-row: 1 / span 4; margin: 0; align-self: center; height: min(12.5rem, 46dvh); } .rollbox .tray.some { height: min(14rem, 50dvh); } .rollbox .tray.many { height: min(17rem, 56dvh); }
+  .dock-info:has(.rollbox) { width: min(48rem, 100%); }
+  .rollbox:has(.tray) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); column-gap: 1rem; align-content: center; } .rollbox .tray-area { grid-row: 1 / span 4; margin: 0; align-self: center; } .rollbox .tray { height: min(12.5rem, 46dvh); } .rollbox .tray.some { height: min(14rem, 50dvh); } .rollbox .tray.many { height: min(17rem, 56dvh); }
   .rollbox:has(.tray) .roll-main { align-self: end; } .rollbox:has(.tray) > .row { align-self: start; }
 }
 :where(.wide) { .vitals { grid-template-columns: auto minmax(14rem, 1fr) minmax(0, 2.4fr); } .banner-act { flex: 0 1 auto; justify-content: flex-end; max-width: 27rem; } }
@@ -320,7 +323,7 @@ span.num { border-color: var(--hair); }
   .side .checks { grid-template-columns: 1fr; } .side .abilities { grid-template-columns: repeat(2, 1fr); }
 }
 /* A phone that lies on its side */
-:where(.low) { .pad { grid-template-columns: 1.1fr 1fr; column-gap: 1rem; max-width: 44rem; align-content: start; } .pad-keys { grid-row: 1 / span 3; } .pad-keys .btn, .pad-act .btn { min-height: var(--tap); } .dock-info:has(.tray) { max-height: calc(100dvh - 5.5rem); } }
+:where(.low) { .pad { grid-template-columns: 1.1fr 1fr; column-gap: 1rem; max-width: 44rem; align-content: start; } .pad-keys { grid-row: 1 / span 3; } .pad-keys .btn, .pad-act .btn { min-height: var(--tap); } .dock-info:has(.tray) { max-height: calc(100dvh - 5rem); } .rollbox:has(.tray) { grid-template-columns: minmax(0, .74fr) minmax(0, 1fr); padding-block: .6rem; } .rollbox .row { gap: .4rem; } }
 /* While the box of a roll is open, the page is longer, so that every button can move above the box. */
 .app:has(.rollbox) { padding-bottom: min(34rem, 82dvh); }
 
