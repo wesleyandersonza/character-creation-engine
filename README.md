@@ -24,6 +24,7 @@ When you open the app for the first time, you see two tents. Choose the tent of 
 **For everyone**
 
 - The **?** button stays on the screen. Choose it, then choose any number, word or button to read an explanation in plain English. The explanation also shows how the sheet worked out the number.
+- **Dice:** the dice roll over a small tray for three seconds and settle for one second. Each damage type has its own dice and leaves its own mark. A critical hit has the largest effect. Read [docs/DICE.md](docs/DICE.md) for every combination.
 - **Look up** is at the top of every page. It is a quick reference with guides for new players, rules, classes, races, conditions, skills, items, spells, backgrounds and feats.
 - You never need to drag, hold or type in order to play. Every button is at least 48 pixels wide and high, and you can make the buttons larger in the settings.
 - The Undo button takes back your last changes.

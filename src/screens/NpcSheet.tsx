@@ -31,8 +31,8 @@ export function NpcSheet({ n }: { n: Npc }) {
         <ul className="attacks">{list.map((a, i) => (
           <li className="attack" key={a.name + i}><div className="attack-name"><b>{a.name}</b><p><Rich text={a.text} /></p></div>
             {(a.hit !== undefined || a.dice) && <div className="row tight attack-go">
-              {a.hit !== undefined && <Btn look="main" glyph="dice" onClick={() => rollCheck(`${name}, ${a.name}: to hit`, a.hit!, { damage: a.dice ? [{ label: a.name, text: a.dice }] : [] })} {...x('attack')} aria-label={`${a.name}: to hit ${signed(a.hit)}`}>To hit {signed(a.hit)}</Btn>}
-              {a.dice && <Btn glyph="dice" onClick={() => rollDamage(`${name}, ${a.name}${a.type ? `, ${a.type} damage` : ''}`, a.dice!)} {...x('damage')} aria-label={`${a.name}: Damage ${nice(a.dice)}${a.type ? ` ${a.type}` : ''}`}>Damage {nice(a.dice)}{a.type ? ` ${a.type}` : ''}</Btn>}
+              {a.hit !== undefined && <Btn look="main" glyph="dice" onClick={() => rollCheck(`${name}, ${a.name}: to hit`, a.hit!, { damage: a.dice ? [{ label: a.name, text: a.dice, type: a.type }] : [] })} {...x('attack')} aria-label={`${a.name}: to hit ${signed(a.hit)}`}>To hit {signed(a.hit)}</Btn>}
+              {a.dice && <Btn glyph="dice" onClick={() => rollDamage(`${name}, ${a.name}${a.type ? `, ${a.type} damage` : ''}`, a.dice!, false, a.type)} {...x('damage')} aria-label={`${a.name}: Damage ${nice(a.dice)}${a.type ? ` ${a.type}` : ''}`}>Damage {nice(a.dice)}{a.type ? ` ${a.type}` : ''}</Btn>}
             </div>}</li>))}</ul>
       </Panel>
     );

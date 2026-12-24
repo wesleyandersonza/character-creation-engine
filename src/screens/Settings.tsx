@@ -23,6 +23,7 @@ export function SettingsScreen() {
       <Panel title="Colours and movement">
         <Pick label="Background" value={s.tone} set={(tone) => setSettings({ tone })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Soft dark' }]} />
         <Toggle on={s.contrast} set={(contrast) => setSettings({ contrast })}>Stronger contrast</Toggle>
+        <Toggle on={s.dice} set={(dice) => setSettings({ dice })}>Show the dice when they roll</Toggle>
         <Toggle on={s.calm} set={(calm) => setSettings({ calm })}>No movement on the page</Toggle>
       </Panel>
       <div className="row between"><Btn onClick={() => setSettings(DEFAULTS)}>Use the first settings again</Btn><Btn look="main" onClick={() => history.back()}>Done</Btn></div>

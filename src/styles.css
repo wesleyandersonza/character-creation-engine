@@ -217,14 +217,19 @@ footer { margin-top: 2.5rem; }
 .dock { position: fixed; z-index: 15; bottom: calc(.75rem + env(safe-area-inset-bottom)); right: .75rem; left: .75rem; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; pointer-events: none; }
 .hand-left .dock { align-items: flex-start; }
 .dock > * { pointer-events: auto; }
-.dock-info { display: grid; gap: .5rem; width: min(30rem, 100%); max-height: 62dvh; overflow: auto; overscroll-behavior: contain; }
-.dock-info:not(:has(section, .message)) { display: none; }
+.dock-info { position: relative; display: grid; gap: .5rem; width: min(30rem, 100%); max-height: 62dvh; overflow: auto; overscroll-behavior: contain; }
+.dock-info:has(.tray) { max-height: calc(100dvh - 10.5rem); } .dock-info:not(:has(section, .message)) { display: none; }
 .ask { display: flex; align-items: center; gap: .5rem; min-height: max(56px, var(--tap)); padding: 6px 1.1rem 6px 7px; border: 3px solid var(--panel); outline: 3px solid var(--accent-ink); border-radius: 99px; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .ask-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--on-accent); color: var(--accent); font-size: 26px; line-height: 1; }
 .tools { display: flex; flex-direction: row-reverse; gap: .5rem; align-items: center; } .hand-left .tools { flex-direction: row; }
 .scrollers { display: flex; gap: .5rem; } .scrollers .btn { background: var(--panel); min-width: 56px; width: min(max(56px, var(--tap)), 26vw); min-height: max(56px, var(--tap)); padding: .2rem; }
 .message, .rollbox, .explain { background: var(--panel); color: var(--ink); border: 3px solid var(--accent-ink); border-radius: 10px; padding: .85rem 1rem; box-shadow: 0 6px 28px var(--shade), 0 1px 4px var(--shade); }
 .message { display: grid; gap: .6rem; }
+/* The dice tray. Its height stays the same during the roll, so nothing on the page moves. */
+.tray { display: block; position: relative; width: 100%; padding: 0; margin: 0 0 .75rem; overflow: hidden; border: 2px solid var(--metal); border-radius: 12px; cursor: pointer; background: radial-gradient(120% 130% at 50% 35%, color-mix(in srgb, var(--field), white 25%), color-mix(in srgb, var(--field), var(--accent) 22%)); box-shadow: inset 0 3px 12px var(--shade), inset 0 0 0 4px color-mix(in srgb, var(--panel), var(--metal) 18%); height: min(13rem, 30dvh); }
+.tray.some { height: min(14.5rem, 32dvh); } .tray.many { height: min(18rem, 36dvh); } .tray:disabled { cursor: default; opacity: 1; } .tray canvas { display: block; position: relative; width: 100%; height: 100%; }
+.dusk .tray { background: radial-gradient(120% 130% at 50% 35%, color-mix(in srgb, var(--field), white 8%), color-mix(in srgb, var(--field), black 12%)); }
+.tray-tip { position: absolute; inset: auto 0 .45rem; text-align: center; font-size: .85rem; color: var(--ink); pointer-events: none; opacity: .8; }
 .roll-main { display: flex; align-items: center; gap: .9rem; margin-bottom: .6rem; } .roll-text { flex: 1; min-width: 0; display: grid; }
 .roll-total { min-width: 4rem; text-align: center; font-size: 2.6rem; font-weight: 700; line-height: 1.1; padding: .2rem .4rem; border: 3px solid var(--metal); border-radius: var(--r); background: var(--field); } .roll-total.hit { background: var(--good); color: var(--on-good); } .roll-total.miss { background: var(--bad); color: var(--on-bad); }
 .roll-old { margin: .75rem 0 0; padding-left: 0; list-style: none; } .roll-old li { padding: .3rem 0; border-top: 1px solid var(--line); }
@@ -361,6 +366,12 @@ footer { margin-top: 2.5rem; }
 .btn, .pick, .topic, .big { transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
 .choice { transition: grid-template-rows .7s ease; } .at-camp .topbar { transition: opacity .6s ease .3s, visibility .6s; }
 .fold-body, .message, .rollbox, .explain { animation: appear .22s ease; } .dialog[open] { animation: appear .25s ease; } .dialog[open]::backdrop { animation: fade .25s ease; }
+/* A critical hit: every part of the page shakes a little when the dice land. */
+.quake :is(.topbar, .banner, .vitals, .panel, .dock-info, .tools) { animation: quake .5s ease-in-out; will-change: transform; }
+@keyframes quake { 0%, 100% { transform: none; } 10% { transform: translate(0, 5px); } 26% { transform: translate(-4px, -3px); } 42% { transform: translate(3px, 2px); } 58% { transform: translate(-2px, -1.4px); } 74% { transform: translate(1.2px, .8px); } 88% { transform: translate(-.5px, -.3px); } }
+/* The total jumps up softly when the dice lie still. A critical hit also sends a ring of light out from the box. */
+.roll-total.shown { animation: shown .5s cubic-bezier(.2, 1.5, .4, 1); } @keyframes shown { from { transform: scale(.55); opacity: 0; } 45% { opacity: 1; } }
+.rollbox.great { animation: great 1.1s ease-out; } @keyframes great { from { box-shadow: 0 0 0 0 color-mix(in srgb, #f2c14e, transparent 25%), 0 6px 28px var(--shade); } to { box-shadow: 0 0 0 26px transparent, 0 6px 28px var(--shade); } }
 @keyframes appear { from { opacity: 0; transform: translateY(6px); } } @keyframes fade { from { opacity: 0; } }
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: ease; }

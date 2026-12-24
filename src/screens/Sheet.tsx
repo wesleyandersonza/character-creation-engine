@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { go } from '../app/route';
-import { undo, useStore } from '../app/store';
+import { getEntry, save, undo, useStore } from '../app/store';
 import type { Character } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { getBackground } from '../rules/backgrounds';
@@ -15,7 +15,7 @@ import { ABILITIES } from '../rules/types';
 import { ABILITY_NAMES, ABILITY_TEXT, SKILLS } from '../rules/skills';
 import { EMBLEMS } from '../theme/frames';
 import { Frame } from '../ui/frame';
-import { Btn, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useWide } from '../ui/kit';
+import { Btn, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useRolling, useWide } from '../ui/kit';
 import { openExplanation, Rich, x, xStat, type Explanation } from '../ui/explain';
 import { editor, type Edit } from './Builder';
 import { todo } from '../rules/todo';
@@ -26,6 +26,12 @@ import { PdfDialog } from './Pdf';
 import { Share } from './Share';
 
 interface P { c: Character; d: Derived; edit: Edit }
+/** Changes the character after the dice lie still. It uses the newest numbers, because the person can change the sheet while the dice roll. */
+function later(id: string, change: (c: Character) => Outcome) {
+  const now = getEntry(id);
+  if (now?.kind !== 'hero') return;
+  const o = change(now); save(o.c); say(o.say, () => undo(id));
+}
 const play = (p: P, o: Outcome, tag?: string) => { p.edit(() => o.c, tag); say(o.say, () => undo(p.c.id)); };
 /** Marks a number so that it can be explained and changed. */
 function own(p: P, term: string, s: Stat, more: Partial<Explanation> = {}) {
@@ -79,14 +85,14 @@ function Vitals(p: P) {
   );
 }
 function DeathSaves(p: P) {
-  const { c } = p;
+  const { c } = p, rolling = useRolling();
   const marks = (n: number) => <span className="pips" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i < n ? 'full' : ''} />)}</span>;
   const over = c.death.ok >= 3 || c.death.fail >= 3;
   return (
     <Panel title="Death saving throws" k="death-saves" className="alert" tip="You have 0 hit points. Roll at the start of each of your turns.">
       <div className="row"><span className="row tight" aria-label={`${c.death.ok} of 3 successes`}>Successes {marks(c.death.ok)}</span><span className="row tight" aria-label={`${c.death.fail} of 3 failures`}>Failures {marks(c.death.fail)}</span></div>
       {over ? <p><b>{c.death.ok >= 3 ? 'You are stable. You do not need to roll again.' : 'You have three failures. Talk to your GM about what happens next.'}</b></p>
-        : <Btn look="main" glyph="dice" onClick={() => { const n = die(20); play(p, deathSave(c, n)); showRoll({ id: Date.now() + 0.5, label: 'Death saving throw', total: n, detail: `d20 (${n})`, d20: n }); }}>Roll death save</Btn>}
+        : <Btn look="main" glyph="dice" disabled={rolling} onClick={() => { const n = die(20); showRoll({ id: Date.now() + 0.5, label: 'Death saving throw', total: n, detail: `d20 (${n})`, d20: n, crit: n === 20 ? 'hit' : n === 1 ? 'miss' : undefined, set: [{ sides: 20, value: n }] }, () => later(c.id, (now) => deathSave(now, n))); }}>Roll death save</Btn>}
       <Fold title="I rolled my own die"><NumberPad>{(n) => <Btn look="main" disabled={n < 1 || n > 20} onClick={() => play(p, deathSave(c, n))}>Use {n >= 1 && n <= 20 ? n : 'a number from 1 to 20'}</Btn>}</NumberPad></Fold>
       <Btn onClick={() => play(p, { c: { ...c, death: { ok: 3, fail: 0 } }, say: 'You are stable.' })} {...x('stable')}>Someone made me stable</Btn>
     </Panel>
@@ -139,14 +145,14 @@ export function FeatureCard({ f, d, spend, tag }: { f: FeatureRow; d: Derived; s
 
 // ---- Attacks and turns ----
 function Attack({ a }: { a: AttackRow }) {
-  const dmg = a.dice ? [{ label: `${a.name}${a.two ? ', one hand' : ''}`, text: a.dice }, ...(a.two ? [{ label: `${a.name}, two hands`, text: a.two }] : [])] : [];
+  const dmg = a.dice ? [{ label: `${a.name}${a.two ? ', one hand' : ''}`, text: a.dice, type: a.type }, ...(a.two ? [{ label: `${a.name}, two hands`, text: a.two, type: a.type }] : [])] : [];
   const nice = (s: string) => s.replace(/([+-])(\d+)$/, (_, q, n) => ` ${q === '-' ? '−' : '+'} ${n}`);
   return (
     <li className="attack">
       <div className="attack-name" {...x(`attack:${a.key}`, { title: a.name, what: `${a.type} damage. Range: ${a.range}.${a.note ? ` ${a.note}` : ''}`, how: 'Choose “To hit” first and tell your GM the total. If the attack hits, choose the damage button.', parts: a.hitParts, total: a.hit, see: ['attack', 'damage', 'critical'] })}><b>{a.name}</b><span className="soft">{a.type}, {a.range}</span>{a.props.length > 0 && <span className="tags"><PropTags props={a.props} /></span>}</div>
       <div className="row tight attack-go">
         <Btn look="main" glyph="dice" onClick={() => rollCheck(`${a.name}: to hit`, a.hit, { damage: dmg })} aria-label={`${a.name}: to hit ${signed(a.hit)}`}>To hit {signed(a.hit)}</Btn>
-        {dmg.map((q, i) => <Btn key={q.label} glyph="dice" onClick={() => rollDamage(`${q.label}, ${a.type.toLowerCase()} damage`, q.text)} {...x('damage')} aria-label={`${a.name}: ${i ? 'Two hands' : 'Damage'} ${nice(q.text)}`}>{i ? 'Two hands' : 'Damage'} {nice(q.text)}</Btn>)}
+        {dmg.map((q, i) => <Btn key={q.label} glyph="dice" onClick={() => rollDamage(`${q.label}, ${a.type.toLowerCase()} damage`, q.text, false, a.type)} {...x('damage')} aria-label={`${a.name}: ${i ? 'Two hands' : 'Damage'} ${nice(q.text)}`}>{i ? 'Two hands' : 'Damage'} {nice(q.text)}</Btn>)}
         {!a.dice && a.note && <span className="soft">No damage</span>}
       </div>
     </li>
@@ -230,7 +236,13 @@ function Rest(p: P) {
   const [mine, setMine] = useState<'app' | 'me'>('app');
   const count = Object.values(n).reduce((a, b) => a + b, 0);
   const done = (dice: { cls: string; rolls: number[] }[]) => { play(p, shortRest(c, dice)); setOpen(''); setN({}); };
-  const roll = () => done(d.hitDice.map((h) => ({ cls: h.cls, rolls: rollDice('Hit Dice', `${n[h.cls] || 0}d${h.die}`).dice ?? [] })).map((r) => ({ ...r, rolls: r.rolls.slice(0, n[r.cls] || 0) })));
+  const roll = () => {
+    const use = d.hitDice.filter((h) => n[h.cls]);
+    if (!use.length) return done([]);
+    const r = rollDice('Hit Dice', use.map((h) => `${n[h.cls]}d${h.die}`).join('+')), left = [...r.dice!], dice = use.map((h) => ({ cls: h.cls, rolls: left.splice(0, n[h.cls]) }));
+    if (d.mod.con) r.note = `Your Constitution bonus (${signed(d.mod.con)}) is added for each die.`;
+    setOpen(''); setN({}); showRoll(r, () => later(c.id, (now) => shortRest(now, dice)), 'healing');
+  };
   const spread = (total: number) => { let left = total, k = count; return d.hitDice.map((h) => ({ cls: h.cls, rolls: Array.from({ length: n[h.cls] || 0 }, () => { const v = Math.floor(left / k); left -= v; k -= 1; return v; }) })); };
   return (
     <Panel title="Rest" k="short-rest" className="screen-only" tip="Your GM tells you when the group can rest.">

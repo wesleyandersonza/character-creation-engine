@@ -59,7 +59,7 @@ export function useCast({ c, d, edit }: Props) {
     if (next !== c) edit(() => next);
     const dice = spellDice(s, level, d.level, d.mod[n.ability]);
     const what = (t: string) => (!t || /heal|hit points/i.test(t) ? t : / to you$/.test(t) ? t.replace(' to you', ' damage to you') : `${t} damage`);
-    const damage = dice.map((r) => ({ label: `${s.name}, ${r.dice} ${what(r.type)}`, text: r.dice }));
+    const damage = dice.map((r) => ({ label: `${s.name}, ${r.dice} ${what(r.type)}`, text: r.dice, type: r.type }));
     const total = Math.max(1, ...dice.map((r) => r.count));
     const attack = (i: number) => rollCheck(total > 1 ? `${s.name}: to hit, ${i} of ${total}` : `${s.name}: to hit`, n.hit, { damage, next: i < total ? { label: `Next attack (${i + 1} of ${total})`, run: () => attack(i + 1) } : undefined });
     const text = [`You cast ${s.name}${slot ? ` with a level ${slot.level} ${slot.kind === 'mana' ? 'mana payment' : 'slot'}` : ''}.`,
@@ -67,7 +67,7 @@ export function useCast({ c, d, edit }: Props) {
       s.conc ? `You now concentrate on this spell.${c.concentration && c.concentration !== s.name ? ` ${c.concentration} ends.` : ''}` : ''].filter(Boolean).join(' ');
     say(text, next !== c ? () => undo(c.id) : undefined, [
       ...(s.attack ? [{ label: `To hit ${signed(n.hit)}`, run: () => void attack(1) }] : []),
-      ...(!s.attack ? dice.map((r, i) => ({ label: `Roll ${r.dice} ${what(r.type)}${r.count > 1 ? ` (${r.count} times)` : ''}`, run: () => void rollDamage(damage[i].label, r.count > 1 ? Array(r.count).fill(r.dice).join('+') : r.dice) })) : []),
+      ...(!s.attack ? dice.map((r, i) => ({ label: `Roll ${r.dice} ${what(r.type)}${r.count > 1 ? ` (${r.count} times)` : ''}`, run: () => void rollDamage(damage[i].label, r.count > 1 ? Array(r.count).fill(r.dice).join('+') : r.dice, false, r.type) })) : []),
     ]);
   };
   const cast = (s: Spell, cls: string) => (s.level === 0 ? finish(s, cls) : setAsking({ s, cls }));

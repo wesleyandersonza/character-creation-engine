@@ -25,6 +25,11 @@ export function Help() {
         <ol><li>Choose “New character”. Choose a class and a level.</li><li>Choose “Make a complete character” for a quick start, or “Guide me through every choice”.</li><li>At the table, stay in the Play tab. Use “To hit” and “Damage” to attack. Choose the hit point box when you take damage or heal.</li><li>If you make a mistake, choose “Undo” at the top.</li></ol>
         <p>You can roll your own dice at any time. The app does not need its own dice to work.</p>
       </Panel>
+      <Panel title="Rolling the dice">
+        <ol><li>Choose any button with a dice sign. The dice roll over a small tray for three seconds and settle for one second.</li><li>Wait for the result, or choose the tray to see it at once.</li><li>The bright number on each die is the number that counts.</li></ol>
+        <p>The dice for damage show the damage type. For example, fire damage leaves a burnt mark on the tray. More damage leaves a larger mark, and the mark then fades. A critical hit has the largest effect, and the page shakes slightly.</p>
+        <p>To stop all movement, choose “No movement on the page” in Settings. To hide the dice, turn off “Show the dice when they roll”.</p>
+      </Panel>
       <Panel title="For the Game Master">
         <ol><li>Choose “New NPC”. Use a ready-made NPC or an empty page.</li><li>On its sheet, choose “Make another one” to add a second copy, for example Guard 2 and Guard 3. Each one has its own hit points.</li><li>Ask your players to share a file or a link, so that you can read their sheets.</li></ol>
       </Panel>

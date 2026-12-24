@@ -5,9 +5,9 @@ export interface Settings {
   size: 'normal' | 'large' | 'huge';
   text: number;
   tone: 'light' | 'dark';
-  contrast: boolean; calm: boolean; hand: 'right' | 'left'; scroll: boolean; tips: boolean; font: 'plain' | 'style';
+  contrast: boolean; calm: boolean; hand: 'right' | 'left'; scroll: boolean; tips: boolean; font: 'plain' | 'style'; dice: boolean;
 }
-export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style' };
+export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style', dice: true };
 
 const ENTRY = 'csm5e:entry:', SETTINGS = 'csm5e:settings', PROFILE = 'csm5e:profile';
 /** The real name of the person who uses this device, and what they do at the table. */
@@ -123,6 +123,7 @@ export function setSettings(s: Partial<Settings>) {
   set({ settings });
 }
 export const getProfile = () => state.profile;
+export const getSettings = () => state.settings;
 export function setProfile(profile: Profile) {
   safe(() => localStorage.setItem(PROFILE, JSON.stringify(profile)), undefined);
   set({ profile });
