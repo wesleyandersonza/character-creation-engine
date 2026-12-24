@@ -13,7 +13,19 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/almendra": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/cormorant-sc": "^5.3.1",
+    "@fontsource/el-messiri": "^5.3.1",
+    "@fontsource/germania-one": "^5.3.1",
+    "@fontsource/grenze": "^5.3.1",
+    "@fontsource/grenze-gotisch": "^5.3.1",
+    "@fontsource/metamorphous": "^5.3.1",
+    "@fontsource/philosopher": "^5.3.1",
+    "@fontsource/rokkitt": "^5.3.1",
+    "@fontsource/skranji": "^5.3.1",
+    "@fontsource/trade-winds": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,0 +1,200 @@
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { drawIcon } from '../theme/icons';
+import { x } from './explain';
+import { rollD20, rollDice, die, type Roll } from '../rules/dice';
+import { getSubclass } from '../rules/classes';
+
+// ---- Small shared state: messages and dice ----
+function cell<T>(value: T) {
+  const ls = new Set<() => void>();
+  return { get: () => value, set: (v: T) => { value = v; ls.forEach((l) => l()); }, use: () => useSyncExternalStore((l) => { ls.add(l); return () => void ls.delete(l); }, () => value) };
+}
+const message = cell<{ text: string; n: number; undo?: () => void } | null>(null);
+let count = 0;
+export const say = (text: string, undo?: () => void) => message.set({ text, n: ++count, undo });
+export const hush = () => message.set(null);
+
+export interface RollNote { roll: Roll; bonus: number; damage?: { text: string; label: string }[]; next?: { label: string; run: () => void } }
+const rolled = cell<RollNote[]>([]);
+export const clearRolls = () => rolled.set([]);
+export function rollCheck(label: string, bonus: number, more: Partial<RollNote> = {}): Roll {
+  const roll = rollD20(label, bonus);
+  rolled.set([{ roll, bonus, ...more }, ...rolled.get()].slice(0, 12));
+  return roll;
+}
+export function rollDamage(label: string, dice: string, critical = false): Roll {
+  const roll = rollDice(label, dice, critical);
+  rolled.set([{ roll, bonus: 0 }, ...rolled.get()].slice(0, 12));
+  return roll;
+}
+export function showRoll(roll: Roll, bonus = 0) { rolled.set([{ roll, bonus }, ...rolled.get()].slice(0, 12)); }
+
+// ---- Pictures ----
+export function Icon({ cls, sub, size = 48, label }: { cls: string; sub?: string; size?: number | string; label?: string }) {
+  return <svg className="icon" viewBox="0 0 64 64" width={size} height={size} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} dangerouslySetInnerHTML={{ __html: drawIcon(cls, getSubclass(cls, sub)?.id, 'currentColor', 'var(--accent-ink)') }} />;
+}
+const UI: Record<string, string> = {
+  dice: 'M12 1.8L21 7V17L12 22.2L3 17V7ZM12 6.6L7 14.8H17ZM12 6.6V2.4M7 14.8L3.4 16.8M17 14.8L20.6 16.8',
+  fight: 'M4 4L16 16M20 4L8 16M13 19L19 13M11 19L5 13M16 16L20 20M8 16L4 20', skills: 'M4 6H14M4 12H20M4 18H11M17 4V8M14 16V20',
+  powers: 'M12 2.5L14.8 9.2L21.5 12L14.8 14.8L12 21.5L9.2 14.8L2.5 12L9.2 9.2Z', spells: 'M4 4.5C7 3 10 3.4 12 5.4C14 3.4 17 3 20 4.5V19C17 17.6 14 18 12 20C10 18 7 17.6 4 19ZM12 5.4V20',
+  gear: 'M8 7V5A4 4 0 0 1 16 5V7M5.5 7H18.5L20 21H4ZM4.6 14H19.4M10 14V16.5H14V14', story: 'M5 21C10 20 16 16 20 3C11 5 6 11 5 21ZM5 21L13 11',
+  undo: 'M8 4L3 9L8 14M3 9H14A6.5 6.5 0 0 1 14 22H9', home: 'M3 11L12 3L21 11M6 9V21H18V9M10 21V14H14V21', up: 'M4 15L12 7L20 15', down: 'M4 9L12 17L20 9', edit: 'M4 20L5 15L16 4L20 8L9 19Z', share: 'M12 15V3M7 8L12 3L17 8M5 13V21H19V13',
+  settings: 'M4 7H11M17 7H20M4 17H7M13 17H20M14 4V10M10 14V20', help: 'M8.5 8.5A3.6 3.6 0 1 1 12 12.6V14.6M12 18.4V19', check: 'M4 13L9.5 18.5L20 6', add: 'M12 4V20M4 12H20', heal: 'M12 4V20M4 12H20', person: 'M12 3A4.5 4.5 0 1 1 11.9 3ZM3.5 21C4 15 8 13.4 12 13.4C16 13.4 20 15 20.5 21',
+};
+export const Glyph = ({ name }: { name: string }) => <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={UI[name]} /></svg>;
+
+// ---- Controls ----
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: 'main' | 'good' | 'bad' | 'quiet'; glyph?: string };
+export function Btn({ look, glyph, className = '', children, ...rest }: BtnProps) {
+  return <button type="button" className={`btn ${look ?? ''} ${className}`} {...rest}>{glyph && <Glyph name={glyph} />}{children && <span>{children}</span>}</button>;
+}
+export function Stepper({ label, value, set, min = -99, max = 9999, by = [1], hide, show, k }: { label: string; value: number; set: (n: number) => void; min?: number; max?: number; by?: number[]; hide?: boolean; show?: string; k?: string }) {
+  const id = useId();
+  const go = (n: number) => set(Math.min(max, Math.max(min, n)));
+  return (
+    <div className="stepper" role="group" aria-labelledby={id} {...(k ? x(k) : {})}>
+      <span id={id} className={hide ? 'sr' : 'stepper-label'}>{label}</span>
+      {[...by].reverse().map((n) => <button key={-n} type="button" className="btn step" disabled={value <= min} onClick={() => go(value - n)} aria-label={`${label}: ${n} less`}>−{n > 1 ? n : ''}</button>)}
+      <output aria-live="polite">{show ?? value}</output>
+      {by.map((n) => <button key={n} type="button" className="btn step" disabled={value >= max} onClick={() => go(value + n)} aria-label={`${label}: ${n} more`}>+{n > 1 ? n : ''}</button>)}
+    </div>
+  );
+}
+export function Field({ label, value, set, area, hint, type = 'text', k, placeholder }: { label: string; value: string; set: (s: string) => void; area?: boolean; hint?: string; type?: string; k?: string; placeholder?: string }) {
+  const id = useId();
+  const common = { id, value, placeholder, 'aria-describedby': hint ? `${id}h` : undefined };
+  return (
+    <div className="field" {...(k ? x(k) : {})}>
+      <label htmlFor={id}>{label}</label>
+      {hint && <p id={`${id}h`} className="hint">{hint}</p>}
+      {area ? <textarea {...common} rows={4} onChange={(e) => set(e.target.value)} /> : <input {...common} type={type} autoComplete="off" onChange={(e) => set(e.target.value)} />}
+    </div>
+  );
+}
+export function Select({ label, value, set, options, hint, k, hide }: { label: string; value: string; set: (s: string) => void; options: { value: string; label: string; group?: string }[]; hint?: string; k?: string; hide?: boolean }) {
+  const id = useId();
+  const groups = [...new Set(options.map((o) => o.group ?? ''))];
+  const item = (o: { value: string; label: string }) => <option key={o.value} value={o.value}>{o.label}</option>;
+  return (
+    <div className="field" {...(k ? x(k) : {})}>
+      <label htmlFor={id} className={hide ? 'sr' : undefined}>{label}</label>
+      {hint && <p id={`${id}h`} className="hint">{hint}</p>}
+      <select id={id} value={value} aria-describedby={hint ? `${id}h` : undefined} onChange={(e) => set(e.target.value)}>
+        {groups.length > 1 ? groups.map((g) => (g ? <optgroup key={g} label={g}>{options.filter((o) => o.group === g).map(item)}</optgroup> : options.filter((o) => !o.group).map(item))) : options.map(item)}
+      </select>
+    </div>
+  );
+}
+/** A row of large buttons of which one is chosen. */
+export function Pick<T extends string>({ label, value, set, options, k }: { label: string; value: T; set: (v: T) => void; options: { value: T; label: string }[]; k?: string }) {
+  const id = useId();
+  return (
+    <div className="field" role="group" aria-labelledby={id} {...(k ? x(k) : {})}>
+      <span id={id} className="label">{label}</span>
+      <div className="row">{options.map((o) => <button key={o.value} type="button" className="btn toggle" aria-pressed={o.value === value} onClick={() => set(o.value)}>{o.label}</button>)}</div>
+    </div>
+  );
+}
+export function Toggle({ on, set, children, k, disabled }: { on: boolean; set: (v: boolean) => void; children: ReactNode; k?: string; disabled?: boolean }) {
+  return <button type="button" className="btn toggle" aria-pressed={on} disabled={disabled} onClick={() => set(!on)} {...(k ? x(k) : {})}><span className="tick" aria-hidden="true">{on ? '✓' : ''}</span><span>{children}</span></button>;
+}
+
+export function Panel({ title, k, children, className = '', tip, action, id }: { title: string; k?: string; children: ReactNode; className?: string; tip?: string; action?: ReactNode; id?: string }) {
+  const hid = useId();
+  return (
+    <section className={`panel ${className}`} aria-labelledby={hid} id={id}>
+      <div className="panel-head"><h2 id={hid} {...(k ? x(k) : {})}>{title}</h2>{action}</div>
+      {tip && <p className="tip">{tip}</p>}
+      {children}
+    </section>
+  );
+}
+/** A box that opens and closes, with a large handle. */
+export function Fold({ title, children, open = false, side, k }: { title: ReactNode; children: ReactNode; open?: boolean; side?: ReactNode; k?: string }) {
+  const [is, set] = useState(open);
+  const id = useId();
+  return (
+    <div className="fold">
+      <div className="fold-head"><button type="button" className="fold-btn" aria-expanded={is} aria-controls={id} onClick={() => set(!is)} {...(k ? x(k) : {})}><Glyph name={is ? 'up' : 'down'} /><span>{title}</span></button>{side}</div>
+      <div id={id} hidden={!is} className="fold-body">{is && children}</div>
+    </div>
+  );
+}
+
+/** A window on top of the page. The page behind it cannot be used until it closes. */
+export function Dialog({ title, close, children, wide }: { title: string; close: () => void; children: ReactNode; wide?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => { const d = ref.current!; const back = document.activeElement as HTMLElement | null; if (!d.open) d.showModal(); return () => { d.close(); back?.focus?.(); }; }, []);
+  return (
+    <dialog ref={ref} className={`dialog ${wide ? 'wide' : ''}`} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); close(); }}>
+      <header><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="btn" onClick={close}>Close</button></header>
+      <div className="dialog-body">{children}</div>
+    </dialog>
+  );
+}
+
+/** Large number buttons, so that nobody needs to type. */
+export function NumberPad({ start = 0, children }: { start?: number; children: (n: number) => ReactNode }) {
+  const [n, setN] = useState(start);
+  const cap = (v: number) => Math.min(9999, Math.max(0, v));
+  return (
+    <div className="pad">
+      <output className="pad-show" aria-live="polite" aria-label="Amount">{n}</output>
+      <div className="pad-keys" role="group" aria-label="Numbers">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <Btn key={d} onClick={() => setN(cap(n * 10 + d))}>{d}</Btn>)}
+        <Btn onClick={() => setN(0)}>Clear</Btn><Btn onClick={() => setN(cap(n * 10))}>0</Btn><Btn onClick={() => setN(Math.floor(n / 10))} aria-label="Remove the last number">⌫</Btn>
+      </div>
+      <div className="row even">{[-5, -1, 1, 5].map((d) => <Btn key={d} onClick={() => setN(cap(n + d))} aria-label={d < 0 ? `${-d} less` : `${d} more`}>{d < 0 ? `−${-d}` : `+${d}`}</Btn>)}</div>
+      <div className="pad-act">{children(n)}</div>
+    </div>
+  );
+}
+
+// ---- The result box and the message line ----
+export function RollBox() {
+  const list = rolled.use();
+  const [all, setAll] = useState(false);
+  const top = list[0];
+  if (!top) return null;
+  const { roll, bonus, damage, next } = top;
+  const again = (mode: 'adv' | 'dis') => {
+    const second = die(20), first = roll.d20!, use = mode === 'adv' ? Math.max(first, second) : Math.min(first, second);
+    const r: Roll = { ...roll, id: roll.id + 0.5, d20: use, total: use + bonus, detail: `${mode === 'adv' ? 'higher' : 'lower'} of ${first} and ${second}${bonus ? ` ${bonus > 0 ? '+' : '−'} ${Math.abs(bonus)}` : ''}`, crit: use === 20 ? 'hit' : use === 1 ? 'miss' : undefined };
+    rolled.set([{ ...top, roll: r }, ...list.slice(1)]);
+  };
+  const plain = roll.d20 !== undefined && Number.isInteger(roll.id);
+  return (
+    <section className="rollbox" data-tool aria-label="Dice result">
+      <div className="roll-main">
+        <output className={`roll-total ${roll.crit ?? ''}`} aria-hidden="true">{roll.total}</output>
+        <div className="roll-text" role="status"><strong>{roll.label}</strong><span className="sr"> total {roll.total}, </span><span>{roll.detail}</span>
+          {roll.crit === 'hit' && <b>You rolled a 20{damage ? '. This is a critical hit' : ''}.</b>}{roll.crit === 'miss' && <b>You rolled a 1{damage ? '. The attack misses' : ''}.</b>}{roll.note && <span>{roll.note}</span>}</div>
+        <Btn onClick={clearRolls}>Close</Btn>
+      </div>
+      <div className="row">
+        {damage?.map((d) => <Btn key={d.label} look="main" glyph="dice" onClick={() => rollDamage(`${d.label}${roll.crit === 'hit' ? ', critical' : ''}`, d.text, roll.crit === 'hit')}>{roll.crit === 'hit' ? `Critical damage: ${d.label}` : `Damage: ${d.label}`}</Btn>)}
+        {next && <Btn look="main" onClick={next.run}>{next.label}</Btn>}
+        {plain && <><Btn onClick={() => again('adv')}>Advantage</Btn><Btn onClick={() => again('dis')}>Disadvantage</Btn></>}
+        {list.length > 1 && <Btn look="quiet" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Hide' : 'Show'} earlier rolls</Btn>}
+      </div>
+      {all && <ol className="roll-old">{list.slice(1).map((r) => <li key={r.roll.id}><b>{r.roll.total}</b> {r.roll.label} <span className="soft">{r.roll.detail}</span></li>)}</ol>}
+    </section>
+  );
+}
+export function MessageLine() {
+  const m = message.use();
+  return (
+    <div className="message-wrap" data-tool role="status">{m && (
+      <div className="message" key={m.n}><p>{m.text}</p><div className="row">{m.undo && <Btn glyph="undo" onClick={() => { const u = m.undo!; hush(); u(); }}>Undo</Btn>}<Btn onClick={hush}>OK</Btn></div></div>
+    )}</div>
+  );
+}
+export const KIND_NAMES: Record<string, [string, string]> = {
+  action: ['Action', 'action'], bonus: ['Bonus action', 'bonus-action'], reaction: ['Reaction', 'reaction'], passive: ['Always on', 'passive'], special: ['Special timing', 'special'], choice: ['Choice', 'special'],
+};
+export const KindTag = ({ kind }: { kind: string }) => <span className={`tag kind-${kind}`} {...x(KIND_NAMES[kind][1])}>{KIND_NAMES[kind][0]}</span>;
+export function useWide(px: number): boolean {
+  const q = `(min-width: ${px}px)`;
+  return useSyncExternalStore((l) => { const m = matchMedia(q); m.addEventListener('change', l); return () => m.removeEventListener('change', l); }, () => matchMedia(q).matches);
+}
