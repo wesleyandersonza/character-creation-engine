@@ -1,6 +1,6 @@
-import { Fragment } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Profile } from '../app/store';
-import { ART, CAMP, PLACE } from './camp-art';
+import { ART, CAMP, LINES, PLACE } from './camp-art';
 
 type Role = Profile['role'];
 export const ROLES: Record<Role, string> = { gm: 'Game Master', pc: 'Player Character' };
@@ -21,12 +21,41 @@ export const RoleName = ({ r }: { r: Role }) => (
 /** The clouds of the sky: which picture, how high, how many seconds they need to cross, and where they are at the start (0 to 1). */
 const SKY: [number, number, number, number][] = [[1, 4, 95, 0.62], [0, 17, 70, 0.16], [2, 30, 120, 0.42], [0, 41, 84, 0.86], [1, 53, 110, 0.05], [2, 66, 76, 0.7], [0, 76, 130, 0.33]];
 
+/** One speech bubble above a character. The bubble is only a joke for the eyes, so a screen reader does not read it. */
+const Bubble = ({ who, text }: { who: Role; text: string }) => (
+  <div className={`say ${who}`}><p key={text}>{text}</p><svg viewBox="0 0 7 5" focusable="false"><path fill="#6b5b73" d="M0 0h7v2h-1v1h-1v1h-1v1h-2v-2h-1v-1h-1z" /><path fill="#fffdf6" d="M1 0h5v1h-1v1h-1v1h-1v1h-1v-2h-1z" /></svg></div>
+);
+const STILL = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/**
+ * The conversation at the fire. At first the two characters speak in turns. After a choice, only the character at the open tent speaks.
+ * "poke" starts the next line at once. Without movement, the lines do not change.
+ */
+function Chatter({ role, poke }: { role: Role | ''; poke: number }) {
+  const [now, setNow] = useState<Role | ''>(''), at = useRef({ gm: Math.floor(Math.random() * 8), pc: Math.floor(Math.random() * 8), last: 'gm' as Role, poke });
+  const still = STILL();
+  useEffect(() => {
+    if (still) return;
+    let timer = 0;
+    const wait = (ms: number, then: () => void) => { timer = window.setTimeout(then, ms); };
+    const speak = () => {
+      const s = at.current, who: Role = role || (s.last === 'gm' ? 'pc' : 'gm');
+      s.last = who; s[who] = (s[who] + 1) % LINES[who].length;
+      setNow(who); wait(5200, () => { setNow(''); wait(500, speak); });
+    };
+    setNow(''); wait(at.current.poke !== poke ? 120 : 1000, speak); at.current.poke = poke;
+    return () => window.clearTimeout(timer);
+  }, [role, poke, still]);
+  const list: Role[] = still ? (role ? [role] : ['gm', 'pc']) : now ? [now] : [];
+  return <>{list.map((who) => <Bubble key={who} who={who} text={LINES[who][at.current[who]]} />)}</>;
+}
+
 /**
  * A camp in pixel art. The two tents are buttons. When somebody chooses a tent, the view moves closer to it: everything becomes larger,
  * the tent opens in the centre, and the other tent turns grey at the side. The picture is in layers, and far layers move less.
  * "full" is for the opening page. There the scene fills the screen, and "px" is the size of one drawn pixel. In the app, the camp is a small picture.
  */
 export function Camp({ role, choose, controls, full, px }: { role: Role | ''; choose: (r: Role) => void; controls?: string; full?: boolean; px?: number }) {
+  const [poke, setPoke] = useState(0);
   return (
     <div className={`camp ${full ? 'full' : 'small'} ${role ? `near-${role}` : ''}`} style={px ? { '--px': `${px}px` } as React.CSSProperties : undefined}>
       <div className="view" aria-hidden="true">
@@ -35,18 +64,22 @@ export function Camp({ role, choose, controls, full, px }: { role: Role | ''; ch
         <Layer of={ART.hills} className="hills" /><Layer of={ART.ground} className="land" /><Layer of={ART.earth} className="fire-art" />
         {(['gm', 'pc'] as const).map((r) => (
           <div key={r} className={`tent-art ${r} ${role === r ? 'open' : role ? 'away' : ''}`}>
-            <Layer of={ART[r].shut} at={PLACE[r]} /><Layer of={ART[r].open} at={PLACE[r]} className="open-door" /><Layer of={r === 'gm' ? ART.gmKit : ART.pcKit} className="kit" />
+            <Layer of={ART[r].shut} at={PLACE[r]} /><Layer of={ART[r].open} at={PLACE[r]} className="open-door" />
+            <svg className="layer kit" viewBox={`0 0 ${CAMP.w} ${CAMP.h}`} focusable="false">
+              <Shapes of={ART.sides[r].back} /><Shapes of={ART.sides[r].who} /><g className="blink"><Shapes of={ART.sides[r].blink} /></g>{r === 'pc' && <g className="steam"><Shapes of={ART.steam} /></g>}<Shapes of={ART.sides[r].front} />
+            </svg>
           </div>
         ))}
         <svg className="layer fire-art" viewBox={`0 0 ${CAMP.w} ${CAMP.h}`} focusable="false">
           <g transform={move(PLACE.flame)}>{ART.flames.map((f, i) => <g key={i} className="flame"><Shapes of={f} /></g>)}</g>
           <g transform={move(PLACE.fireplace)}><Shapes of={ART.fireplace} /></g>
         </svg>
+        {full && <Chatter role={role} poke={poke} />}
       </div>
       {(['gm', 'pc'] as const).map((r) => {
         const on = role === r;
         return (
-          <button key={r} type="button" className={`tent ${r} ${on ? 'open' : role ? 'away' : ''}`} aria-pressed={on} aria-expanded={controls ? on : undefined} aria-controls={controls} onClick={() => choose(r)}>
+          <button key={r} type="button" className={`tent ${r} ${on ? 'open' : role ? 'away' : ''}`} aria-pressed={on} aria-expanded={controls ? on : undefined} aria-controls={controls} onClick={() => { if (on) setPoke(poke + 1); choose(r); }}>
             <span className="sr">{r.toUpperCase()}, {ROLES[r]}</span>
           </button>
         );

@@ -4,7 +4,7 @@ This is a free, unofficial character sheet app for one-shot games set in Azeroth
 
 ## What the app does
 
-When you open the app for the first time, you see two tents. Choose the tent of the Game Master (GM) or the tent of the Player Character (PC). Then enter your name and choose **Venture forth**.
+When you open the app for the first time, you see two tents. Choose the tent of the Game Master (GM) or the tent of the Player Character (PC). Then enter your name and choose **Venture forth**. At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc who likes soup. Choose an open tent again to hear the next line. If you set the app to less movement, the lines do not change.
 
 **For players**
 

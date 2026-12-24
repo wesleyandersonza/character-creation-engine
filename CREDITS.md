@@ -12,7 +12,7 @@ A few spells in the handbook's lists are not in the open rules. For these spells
 
 ## Artwork
 
-All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`. The pixel art of the camp was also drawn for this app, and is in `src/ui/camp-art.ts`.
+All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`. The pixel art of the camp was also drawn for this app, and is in `src/ui/camp-art.ts`. Fennimore the owl, Dobb the orc and everything that they say were also made for this app. They are not characters from a game or a book.
 
 ## Fonts
 

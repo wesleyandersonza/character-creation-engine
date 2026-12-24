@@ -136,8 +136,64 @@ function earth(): Pixels {
   p.oval(88, UP + 75, 25, 9, (x, y, d) => (d > 0.82 && (x + y) % 2 ? undefined : (x * 5 + y * 3) % 11 === 0 ? soil[1] : soil[0]));
   return p;
 }
-const gmKit = () => new Pixels(CAMP.w, CAMP.h).add(scrolls, 2, UP + 52).add(map, 24, UP + 69).add(compass, 55, UP + 65).add(dividers, 11, UP + 71);
-const pcKit = () => new Pixels(CAMP.w, CAMP.h).add(bedroll, 146, UP + 58).add(pouch, 107, UP + 66).add(rations, 126, UP + 69);
+/** Two characters that were made for this app. Fennimore is an old owl who draws the maps and tells the stories. Dobb is an orc who prefers soup to dragons. */
+const INK = '#5a4a62';
+function owl(blink: boolean): Pixels {
+  const p = new Pixels(28, 34), [a, b, c, face] = ['#d9bb9d', '#c4a081', '#a98567', '#fbf1e0'], [coat, coat2, coat3] = ['#8fc3c4', '#76adb1', '#5f959b'];
+  if (!blink) {
+    // The coat, with a light front of feathers
+    p.oval(13.5, 26, 10.5, 9.5, (x, _y, d) => (d > 0.82 || x > 20 ? coat3 : x < 9 ? coat : coat2)); p.oval(13.5, 26, 5, 8.5, face);
+    for (const [x, y] of [[11, 22], [15, 22], [13, 24], [11, 26], [15, 26]]) { p.set(x, y, a); p.set(x + 1, y, a); }
+    // The head, with two tufts
+    for (let k = 0; k < 5; k++) { p.rect(5 + Math.floor(k / 2), 1 + k, 2 + k, 1, k > 2 ? a : b); p.rect(20 - Math.ceil(k / 2) - Math.floor(k / 2), 1 + k, 2 + k, 1, b); }
+    p.oval(13.5, 10.5, 9.4, 7.6, (x, y, d) => (d > 0.8 && (x > 14 || y > 13) ? c : y < 7 ? a : b));
+    p.rect(9, 18, 10, 2, '#f2b9a6'); p.rect(9, 19, 10, 1, '#e39d88'); p.rect(17, 19, 3, 4, '#f2b9a6'); p.rect(19, 20, 1, 3, '#e39d88');
+    p.outline(LINE);
+    // A quill behind the ear
+    p.line(22, 8, 26, 0, PAPER); p.line(23, 8, 27, 1, PAPER2); p.line(21, 9, 24, 4, LINE);
+  }
+  for (const x of [9, 18]) {
+    if (!blink) { p.oval(x, 10.5, 4.3, 4.3, GOLD2); p.oval(x, 10.5, 3.3, 3.3, '#fffaf0'); p.rect(x - 1, 9, 3, 3, INK); p.set(x - 1, 9, '#ffffff'); }
+    else { p.oval(x, 10.5, 3.3, 3.3, a); p.rect(x - 2, 11, 5, 1, INK); }
+  }
+  if (!blink) { p.rect(13, 9, 2, 1, GOLD2); p.rect(12, 12, 4, 2, '#f3b566'); p.rect(13, 14, 2, 1, '#d99648'); }
+  return p;
+}
+function orc(blink: boolean): Pixels {
+  const p = new Pixels(32, 36), [a, b, c] = ['#aed3c0', '#94c0ac', '#78a692'], [wool, wool2, wool3] = ['#a9bfe8', '#8fa8d8', '#768fc2'], [hat, hat2] = ['#f3ab86', '#dd8f6c'];
+  if (!blink) {
+    // A thick jumper
+    p.oval(15.5, 29, 13, 9, (x, y, d) => (d > 0.84 || x > 24 ? wool3 : (x + y) % 4 === 0 ? wool2 : wool));
+    // Ears, head and a round nose
+    for (let k = 0; k < 5; k++) { p.rect(3 + k, 12 + Math.floor(k / 2), 2, 4 - Math.floor(k / 2), k ? b : c); p.rect(27 - k, 12 + Math.floor(k / 2), 2, 4 - Math.floor(k / 2), k ? b : c); }
+    p.oval(15.5, 14.5, 8.6, 7.4, (x, y, d) => (d > 0.8 && (x > 16 || y > 17) ? c : y < 12 ? a : b)); p.rect(9, 17, 13, 3, a);
+    p.rect(14, 14, 4, 3, a); p.rect(14, 16, 4, 1, c); p.set(9, 16, '#eeb0a4'); p.set(10, 16, '#eeb0a4'); p.set(21, 16, '#eeb0a4'); p.set(22, 16, '#eeb0a4');
+    p.rect(12, 19, 8, 1, INK); p.rect(12, 17, 1, 2, '#fff8e6'); p.rect(19, 17, 1, 2, '#fff8e6');
+    // A knitted hat with a ball of wool
+    p.oval(15.5, 8.5, 8.4, 6.2, (x, y) => (y > 8 ? undefined : (x + (y % 2)) % 3 === 0 ? hat2 : hat)); p.rect(7, 8, 18, 3, '#fbe6cf'); for (let x = 8; x < 25; x += 2) p.rect(x, 8, 1, 3, '#ecccab'); p.oval(15.5, 2.5, 2.6, 2.4, '#fff3df');
+    // A striped scarf
+    for (let x = 7; x < 25; x++) p.rect(x, 21 + (x > 9 && x < 22 ? 1 : 0), 1, 3, Math.floor(x / 3) % 2 ? '#fbe49b' : '#ec9f9f');
+    p.outline(LINE);
+    // Both hands hold a bowl of soup
+    const bowl = new Pixels(18, 11); bowl.oval(8.5, 4, 6.5, 5.5, (_x, y) => (y < 3 ? undefined : y > 7 ? WOOD3 : WOOD)); bowl.rect(2, 3, 14, 1, WOOD2); bowl.rect(3, 2, 12, 1, '#f5b970'); bowl.set(6, 2, '#a6d8ae'); bowl.set(10, 2, '#fff3c9'); bowl.rect(1, 4, 3, 3, a); bowl.rect(14, 4, 3, 3, a); bowl.set(1, 6, c); bowl.set(16, 6, c);
+    p.add(bowl.outline(LINE), 7, 24); p.line(20, 25, 23, 20, WOOD2);
+  }
+  for (const x of [11, 19]) { if (!blink) { p.rect(x, 12, 2, 3, INK); p.set(x, 12, '#ffffff'); } else { p.rect(x - 1, 12, 4, 3, b); p.rect(x - 1, 14, 4, 1, INK); } }
+  return p;
+}
+const steam = () => { const p = new Pixels(CAMP.w, CAMP.h); for (const [x, y] of [[0, 0], [1, -1], [1, -2], [0, -3], [0, -4], [5, 1], [6, 0], [6, -1], [5, -2]]) p.set(137 + x, UP + 63 + y, '#ffffff'); return p; };
+const on = (...parts: [Pixels, number, number][]) => { const p = new Pixels(CAMP.w, CAMP.h); for (const [q, x, y] of parts) p.add(q, x, UP + y); return p.shapes(); };
+const wing = made(8, 7, (p) => { p.oval(3.5, 3, 2.6, 2.4, '#c4a081'); p.rect(2, 2, 2, 1, '#d9bb9d'); });
+/** Each side of the camp has things behind the character, the character, the closed eyes, and things in front. */
+const SIDES = {
+  gm: { back: on([scrolls, -1, 50]), who: on([owl(false), 23, 41]), blink: on([owl(true), 23, 41]), front: on([map, 21, 68], [wing, 23, 66], [wing, 44, 66], [compass, 55, 65], [dividers, 8, 71]) },
+  pc: { back: on([bedroll, 147, 57]), who: on([orc(false), 124, 41]), blink: on([orc(true), 124, 41]), front: on([pouch, 106, 66], [rations, 127, 70]) },
+};
+/** What the two characters say. Every line is short, so that it fits in two rows above the character on a phone. */
+export const LINES = {
+  gm: ['Are you sure about that?', 'Roll the dice, please.', 'I drew this map. Mostly.', 'The bridge is safe. I think.', 'Nobody ever reads the sign.', 'That door was closed before.', 'Good plan. Mine is better.', 'Sit down. The story begins.'],
+  pc: ['Soup first. Dragon later.', 'I carried the tent. Twice.', 'My axe is for firewood.', 'Who packed the rocks? Me.', 'I rolled a one. I fell over.', 'Is it far? My feet ask.', 'I guard the cheese.', 'Two hands. Four bags. No map.'],
+};
 function fireplace(): Pixels {
   const p = new Pixels(30, 14);
   p.line(4, 11, 24, 5, WOOD3); p.line(4, 10, 24, 4, WOOD); p.line(5, 9, 24, 3, WOOD2); p.line(5, 4, 25, 11, WOOD3); p.line(5, 3, 25, 10, WOOD); p.line(6, 3, 25, 9, WOOD2); p.outline(LINE);
@@ -156,7 +212,7 @@ function flame(step: number): Pixels {
   return p;
 }
 export const ART = {
-  clouds: clouds(), sun: sun().shapes(), stars: stars().shapes(SIDE, 160), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), gmKit: gmKit().shapes(), pcKit: pcKit().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
+  clouds: clouds(), sun: sun().shapes(), stars: stars().shapes(SIDE, 160), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), sides: SIDES, steam: steam().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
   gm: { shut: tent(GM, 'GM', false, false).shapes(), open: tent(GM, 'GM', true, false).shapes() }, pc: { shut: tent(PC, 'PC', false, true).shapes(), open: tent(PC, 'PC', true, true).shapes() },
 };
 /** Where each part goes on the ground. */

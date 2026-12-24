@@ -12,6 +12,8 @@ test.describe('the first visit', () => {
     const name = page.getByLabel('What is your real name?'), role = (n: string) => page.getByRole('region', { name: n }), forth = page.getByRole('button', { name: 'Venture forth' });
     await expect(gm).toBeVisible(); await expect(pc).toBeVisible();
     await expect(page.getByRole('button')).toHaveCount(2); await expect(name).toHaveCount(0);
+    // Without movement, both characters show one line that stays the same.
+    await expect(page.locator('.say')).toHaveCount(2);
     await check(page, 'opening page');
     await pc.click();
     await expect(pc).toHaveAttribute('aria-pressed', 'true');
@@ -114,6 +116,17 @@ test.describe('with movement on', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Sam' })).toBeVisible();
     await page.goBack(); await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
     expect(errors).toEqual([]);
+  });
+  test('the owl and the orc speak in turns, and only the one at the open tent speaks after a choice', async ({ page }) => {
+    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.goto('/');
+    const orc = page.locator('.say.pc p'), owl = page.locator('.say.gm p');
+    await expect(orc).toBeVisible(); await expect(owl).toHaveCount(0);
+    await expect(owl).toBeVisible({ timeout: 9000 }); await expect(orc).toHaveCount(0);
+    const tent = page.getByRole('button', { name: 'PC, Player Character' });
+    await tent.click(); await expect(orc).toBeVisible(); await expect(owl).toHaveCount(0);
+    const line = await orc.textContent();
+    await tent.click(); await expect(orc).toBeVisible(); await expect(orc).not.toHaveText(line!);
   });
   test('the clouds pass over the camp', async ({ page }) => {
     await page.goto('/#/welcome');

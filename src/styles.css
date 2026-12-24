@@ -283,7 +283,7 @@ footer { margin-top: 2.5rem; }
 /* Opening page */
 /* The scene fills the screen. The bar with Settings and Help appears after somebody chooses a tent. */
 .app.at-camp { padding: 0; } .at-camp .page { max-width: none; padding: 0; } .at-camp .topbar { position: absolute; z-index: 6; inset: 0 .75rem auto; } .at-camp:not(:has(.chosen)) .topbar { visibility: hidden; opacity: 0; }
-.stage { position: relative; overflow: hidden; min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; justify-items: center; padding: 4.6rem .5rem 1.5rem; background: #cfdff9; }
+.stage { position: relative; overflow: hidden; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; padding: 4.6rem .5rem 1.5rem; background: #cfdff9; }
 .dusk .stage { background: #353a63; }
 .choice { position: relative; z-index: 2; width: min(46rem, 100%); display: grid; grid-template-rows: 0fr; } .choice > div { overflow: hidden; min-height: 0; padding: 0 .75rem; } .choice.open { grid-template-rows: 1fr; }
 .choice .role { margin: .9rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem 2rem; align-items: center; animation: appear .6s ease both; }
@@ -326,6 +326,15 @@ footer { margin-top: 2.5rem; }
 .tent:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: none; } .small .tent:focus-visible { outline-offset: -4px; }
 .word { display: inline-flex; } .rest { display: inline-grid; grid-template-columns: 1fr; } .rest > span { overflow: hidden; min-width: 0; white-space: nowrap; padding-block: .12em; margin-block: -.12em; }
 .flame { opacity: 0; animation: flicker 1.35s steps(1) infinite; } .flame:nth-child(1) { opacity: 1; } .flame:nth-child(2) { animation-delay: -.9s; } .flame:nth-child(3) { animation-delay: -.45s; }
+/* The characters close their eyes now and then. */
+.blink { opacity: 0; animation: blink 4.6s steps(1) infinite; } .pc .blink { animation-duration: 5.7s; animation-delay: -2s; } @keyframes blink { 0% { opacity: 1; } 3.5%, 100% { opacity: 0; } }
+.steam { opacity: .75; animation: steam 2.4s steps(4) infinite; } @keyframes steam { from { transform: translateY(1px); opacity: .85; } to { transform: translateY(-4px); opacity: 0; } }
+/* A speech bubble stands above its character, and below the flags. All sizes are counted in drawn pixels. */
+.say { --out: 7; --in: 80; --tail: 37; --low: 53; --edge: max(calc(-1 * var(--out) * var(--px)), calc(90 * var(--px) - 50vw)); position: absolute; z-index: 2; left: var(--edge); right: calc((176 - var(--in)) * var(--px)); bottom: calc((110 - var(--low)) * var(--px)); display: grid; justify-items: center; pointer-events: none; }
+.say.pc { --tail: 36; --low: 52; left: calc((176 - var(--in)) * var(--px)); right: var(--edge); } .near-gm .say { --in: 82; --tail: 52; --low: 42; } .near-pc .say { --in: 82; --tail: 51; --low: 41; }
+@media (max-width: 22rem) { .say, .say.pc { --out: 16; --low: 57; } .near-gm .say, .near-pc .say { --low: 43; } }
+.say p { margin: 0; padding: var(--px) calc(3 * var(--px)); max-width: 100%; min-width: calc(40 * var(--px)); text-align: center; text-wrap: balance; font-weight: 700; font-size: clamp(13px, calc(5.5 * var(--px)), 26px); line-height: 1.12; color: #4a3f55; background: #fffdf6; box-shadow: 0 calc(-1 * var(--px)) #6b5b73, 0 var(--px) #6b5b73, var(--px) 0 #6b5b73, calc(-1 * var(--px)) 0 #6b5b73; animation: say .25s steps(3) both; }
+.say svg { position: absolute; top: 100%; left: calc((var(--tail) - 3.5) * var(--px) - var(--edge)); width: calc(7 * var(--px)); height: calc(5 * var(--px)); shape-rendering: crispEdges; animation: say .25s steps(3) both; } .say.pc svg { left: auto; right: calc((var(--tail) - 3.5) * var(--px) - var(--edge)); } @keyframes say { from { opacity: 0; transform: translateY(calc(3 * var(--px))); } }
 @keyframes flicker { 0% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
 .btn.go { min-width: min(16rem, 100%); font-size: 1.2rem; }
 
