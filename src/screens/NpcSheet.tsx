@@ -11,11 +11,12 @@ import { Btn, Dialog, Field, Glyph, NumberPad, Panel, rollCheck, rollDamage, say
 import { openExplanation, Rich, x } from '../ui/explain';
 import { Banner, ConditionList, Emblem, HitPointBox } from './Sheet';
 import { splitStyle } from '../theme';
+import { PdfDialog } from './Pdf';
 import { Share } from './Share';
 
 const nice = (s: string) => s.replace(/([+-])(\d+)$/, (_, q, n) => ` ${q === '-' ? '−' : '+'} ${n}`);
 export function NpcSheet({ n }: { n: Npc }) {
-  const [pad, setPad] = useState(false), [share, setShare] = useState(false);
+  const [pad, setPad] = useState(false), [share, setShare] = useState(false), [pdf, setPdf] = useState(false);
   const [cls, sub] = splitStyle(n.style);
   const put = (p: Partial<Npc>, tag?: string) => save({ ...n, ...p }, tag);
   const name = n.name || 'No name yet';
@@ -41,7 +42,7 @@ export function NpcSheet({ n }: { n: Npc }) {
       <Banner cls={cls} sub={sub} portrait={n.portrait} name={name} lines={[n.role, `${n.size} ${n.type.toLowerCase()}${n.faction ? `. ${n.faction}` : ''}.${n.cr ? ` Challenge ${n.cr}.` : ''}`]}>
         <Btn glyph="edit" onClick={() => go(`npc/${n.id}/edit`)}>Edit</Btn>
         <Btn onClick={() => { const c = { ...copyOf(n), hpNow: n.hp, tempHp: 0, conditions: [] }; const m = n.name.match(/^(.*?)(?: (\d+))?$/)!; c.name = `${m[1]} ${Number(m[2] ?? 1) + 1}`; save(c); go(`npc/${c.id}`); say(`You made ${c.name}. It has full hit points.`); }}>Make another one</Btn>
-        <Btn glyph="share" onClick={() => setShare(true)}>Share</Btn><Btn onClick={() => window.print()}>Print</Btn>
+        <Btn glyph="share" onClick={() => setShare(true)}>Share</Btn><Btn glyph="page" onClick={() => setPdf(true)}>Export PDF</Btn>
       </Banner>
       <section className="vitals" aria-label="Main numbers">
         <button type="button" className="plain-btn" onClick={() => openExplanation('ac')} {...x('ac')}><Emblem cls={cls} label="Armour Class" big>{n.ac}</Emblem></button>
@@ -72,6 +73,7 @@ export function NpcSheet({ n }: { n: Npc }) {
       {pad && <Dialog title="Change hit points" close={() => setPad(false)}><p>{name} has <b>{n.hpNow} of {n.hp}</b> hit points{n.tempHp ? ` and ${n.tempHp} temporary` : ''}. Enter the amount, then choose what happened.</p>
         <NumberPad>{(v) => <><Btn look="bad" disabled={!v} onClick={() => { const q = npcDamage(n, v); act(q, `${name} takes ${v} damage.${q.hpNow === 0 ? ' It falls.' : ''}`); }}>Damage{v ? ` ${v}` : ''}</Btn><Btn look="good" disabled={!v} onClick={() => act(npcHeal(n, v), `${name} regains hit points.`)}>Heal{v ? ` ${v}` : ''}</Btn><Btn disabled={!v} onClick={() => act({ ...n, tempHp: Math.max(n.tempHp, v) }, `${name} has temporary hit points.`)}>Temporary{v ? ` ${v}` : ''}</Btn></>}</NumberPad>
         <Btn onClick={() => act({ ...n, hpNow: n.hp }, 'Everything is healed.')}>Heal everything</Btn></Dialog>}
+      {pdf && <PdfDialog e={n} close={() => setPdf(false)} />}
       {share && <Share e={n} close={() => setShare(false)} />}
     </div>
   );

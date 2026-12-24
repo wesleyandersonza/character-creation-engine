@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { go } from '../app/route';
-import { save } from '../app/store';
+import { getProfile, save } from '../app/store';
 import { blankCharacter } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { quickHero, suggestedScores } from '../rules/quick';
@@ -15,12 +15,14 @@ export function NewHero() {
   const [name, setName] = useState('');
   const def = cls ? getClass(cls) : undefined;
   const lvl = Math.min(level, def?.maxLevel ?? 20);
+  // A player's own characters carry their real name. A GM fills in the name of the player.
+  const me = getProfile(), player = me?.role === 'pc' ? me.name : '';
   const quick = () => {
-    const c = quickHero(cls, sub, lvl, race || undefined, name);
+    const c = { ...quickHero(cls, sub, lvl, race || undefined, name), player };
     save(c); say(`${c.name} is ready to play. Choose Edit to change anything.`); go(`hero/${c.id}/play`);
   };
   const guided = () => {
-    const c = { ...blankCharacter(), name: name.trim(), classes: [{ id: cls, level: lvl, sub: lvl >= def!.subclassLevel ? sub : undefined }], race: race || 'human', base: suggestedScores(cls) };
+    const c = { ...blankCharacter(), name: name.trim(), player, classes: [{ id: cls, level: lvl, sub: lvl >= def!.subclassLevel ? sub : undefined }], race: race || 'human', base: suggestedScores(cls) };
     save(c); go(`edit/${c.id}/race`);
   };
   return (

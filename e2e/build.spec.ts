@@ -32,7 +32,8 @@ test('guided character: every step works and passes the checks', async ({ page }
 
 test('the look of the sheet follows the class and subclass', async ({ page }) => {
   await quick(page, 'Warrior', 'Arms', 3);
-  const border = () => page.locator('.banner').evaluate((e) => getComputedStyle(e).borderImageSource);
+  const frame = page.locator('.banner svg.frame'), border = () => frame.innerHTML();
+  await expect(frame.locator('path').first()).toBeAttached();
   const first = await border();
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByRole('button', { name: /^Fury/ }).click();

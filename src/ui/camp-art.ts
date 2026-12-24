@@ -1,0 +1,158 @@
+import { Pixels } from './pixel';
+
+/** The camp on the opening page and on the menu: a fire, a tent for the GM and a tent for the PC, each with its equipment. */
+export const CAMP = { w: 176, h: 110 };
+/** The place of the tents on the grass, and the space that is drawn outside the view for when it moves closer. */
+const UP = 14, SIDE = 30;
+const LINE = '#6b5b73', WOOD = '#b98d68', WOOD2 = '#d9b48d', WOOD3 = '#8f6b4f', PAPER = '#fdf3dc', PAPER2 = '#ecdcb9', GOLD = '#f2cf7d', GOLD2 = '#d9ad58', ROSE = '#ec9f9f', BLUE = '#9fbcec';
+interface Cloth { light: string; main: string; deep: string; trim: string }
+const GM: Cloth = { light: '#dcd5f8', main: '#bdb3ee', deep: '#9c91d8', trim: '#f2cf7d' }, PC: Cloth = { light: '#cdeccf', main: '#a6d8ae', deep: '#7fbb90', trim: '#f4b8a4' };
+const LETTERS: Record<string, string[]> = {
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'], M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'], C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+};
+
+/** One tent. The roof goes to the left. The tent of the PC is the same shape in a mirror, with its own pattern and flag. */
+export const TENT = { w: 62, h: 62 };
+function tent(k: Cloth, word: string, open: boolean, flip: boolean): Pixels {
+  const p = new Pixels(TENT.w, TENT.h), cx = 38, top = 18, base = 59, n = base - top;
+  for (let i = 0; i <= n; i++) {
+    const y = top + i, half = Math.round(i * 0.5), outer = Math.round(14 + ((i - 3) / (n - 5)) * 19);
+    // The side of the roof, with stripes that follow the slope
+    if (i >= 3) for (let x = cx - outer; x < cx - half; x++) {
+      const t = (cx - half - x) / (outer - half), low = base - 3 * t;
+      if (y > low) continue;
+      const band = Math.floor(t * 4.99);
+      p.set(x, y, y > low - 1 ? k.deep : band % 2 ? k.main : k.deep);
+    } else for (let x = cx - Math.round(i * 4.7); x < cx; x++) p.set(x, y, k.deep);
+    // The front
+    for (let x = cx - half; x <= cx + half; x++) { const e = half - Math.abs(x - cx); p.set(x, y, e < 2 ? k.main : e < 3 ? k.deep : k.light); }
+    const door = Math.round((i - 11) * 0.36);
+    if (i >= 11) for (let x = cx - door; x <= cx + door; x++) {
+      const a = Math.abs(x - cx), gap = open ? door - Math.max(1, Math.round((i - 11) * 0.09)) - (i > 26 ? 1 : 0) : i > 24 ? Math.round((i - 24) * 0.09) : 0;
+      if (a <= gap && open) { const glow = (a / 10) ** 2 + ((i - 27) / 17) ** 2; p.set(x, y, glow < 0.28 ? '#fff3c9' : glow < 0.72 ? '#fde0a0' : '#f4c083'); }
+      else if (a <= gap) p.set(x, y, '#80708c');
+      else p.set(x, y, open ? (a === door ? k.deep : k.main) : a === 0 ? LINE : a === door ? k.deep : (x + 40) % 4 === 0 ? k.main : k.light);
+    }
+  }
+  if (word === 'GM') for (const [x, y] of [[21, 30], [14, 43], [22, 47], [18, 37]]) { p.set(x, y, GOLD); if (y !== 37) { p.set(x - 1, y, GOLD); p.set(x + 1, y, GOLD); p.set(x, y - 1, GOLD); p.set(x, y + 1, GOLD); } }
+  else { p.rect(14, 41, 7, 6, PC.trim); for (const [x, y] of [[13, 40], [21, 40], [13, 47], [21, 47]]) p.set(x, y, LINE); p.rect(17, 41, 1, 6, '#e39d88'); p.rect(14, 44, 7, 1, '#e39d88'); }
+  if (open) { p.rect(cx, top + 14, 1, 3, LINE); p.rect(cx - 1, top + 17, 3, 4, '#fff8dd'); p.rect(cx - 1, top + 17, 3, 1, GOLD2); p.rect(cx - 1, top + 21, 3, 1, GOLD2); }
+  p.line(cx - 3, top - 4, cx, top + 1, WOOD); p.line(cx + 3, top - 4, cx, top + 1, WOOD);
+  // The flag. It flies towards the fire on both tents.
+  p.rect(cx, 1, 1, top - 1, WOOD3);
+  p.rect(cx + 1, 2, 17, 10, k.trim); p.rect(cx + 1, 11, 17, 1, word === 'GM' ? GOLD2 : '#dc8f7d');
+  p.outline(LINE);
+  p.line(cx - 1, top + 4, cx - 20, base, LINE); p.line(cx + 1, top + 4, cx + 20, base, LINE);
+  p.set(cx, 0, GOLD);
+  const out = new Pixels(TENT.w, TENT.h).add(p, 0, 0, flip), left = flip ? TENT.w - 1 - cx - 17 : cx + 1;
+  // Letters go on last, so that a mirror does not turn them around.
+  [...word].forEach((c, i) => out.sprite(LETTERS[c], { '#': '#5a4a62' }, left + 3 + i * 6, 3));
+  return out;
+}
+
+const made = (w: number, h: number, draw: (p: Pixels) => void) => { const p = new Pixels(w, h); draw(p); return p.outline(LINE); };
+const scrolls = made(24, 26, (p) => {
+  const roll = (x: number, y: number, h: number, c: string) => { p.rect(x, y, 4, h, PAPER); p.rect(x + 3, y, 1, h, PAPER2); p.rect(x, y, 4, 1, PAPER2); p.set(x + 1, y, LINE); p.rect(x, y + 5, 4, 2, c); };
+  roll(4, 5, 14, ROSE); roll(9, 1, 16, BLUE); roll(14, 4, 14, GOLD);
+  p.line(4, 14, 3, 18, WOOD3); p.outline(LINE);
+  p.rect(2, 13, 19, 11, WOOD); p.rect(2, 13, 19, 5, WOOD2); p.rect(3, 13, 17, 1, '#ecd0ae'); p.rect(2, 18, 19, 1, WOOD3); p.rect(2, 23, 19, 1, WOOD3);
+  p.rect(10, 16, 3, 4, GOLD); p.set(11, 18, WOOD3);
+});
+const map = made(32, 17, (p) => {
+  p.rect(3, 2, 26, 13, PAPER); p.rect(1, 1, 3, 15, PAPER2); p.rect(28, 1, 3, 15, PAPER2); p.rect(2, 1, 1, 15, PAPER); p.rect(29, 1, 1, 15, PAPER); p.rect(4, 14, 24, 1, PAPER2);
+  p.sprite(['.ggg....', 'gggggg..', 'ggggggg.', '..ggggg.', '...gg...'], { g: '#b9dcae' }, 5, 3); p.sprite(['..^...', '.^^^..', '^^.^^^'], { '^': '#a893b6' }, 13, 3);
+  p.line(20, 2, 18, 7, '#a9cdea'); p.line(18, 7, 21, 14, '#a9cdea'); p.line(21, 2, 19, 7, '#a9cdea'); p.line(19, 7, 22, 14, '#a9cdea');
+  for (const [x, y] of [[7, 11], [9, 12], [11, 11], [13, 10], [15, 11], [17, 10], [20, 9], [22, 8]]) p.set(x, y, '#d9797c');
+  p.sprite(['x.x', '.x.', 'x.x'], { x: '#d9696e' }, 24, 5);
+});
+const compass = made(13, 14, (p) => { p.oval(6, 7.5, 5.2, 5.2, GOLD); p.oval(6, 7.5, 4, 4, PAPER); p.rect(5, 1, 3, 1, GOLD2); p.line(6, 7, 8, 5, '#d9696e'); p.line(6, 8, 4, 10, '#7f9fd6'); p.set(6, 7, LINE); p.set(7, 6, '#d9696e'); });
+const dividers = made(13, 16, (p) => { p.line(6, 4, 2, 14, GOLD2); p.line(6, 4, 10, 14, GOLD2); p.line(6, 5, 3, 12, GOLD); p.line(6, 5, 9, 12, GOLD); p.rect(5, 2, 3, 3, GOLD); p.rect(4, 9, 5, 1, GOLD2); p.set(6, 1, GOLD2); });
+const bedroll = made(29, 16, (p) => {
+  const [a, b, c] = ['#f6c6b4', '#f9dccf', '#e3a08d'];
+  for (let y = 2; y < 14; y++) for (let x = y < 4 || y > 11 ? 3 : 2; x < 22; x++) p.set(x, y, y < 5 ? b : y > 10 ? c : a);
+  for (const x of [6, 14]) { p.rect(x, 2, 2, 12, WOOD); p.rect(x, 2, 1, 12, WOOD2); p.rect(x, 7, 2, 2, GOLD); }
+  p.oval(21.5, 7.5, 5.9, 6.2, c); p.oval(21.5, 7.5, 4.9, 5.2, b); p.oval(21.5, 7.5, 3.4, 3.7, c); p.oval(21.5, 7.5, 2.4, 2.6, b); p.rect(21, 7, 2, 2, c);
+});
+const pouch = made(22, 18, (p) => {
+  p.oval(8, 11.5, 6.4, 5.2, WOOD2); p.oval(8.6, 12.4, 5.4, 4, WOOD); p.oval(6, 10, 2.2, 2, '#ecd0ae'); p.rect(5, 5, 7, 2, ROSE); p.rect(4, 2, 9, 3, WOOD2); p.set(6, 2, WOOD); p.set(9, 2, WOOD); p.rect(4, 1, 2, 1, WOOD2); p.rect(8, 1, 2, 1, WOOD2); p.rect(12, 1, 1, 1, WOOD2);
+  p.outline(LINE);
+  p.rect(14, 14, 6, 2, GOLD); p.rect(15, 13, 4, 1, '#fae6ad'); p.rect(14, 16, 6, 1, GOLD2); p.rect(16, 10, 4, 2, GOLD); p.rect(16, 10, 4, 1, '#fae6ad');
+});
+const rations = made(38, 18, (p) => {
+  // A cloth with bread, cheese and an apple
+  for (let y = 11; y < 17; y++) for (let x = 2 + (16 - y) / 2; x < 36 - (16 - y) / 2; x++) p.set(x, y, (Math.floor(x / 2) + Math.floor(y / 2)) % 2 ? '#fbeeee' : '#f3bcbc');
+  const loaf = new Pixels(16, 10); loaf.oval(7.5, 5, 6.4, 3.9, '#e0ad74'); loaf.oval(7, 4, 5.2, 2.5, '#f0cb98'); for (const x of [4, 7, 10]) loaf.line(x, 2, x + 1, 4, '#c98f58'); p.add(loaf.outline(LINE), 2, 4);
+  const cheese = new Pixels(13, 10); for (let i = 0; i < 6; i++) cheese.rect(1 + Math.max(0, 5 - i * 2), 2 + i, 10 - Math.max(0, 5 - i * 2), 1, '#fbe49b'); cheese.rect(1, 5, 10, 4, '#f5d16f'); cheese.rect(1, 5, 10, 1, '#fdf0bf'); cheese.rect(3, 6, 2, 2, '#dcb14f'); cheese.set(8, 7, '#dcb14f'); p.add(cheese.outline(LINE), 15, 5);
+  const apple = new Pixels(10, 11); apple.oval(4.5, 6, 3.6, 3.3, '#ea8f8f'); apple.rect(2, 4, 2, 2, '#f7bdbd'); apple.rect(4, 1, 1, 2, WOOD3); apple.rect(5, 1, 2, 1, '#8fc58f'); p.add(apple.outline(LINE), 26, 5);
+});
+
+const pine = (h: number, far = false) => {
+  const q = new Pixels(21, h + 6), [a, b, c, line] = far ? ['#d9ebe2', '#cde3d8', '#c0dacd', '#adcbbd'] : ['#d6ebda', '#bfdfc8', '#a9cfb6', '#8fb39d'];
+  for (let i = 0; i < h; i++) { const half = Math.min(9, Math.floor((i % 8) * 0.6 + Math.floor(i / 8) * 2)); for (let k = -half; k <= half; k++) q.set(10 + k, 1 + i, k < -half / 3 ? a : k > half / 2 ? c : b); }
+  q.rect(9, h + 1, 3, 3, '#cdb399');
+  return q.outline(line);
+};
+const wide = () => new Pixels(CAMP.w + 2 * SIDE, CAMP.h + 6);
+const plant = (p: Pixels, trees: [number, number, number][], far = false) => trees.forEach(([x, base, h]) => p.add(pine(h, far), SIDE + x - 10, base - h - 4));
+/** Hills and small trees, far away. */
+function hills(): Pixels {
+  const p = wide(), line = (x: number, k: number) => (k ? 56 + 4 * Math.sin(x / 19 + 1) + 2 * Math.sin(x / 8) : 47 + 7 * Math.sin(x / 31 + 2.2) + 2 * Math.sin(x / 11));
+  for (const k of [0, 1]) {
+    if (k) plant(p, [[34, 58, 14], [44, 56, 18], [84, 60, 15], [94, 61, 19], [124, 57, 14], [133, 58, 18], [-8, 58, 16], [186, 58, 16]], true);
+    for (let x = 0; x < p.w; x++) for (let y = Math.round(line(x, k)); y < 80; y++) p.set(x, y, y - line(x, k) < 1 ? ['#c6dcd9', '#bcd9c6'][k] : ['#d8e8e6', '#cfe6d5'][k]);
+  }
+  return p;
+}
+/** The grass, with trees behind the tents. */
+function ground(): Pixels {
+  const p = wide(), grass = ['#dcefd2', '#cde7c1', '#bbdbaf'], edge = (x: number) => Math.round(UP + 52 + 1.5 * Math.sin(x / 13) + Math.sin(x / 5));
+  for (let x = 0; x < p.w; x++) for (let y = edge(x); y < p.h; y++) { const d = (y - UP - 52) / 44; p.set(x, y, y === edge(x) ? '#a9cf9f' : (x * 3 + y * 5) % 7 < 2 && d > 0.18 ? grass[1] : d > 0.86 || (d > 0.78 && (x + y) % 2) ? grass[1] : grass[0]); }
+  plant(p, [[-14, UP + 61, 31], [13, UP + 60, 28], [69, UP + 58, 32], [108, UP + 59, 27], [163, UP + 60, 32], [190, UP + 61, 28]]);
+  for (const [x, y] of [[58, 84], [120, 85], [48, 66], [131, 67], [97, 62], [76, 63], [30, 88], [148, 90], [-12, 72], [-6, 86], [184, 74], [190, 88], [88, 92]]) { p.set(SIDE + x, UP + y, '#8fbf88'); p.set(SIDE + x + 2, UP + y, '#8fbf88'); p.set(SIDE + x + 1, UP + y + 1, '#8fbf88'); }
+  for (const [x, y, c] of [[62, 80, '#f5b8c4'], [116, 80, '#c9b8f0'], [66, 66, '#fbe49b'], [111, 66, '#f5b8c4'], [80, 90, '#c9b8f0'], [-9, 78, '#f5b8c4'], [186, 80, '#fbe49b'], [102, 91, '#fbe49b']] as [number, number, string][]) { const a = SIDE + x, b = UP + y; p.set(a, b - 1, c); p.set(a - 1, b, c); p.set(a + 1, b, c); p.set(a, b + 1, c); p.set(a, b, '#fff6d8'); }
+  return p;
+}
+function clouds(): Pixels {
+  const p = wide();
+  for (const [x, y] of [[6, 5], [136, 9], [-22, 17], [180, 20]]) { const q = new Pixels(34, 14); q.oval(10, 9, 6, 4, '#ffffff'); q.oval(17, 7, 6, 5.4, '#ffffff'); q.oval(23, 9, 5, 3.6, '#ffffff'); q.rect(5, 11, 22, 1, '#e2e4f6'); p.add(q.outline('#cfd3ee'), SIDE + x, y); }
+  p.oval(SIDE + 88, 16, 6.4, 6.4, '#fdf0c4'); p.oval(SIDE + 87, 15, 4, 4, '#fff8df');
+  return p;
+}
+/** Stars, for the dark background. */
+function stars(): Pixels {
+  const p = wide();
+  for (const [x, y] of [[8, 24], [22, 6], [39, 30], [47, 9], [64, 21], [76, 5], [101, 27], [112, 7], [128, 32], [140, 5], [156, 28], [170, 6], [58, 36], [118, 39]]) { p.set(SIDE + x, y, '#fff3c9'); if (x % 3 === 0) for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(SIDE + x + i, y + k, '#a9a5d6'); }
+  return p;
+}
+/** The bare earth around the fire. */
+function earth(): Pixels {
+  const p = new Pixels(CAMP.w, CAMP.h), soil = ['#ecdcc3', '#dfcaa9'];
+  p.oval(88, UP + 75, 25, 9, (x, y, d) => (d > 0.82 && (x + y) % 2 ? undefined : (x * 5 + y * 3) % 11 === 0 ? soil[1] : soil[0]));
+  return p;
+}
+const gmKit = () => new Pixels(CAMP.w, CAMP.h).add(scrolls, 2, UP + 52).add(map, 24, UP + 69).add(compass, 55, UP + 65).add(dividers, 11, UP + 71);
+const pcKit = () => new Pixels(CAMP.w, CAMP.h).add(bedroll, 146, UP + 58).add(pouch, 107, UP + 66).add(rations, 126, UP + 69);
+function fireplace(): Pixels {
+  const p = new Pixels(30, 14);
+  p.line(4, 11, 24, 5, WOOD3); p.line(4, 10, 24, 4, WOOD); p.line(5, 9, 24, 3, WOOD2); p.line(5, 4, 25, 11, WOOD3); p.line(5, 3, 25, 10, WOOD); p.line(6, 3, 25, 9, WOOD2); p.outline(LINE);
+  for (const [x, y] of [[1, 6], [4, 9], [9, 10], [14, 10], [19, 10], [24, 8], [26, 5]]) { const s = new Pixels(6, 5); s.rect(1, 1, 3, 3, '#d3cfdb'); s.rect(1, 1, 2, 1, '#eae7ef'); s.rect(1, 3, 3, 1, '#b0abbc'); p.add(s.outline(LINE), x - 1, y - 1); }
+  return p;
+}
+/** Three pictures of the flames. The app shows them one after another. */
+function flame(step: number): Pixels {
+  const p = new Pixels(24, 26), layers = [['#ef8f6b', 8.2, 20], ['#f9b56b', 6.2, 15], ['#fde08d', 4.2, 10.5], ['#fff6d2', 2.2, 5.5]] as [string, number, number][];
+  for (const [c, wide, high] of layers) for (let i = 0; i < high; i++) {
+    const t = i / high, half = wide * Math.sin(Math.PI * Math.min(1, 0.28 + (1 - t) * 0.72) * 0.62) * (1 - t ** 2.4), bend = Math.sin(t * 3.4 + step * 2.1) * t * 2.6;
+    for (let x = -Math.round(half); x <= Math.round(half); x++) p.set(12 + bend + x, 25 - i, c);
+  }
+  p.outline('#c9705a');
+  for (const [x, y] of [[[5, 7], [19, 3]], [[18, 8], [6, 2]], [[4, 3], [17, 5]]][step]) p.set(x, y, '#f9b56b');
+  return p;
+}
+export const ART = {
+  clouds: clouds().shapes(SIDE), stars: stars().shapes(SIDE), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), gmKit: gmKit().shapes(), pcKit: pcKit().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
+  gm: { shut: tent(GM, 'GM', false, false).shapes(), open: tent(GM, 'GM', true, false).shapes() }, pc: { shut: tent(PC, 'PC', false, true).shapes(), open: tent(PC, 'PC', true, true).shapes() },
+};
+/** Where each part goes on the ground. */
+export const PLACE = { gm: [9, UP + 7], pc: [CAMP.w - 9 - TENT.w, UP + 7], fireplace: [73, UP + 68], flame: [76, UP + 47] } as const;

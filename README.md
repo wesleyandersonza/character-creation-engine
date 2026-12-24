@@ -4,25 +4,31 @@ This is a free, unofficial character sheet app for one-shot games set in Azeroth
 
 ## What the app does
 
+When you open the app for the first time, it asks for your name and your role. Choose the tent of the Game Master (GM) or the tent of the Player Character (PC) to read what you can do, and then choose **Venture forth**.
+
 **For players**
 
 - Make a complete character in a few choices, or follow a guide through every choice.
 - Use all 12 classes and 37 subclasses of the handbook, from level 1 to level 20.
 - Attack, cast spells, take damage, heal and rest with large buttons.
 - Save characters on your own device. Share them with a file or a link.
+- Export a character sheet as a PDF with boxes that you can type in. You can also print it and write by hand.
 
 **For Game Masters**
 
 - Make NPCs (non-player characters) from a list of ready-made people and creatures, or from an empty page.
 - Change every number, and add attacks and traits.
 - Make more copies of one NPC. Each copy has its own hit points.
+- Export an NPC as a PDF with one page.
 
 **For everyone**
 
 - The **?** button stays on the screen. Choose it, then choose any number, word or button to read an explanation in plain English. The explanation also shows how the sheet worked out the number.
+- **Look up** is at the top of every page. It is a quick reference with guides for new players, rules, classes, races, conditions, skills, items, spells, backgrounds and feats.
 - You never need to drag, hold or type in order to play. Every button is at least 48 pixels wide and high, and you can make the buttons larger in the settings.
 - The Undo button takes back your last changes.
-- Each class has its own border, shapes, colours and heading font. Each subclass has its own icon, colour and small sign in the border.
+- Each class has its own border, shapes, colours and heading font. Each subclass has its own icon, colour and small sign in the border. The app draws each border for the exact size of its box, so the pattern has no gaps.
+- The colours are soft pastels on a very light grey page. The text has enough contrast to read easily, but it is never pure black on white.
 - The settings change the text size, the contrast, the background, the heading font and the side of the tools.
 
 ## How to publish the app
@@ -38,7 +44,7 @@ After a few minutes, the app is at `https://wesleyandersonza.github.io/character
 
 ## Where characters are saved
 
-The app saves characters in the browser, on the device. It does not send them anywhere. If you clear the browser data, the characters are lost, so the app reminds you to save a backup file.
+The app saves your name and your characters in the browser, on the device. It does not send them anywhere. If you clear the browser data, the characters are lost, so the app reminds you to save a backup file.
 
 ## How to run the app on your own computer
 
@@ -56,7 +62,7 @@ These commands check the app:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Tests the rules, the saving of characters and the colour contrast of every style |
+| `npm test` | Tests the rules, the saving of characters, the quick reference, the PDF files, the borders and the colour contrast of every style |
 | `npm run e2e` | Tests the app in a browser, on a phone size and a desktop size, with accessibility checks. Run `npx playwright install chromium` once before the first test |
 | `npm run build` | Makes the finished app in the `dist` folder |
 | `npm run build:single` | Makes one HTML file in the `dist-single` folder that you can open without a server |
@@ -68,8 +74,9 @@ These commands check the app:
 | --- | --- |
 | `src/rules` | The classes, races, spells and other rules, and the code that works out the numbers |
 | `src/theme` | The colours, icons and borders |
+| `src/pdf` | The code that makes the PDF files. The browser loads it only when somebody asks for a PDF |
 | `src/screens` | The pages of the app |
-| `src/ui` | The shared buttons and the **?** explanations |
+| `src/ui` | The shared buttons, the **?** explanations and the pixel art of the camp |
 | `docs` | Notes about unclear parts of the handbook |
 
 Read [docs/HANDBOOK-NOTES.md](docs/HANDBOOK-NOTES.md) to see how the app handles places where the handbook disagrees with itself. Read [CREDITS.md](CREDITS.md) for the sources and licences.

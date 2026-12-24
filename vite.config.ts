@@ -10,10 +10,10 @@ export default defineConfig(({ mode }) => ({
     react(),
     ...(mode === 'single' ? [viteSingleFile()] : [VitePWA({
       registerType: 'autoUpdate', injectRegister: false,
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,svg,png,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,woff,svg,png,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
       manifest: {
         name: 'Azeroth Character Sheets', short_name: 'Azeroth Sheets', description: 'Character sheets and NPCs for one-shot games.', lang: 'en-GB',
-        start_url: './', scope: './', display: 'standalone', background_color: '#dfe5ea', theme_color: '#dfe5ea',
+        start_url: './', scope: './', display: 'standalone', background_color: '#f7f7f7', theme_color: '#f7f7f7',
         icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
       },
     })]),

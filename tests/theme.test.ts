@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../src/rules/classes';
 import { contrast, palette, SUB_TONE } from '../src/theme/palette';
-import { EMBLEMS, frameSvg, HEADINGS, PIPS } from '../src/theme/frames';
+import { drawFrame, EMBLEMS, frameSvg, HEADINGS, PIPS } from '../src/theme/frames';
+import { parse } from '../src/theme/draw';
 import { CLASS_ICONS, drawIcon, SUB_ICONS } from '../src/theme/icons';
 
 const styles = CLASSES.flatMap((c) => [[c.id, undefined] as const, ...c.subclasses.map((s) => [c.id, s.id] as const)]);
@@ -13,24 +15,38 @@ describe('styles', () => {
     }
   });
   it('gives every subclass a sheet of its own', () => {
-    const looks = styles.map(([c, s]) => frameSvg(c, s, palette(c, s, 'match'), 'main'));
+    const looks = styles.map(([c, s]) => frameSvg(c, s, palette(c, s, 'light'), 'main', 900, 300, 40, 'x'));
     expect(new Set(looks).size).toBe(styles.length);
     expect(new Set(styles.map(([c, s]) => drawIcon(c, s, '#000', '#fff'))).size).toBe(styles.length);
   });
-  it.each(['light', 'dark', 'match'] as const)('is easy to read in %s mode', (tone) => {
+  it.each(['light', 'dark'] as const)('is easy to read, but not harsh, in %s mode', (tone) => {
     for (const strong of [false, true]) for (const [c, s] of [...styles, ['app', undefined] as const]) {
       const p = palette(c, s, tone, strong), name = `${c}/${s ?? ''} ${tone} ${strong}`;
       for (const bg of [p.panel, p.field, p.page]) {
-        expect(contrast(p.ink, bg), `${name} ink`).toBeGreaterThanOrEqual(strong ? 12 : 8);
+        expect(contrast(p.ink, bg), `${name} ink`).toBeGreaterThanOrEqual(strong ? 12 : 7);
         expect(contrast(p.soft, bg), `${name} soft`).toBeGreaterThanOrEqual(strong ? 7 : 4.5);
+        if (!strong) expect(contrast(p.ink, bg), `${name} is gentle`).toBeLessThanOrEqual(11);
       }
       expect(contrast(p.accentInk, p.panel), `${name} accent text`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.accentInk, p.page), `${name} accent on the page`).toBeGreaterThanOrEqual(3);
-      expect(contrast(p.onAccent, p.accent), `${name} button`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.onMain, p.main), `${name} heading`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.onGood, p.good), `${name} heal`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.onBad, p.bad), `${name} damage`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.accentInk, p.page), `${name} accent on the page`).toBeGreaterThanOrEqual(4.5);
+      for (const [a, b, what] of [[p.onAccent, p.accent, 'button'], [p.onMain, p.main, 'heading'], [p.onGood, p.good, 'heal'], [p.onBad, p.bad, 'damage']]) expect(contrast(a, b), `${name} ${what}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(p.line, p.panel), `${name} lines`).toBeGreaterThanOrEqual(3);
+      expect(contrast(p.icon, p.panel), `${name} icon`).toBeGreaterThanOrEqual(3);
+      if (!strong) for (const h of [p.ink, p.page, p.panel, p.field, p.main, p.onMain, p.accent, p.onAccent]) expect(['#000000', '#ffffff'], `${name} has no pure black or white`).not.toContain(h);
     }
   });
+});
+describe('borders', () => {
+  const xs = (d: string) => parse(d).flatMap(([, ...v]) => v.filter((_, i) => i % 2 === 0));
+  it('are drawn for the exact size of the box, so that nothing repeats with a gap', () => {
+    // The long lines of a border reach from corner to corner in one piece, for a box of any size.
+    for (const { id } of CLASSES) for (const kind of ['main', 'panel'] as const) for (const [w, h] of [[14, 7], [23.7, 9.1], [31.31, 52.9]]) {
+      const u = kind === 'main' ? 48 : 24, f = drawFrame(id, palette(id, undefined, 'light'), kind, w * u, h * u);
+      const top = f.groups[1].shapes.map((s) => { const x = xs(s.d); return Math.max(...x) - Math.min(...x); });
+      expect(Math.max(...top), `${id} ${kind} ${w}`).toBeGreaterThan((w - 3) * u);
+      expect(f.seats, id).toHaveLength(kind === 'main' ? 4 : 0);
+      for (const g of f.groups) for (const s of g.shapes) expect(s.d, id).not.toMatch(/NaN|undefined|Infinity/);
+    }
+  });
+  it('do not use pictures that are cut into tiles', () => expect(readFileSync('src/styles.css', 'utf8')).not.toMatch(/border-image/));
 });

@@ -22,6 +22,12 @@ describe('saving', () => {
     store.markBackedUp([c.id]);
     expect(store.needsBackup(store.getEntry(c.id)!)).toBe(false);
   });
+  it('remembers the name and role of the person', () => {
+    expect(store.getProfile()).toBeNull();
+    store.setProfile({ name: '  Sam ', role: 'gm' });
+    expect(store.getProfile()).toMatchObject({ role: 'gm' }); expect(store.getProfile()!.name.trim()).toBe('Sam');
+    expect(JSON.parse(data.get('csm5e:profile')!).role).toBe('gm');
+  });
   it('undoes changes one by one', () => {
     const c = quickHero('druid', 'feral', 3);
     store.save(c);

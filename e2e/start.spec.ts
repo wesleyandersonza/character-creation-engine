@@ -1,0 +1,109 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
+import { known } from '../playwright.config';
+import { check, quick } from './helpers';
+
+test.describe('the first visit', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test('asks for a name and a role, and remembers them', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome' })).toBeVisible();
+    await check(page, 'opening page');
+    const name = page.getByLabel('What is your real name?'), role = (n: string) => page.getByRole('region', { name: n }), forth = page.getByRole('button', { name: 'Venture forth' });
+    const gm = page.getByRole('button', { name: 'GM, Game Master' }), pc = page.getByRole('button', { name: 'PC, Player Character' });
+    await expect(forth).toHaveCount(0); await expect(page.getByRole('button', { name: 'Explain' })).toHaveCount(0);
+    await pc.click();
+    await expect(pc).toHaveAttribute('aria-pressed', 'true');
+    await expect(role('Player Character').getByRole('listitem')).toHaveCount(5);
+    await check(page, 'opening page, PC');
+    await gm.click();
+    await expect(gm).toHaveAttribute('aria-pressed', 'true'); await expect(pc).toHaveAttribute('aria-pressed', 'false');
+    await expect(role('Game Master').getByRole('listitem')).toHaveCount(5);
+    await expect(role('Player Character')).toHaveCount(0);
+    await check(page, 'opening page, GM');
+    await forth.click();
+    await expect(page.getByRole('alert')).toHaveText('Enter your name first.'); await expect(name).toBeFocused();
+    await name.fill('Thandi');
+    await forth.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^New NPC/ })).toBeVisible();
+    await check(page, 'menu for a GM');
+    // The other tent on the menu leads back to the opening page, with that tent chosen.
+    await pc.click();
+    await expect(role('Player Character')).toBeVisible();
+    await forth.click();
+    await expect(page.getByText('Your role is Player Character.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^New NPC/ })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByText('Your role is Player Character.')).toBeVisible();
+    expect(await page.locator('.app').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(247, 247, 247)');
+    await page.getByRole('button', { name: 'Change name or role' }).click();
+    await name.fill('Thandi M');
+    await forth.click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi M' })).toBeVisible();
+  });
+  test('asks for a role when somebody only enters a name', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('What is your real name?').fill('Thandi');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('alert')).toContainText('Choose the GM tent or the PC tent');
+  });
+});
+
+test('a player looks up a rule, a class, a race and an item', async ({ page }) => {
+  await page.goto('/');
+  await check(page, 'menu');
+  await page.getByRole('button', { name: /^How to play/ }).click();
+  await check(page, 'how to play');
+  for (const topic of ['rules', 'conditions', 'skills', 'items', 'spells', 'races', 'classes', 'classes/druid', 'races/orc']) { await page.goto(`/#/reference/${topic}`); await expect(page.locator('h1')).toHaveCount(1); await check(page, topic); }
+  await page.getByRole('banner').getByRole('button', { name: 'Look up' }).click();
+  await page.getByLabel('Search everything').fill('long rest');
+  await page.getByRole('region', { name: 'Search results' }).getByText('Long rest', { exact: true }).first().click();
+  await expect(page.getByText(/at least 8 hours/).first()).toBeVisible();
+  await check(page, 'search');
+  await page.getByLabel('Search everything').fill('zzzz');
+  await expect(page.getByText(/[Nn]othing/).first()).toBeVisible();
+});
+
+test('exports a character as a PDF with boxes that can be changed', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await quick(page, 'Paladin', 'Holy', 6, 'Tess Tester');
+  await page.getByRole('button', { name: 'Export PDF' }).click();
+  await expect(page.getByText('The PDF is ready.')).toBeVisible({ timeout: 20_000 });
+  await check(page, 'PDF window');
+  expect(await page.getByRole('link', { name: 'Open the PDF to print it' }).getAttribute('href')).toMatch(/^blob:/);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the PDF' }).click()]);
+  expect(file.suggestedFilename()).toBe('Tess-Tester-character-sheet.pdf');
+  const form = (await PDFDocument.load(readFileSync(await file.path()))).getForm();
+  expect(form.getTextField('Character name').getText()).toBe('Tess Tester'); expect(form.getTextField('Player').getText()).toBe('Sam'); expect(form.getTextField('Class and level').getText()).toBe('Holy Paladin 6');
+  expect(errors).toEqual([]);
+});
+
+test.describe('for a GM', () => {
+  test.use({ storageState: known('gm') });
+  test('exports an NPC as a PDF', async ({ page }) => {
+    await page.goto('/#/new-npc');
+    await page.getByRole('button', { name: 'Use Guard', exact: true }).click();
+    await page.getByRole('button', { name: 'Export PDF' }).click();
+    const save = page.getByRole('button', { name: 'Save the PDF' });
+    await expect(save).toBeEnabled({ timeout: 20_000 });
+    const [file] = await Promise.all([page.waitForEvent('download'), save.click()]);
+    expect((await PDFDocument.load(readFileSync(await file.path()))).getForm().getTextField('Name').getText()).toBe('Guard');
+  });
+});
+
+test.describe('with movement on', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+  test('pages fade softly and still react at once', async ({ page }) => {
+    const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+    await quick(page, 'Mage', 'Frost', 3, 'Moving Mia');
+    for (const t of ['Features', 'Spells', 'Gear', 'Play']) await page.getByRole('navigation', { name: 'Parts of the sheet' }).getByRole('button', { name: t }).click();
+    await expect(page.getByRole('heading', { name: 'Attacks' })).toBeVisible();
+    const banner = page.getByRole('banner');
+    await banner.getByRole('button', { name: 'Settings' }).click(); await banner.getByRole('button', { name: 'Help' }).click(); await banner.getByRole('button', { name: 'Characters' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Sam' })).toBeVisible();
+    await page.goBack(); await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

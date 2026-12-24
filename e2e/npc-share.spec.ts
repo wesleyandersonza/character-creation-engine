@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { known } from '../playwright.config';
 import { check, quick } from './helpers';
 
+test.describe('for a GM', () => {
+test.use({ storageState: known('gm') });
 test('a GM makes, changes, copies and keeps NPCs', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^New NPC/ }).click();
@@ -33,6 +36,7 @@ test('a GM makes, changes, copies and keeps NPCs', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Captain Orla/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Guard/ })).toBeVisible();
   await check(page, 'first page with NPCs');
+});
 });
 
 test('share by link and by file, and remove with undo', async ({ page, browser }) => {
@@ -70,7 +74,7 @@ test('settings: largest text and buttons on a small screen, dark and strong cont
   await page.getByRole('button', { name: 'Settings' }).click();
   await check(page, 'settings');
   for (let i = 0; i < 10; i++) await page.getByRole('button', { name: 'Size of the text: 10 more' }).click();
-  for (const b of ['Largest', 'Always light', 'Stronger contrast', 'Plain and clear', 'Show buttons that move the page up and down']) await page.getByRole('button', { name: b }).click();
+  for (const b of ['Largest', 'Light', 'Stronger contrast', 'Plain and clear', 'Show buttons that move the page up and down']) await page.getByRole('button', { name: b }).click();
   await page.getByRole('button', { name: 'Left', exact: true }).click();
   await check(page, 'settings, largest');
   await page.getByRole('button', { name: 'Done' }).click();

@@ -4,13 +4,15 @@ import { readEntry, uid, type Entry } from '../rules/character';
 export interface Settings {
   size: 'normal' | 'large' | 'huge';
   text: number;
-  tone: 'match' | 'light' | 'dark';
+  tone: 'light' | 'dark';
   contrast: boolean; calm: boolean; hand: 'right' | 'left'; scroll: boolean; tips: boolean; font: 'plain' | 'style';
 }
-export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'match', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style' };
+export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style' };
 
-const ENTRY = 'csm5e:entry:', SETTINGS = 'csm5e:settings';
-interface State { entries: Entry[]; settings: Settings; problem: string }
+const ENTRY = 'csm5e:entry:', SETTINGS = 'csm5e:settings', PROFILE = 'csm5e:profile';
+/** The real name of the person who uses this device, and what they do at the table. */
+export interface Profile { name: string; role: 'gm' | 'pc' }
+interface State { entries: Entry[]; settings: Settings; profile: Profile | null; problem: string }
 
 const safe = <T>(fn: () => T, d: T): T => { try { return fn(); } catch { return d; } };
 const parse = (s: string | null): unknown => safe(() => JSON.parse(s ?? 'null'), null);
@@ -22,8 +24,13 @@ function readSettings(): Settings {
     const v = (r as Record<string, unknown>)[k];
     if (typeof v === typeof DEFAULTS[k]) (s as Record<string, unknown>)[k] = v;
   }
+  if (s.tone !== 'dark') s.tone = 'light';
   s.text = Math.min(200, Math.max(90, s.text));
   return s;
+}
+function readProfile(): Profile | null {
+  const r = parse(safe(() => localStorage.getItem(PROFILE), null)) as Partial<Profile> | null;
+  return r && typeof r === 'object' && typeof r.name === 'string' && r.name.trim() && (r.role === 'gm' || r.role === 'pc') ? { name: r.name.slice(0, 60), role: r.role } : null;
 }
 function readAll(): Entry[] {
   return safe(() => {
@@ -38,7 +45,7 @@ function readAll(): Entry[] {
   }, []);
 }
 
-let state: State = { entries: readAll(), settings: readSettings(), problem: '' };
+let state: State = { entries: readAll(), settings: readSettings(), profile: readProfile(), problem: '' };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => void listeners.delete(l); };
@@ -70,6 +77,7 @@ if (typeof window !== 'undefined') {
   // Another tab changed something: show the new version here.
   window.addEventListener('storage', (ev) => {
     if (ev.key === SETTINGS) return set({ settings: readSettings() });
+    if (ev.key === PROFILE) return set({ profile: readProfile() });
     if (!ev.key?.startsWith(ENTRY)) return;
     const id = ev.key.slice(ENTRY.length), e = readEntry(parse(ev.newValue));
     waiting.delete(id);
@@ -113,6 +121,11 @@ export function setSettings(s: Partial<Settings>) {
   const settings = { ...state.settings, ...s };
   safe(() => localStorage.setItem(SETTINGS, JSON.stringify(settings)), undefined);
   set({ settings });
+}
+export const getProfile = () => state.profile;
+export function setProfile(profile: Profile) {
+  safe(() => localStorage.setItem(PROFILE, JSON.stringify(profile)), undefined);
+  set({ profile });
 }
 export const clearProblem = () => set({ problem: '' });
 

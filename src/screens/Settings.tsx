@@ -1,12 +1,15 @@
 import { DEFAULTS, setSettings, useStore } from '../app/store';
+import { go } from '../app/route';
+import { ROLES } from '../ui/camp';
 import { Btn, Panel, Pick, Stepper, Toggle } from '../ui/kit';
 
 export function SettingsScreen() {
-  const s = useStore((q) => q.settings);
+  const s = useStore((q) => q.settings), me = useStore((q) => q.profile);
   return (
     <>
       <h1>Settings</h1>
       <p className="lead">Change how the app looks and works on this device. Every change is saved at once.</p>
+      {me && <Panel title="You"><p>Your name is <b>{me.name}</b>. Your role is <b>{ROLES[me.role]}</b>.</p><div className="row"><Btn glyph="person" onClick={() => go('welcome')}>Change your name or role</Btn></div></Panel>}
       <Panel title="Buttons and hands">
         <Pick label="Size of the buttons" value={s.size} set={(size) => setSettings({ size })} options={[{ value: 'normal', label: 'Large' }, { value: 'large', label: 'Larger' }, { value: 'huge', label: 'Largest' }]} />
         <Pick label="Side for the “?” button and other tools" value={s.hand} set={(hand) => setSettings({ hand })} options={[{ value: 'left', label: 'Left' }, { value: 'right', label: 'Right' }]} />
@@ -18,7 +21,7 @@ export function SettingsScreen() {
         <Toggle on={s.tips} set={(tips) => setSettings({ tips })}>Show short instructions in each part</Toggle>
       </Panel>
       <Panel title="Colours and movement">
-        <Pick label="Background" value={s.tone} set={(tone) => setSettings({ tone })} options={[{ value: 'match', label: 'Match the class' }, { value: 'light', label: 'Always light' }, { value: 'dark', label: 'Always dark' }]} />
+        <Pick label="Background" value={s.tone} set={(tone) => setSettings({ tone })} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Soft dark' }]} />
         <Toggle on={s.contrast} set={(contrast) => setSettings({ contrast })}>Stronger contrast</Toggle>
         <Toggle on={s.calm} set={(calm) => setSettings({ calm })}>No movement on the page</Toggle>
       </Panel>

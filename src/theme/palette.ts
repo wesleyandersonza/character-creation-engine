@@ -28,24 +28,25 @@ function fit(c: Lch, on: string[], ratio: number, dir: 1 | -1): string {
   return dir > 0 ? '#ffffff' : '#000000';
 }
 
-interface ClassTone { tone: Tone; hue: number; chroma: number; main: Lch; metal: Lch }
+/** hue and chroma tint the page. m and n are the two materials of the border, such as wood and leaves. */
+interface ClassTone { hue: number; chroma: number; main: Lch; m: Lch; n: Lch }
 const CLASS_TONE: Record<string, ClassTone> = {
   // The pages that do not belong to a class, such as the list of characters
-  app: { tone: 'light', hue: 235, chroma: 0.014, main: [0.33, 0.05, 240], metal: [0.5, 0.05, 235] },
-  druid: { tone: 'light', hue: 128, chroma: 0.03, main: [0.38, 0.075, 145], metal: [0.45, 0.06, 95] },
-  hunter: { tone: 'light', hue: 72, chroma: 0.034, main: [0.38, 0.065, 45], metal: [0.46, 0.085, 48] },
-  mage: { tone: 'dark', hue: 272, chroma: 0.055, main: [0.4, 0.13, 270], metal: [0.76, 0.07, 255] },
-  monk: { tone: 'light', hue: 172, chroma: 0.026, main: [0.4, 0.07, 172], metal: [0.52, 0.085, 150] },
-  paladin: { tone: 'light', hue: 250, chroma: 0.01, main: [0.36, 0.045, 255], metal: [0.6, 0.1, 85] },
-  priest: { tone: 'light', hue: 318, chroma: 0.02, main: [0.4, 0.075, 305], metal: [0.58, 0.075, 75] },
-  rogue: { tone: 'dark', hue: 30, chroma: 0.008, main: [0.36, 0.035, 20], metal: [0.7, 0.018, 250] },
-  shaman: { tone: 'dark', hue: 222, chroma: 0.035, main: [0.42, 0.08, 230], metal: [0.72, 0.09, 65] },
-  warlock: { tone: 'dark', hue: 318, chroma: 0.045, main: [0.39, 0.12, 315], metal: [0.68, 0.06, 330] },
-  warrior: { tone: 'light', hue: 40, chroma: 0.008, main: [0.33, 0.03, 30], metal: [0.45, 0.018, 250] },
-  deathknight: { tone: 'dark', hue: 215, chroma: 0.022, main: [0.36, 0.05, 220], metal: [0.74, 0.045, 225] },
-  demonhunter: { tone: 'dark', hue: 145, chroma: 0.025, main: [0.38, 0.07, 145], metal: [0.72, 0.06, 130] },
+  app: { hue: 275, chroma: 0.026, main: [0.84, 0.05, 275], m: [0.7, 0.05, 275], n: [0.8, 0.06, 330] },
+  druid: { hue: 140, chroma: 0.036, main: [0.84, 0.075, 145], m: [0.66, 0.05, 70], n: [0.76, 0.095, 142] },
+  hunter: { hue: 70, chroma: 0.036, main: [0.85, 0.07, 65], m: [0.74, 0.07, 62], n: [0.92, 0.03, 85] },
+  mage: { hue: 280, chroma: 0.038, main: [0.82, 0.075, 282], m: [0.72, 0.06, 275], n: [0.84, 0.07, 235] },
+  monk: { hue: 178, chroma: 0.034, main: [0.85, 0.065, 172], m: [0.8, 0.085, 122], n: [0.75, 0.085, 155] },
+  paladin: { hue: 95, chroma: 0.036, main: [0.87, 0.075, 90], m: [0.8, 0.095, 86], n: [0.88, 0.04, 250] },
+  priest: { hue: 350, chroma: 0.03, main: [0.85, 0.06, 345], m: [0.78, 0.055, 55], n: [0.88, 0.05, 330] },
+  rogue: { hue: 355, chroma: 0.014, main: [0.82, 0.035, 350], m: [0.76, 0.018, 280], n: [0.66, 0.045, 10] },
+  shaman: { hue: 222, chroma: 0.036, main: [0.83, 0.065, 222], m: [0.72, 0.07, 48], n: [0.8, 0.075, 195] },
+  warlock: { hue: 312, chroma: 0.038, main: [0.81, 0.08, 312], m: [0.66, 0.065, 325], n: [0.78, 0.085, 300] },
+  warrior: { hue: 38, chroma: 0.026, main: [0.83, 0.06, 32], m: [0.74, 0.022, 250], n: [0.76, 0.08, 34] },
+  deathknight: { hue: 240, chroma: 0.022, main: [0.82, 0.045, 235], m: [0.72, 0.035, 245], n: [0.89, 0.05, 215] },
+  demonhunter: { hue: 120, chroma: 0.034, main: [0.85, 0.09, 122], m: [0.72, 0.055, 305], n: [0.85, 0.11, 125] },
 };
-interface SubTone { accent: Lch; tone?: Tone; hue?: number; pip: string }
+interface SubTone { accent: Lch; hue?: number; pip: string }
 const s = (L: number, C: number, H: number, pip: string, extra: Partial<SubTone> = {}): SubTone => ({ accent: [L, C, H], pip, ...extra });
 export const SUB_TONE: Record<string, SubTone> = {
   'druid/balance': s(0.45, 0.15, 285, 'moon'), 'druid/feral': s(0.55, 0.16, 55, 'claw'), 'druid/guardian': s(0.45, 0.13, 20, 'paw'), 'druid/restoration': s(0.48, 0.13, 145, 'leaf'),
@@ -53,7 +54,7 @@ export const SUB_TONE: Record<string, SubTone> = {
   'mage/arcane': s(0.74, 0.17, 325, 'star'), 'mage/fire': s(0.76, 0.16, 50, 'flame'), 'mage/frost': s(0.82, 0.1, 215, 'flake'),
   'monk/brewmaster': s(0.54, 0.13, 62, 'barrel'), 'monk/mistweaver': s(0.5, 0.1, 178, 'mist'), 'monk/windwalker': s(0.49, 0.13, 250, 'swirl'),
   'paladin/holy': s(0.58, 0.13, 80, 'sun'), 'paladin/protection': s(0.46, 0.15, 258, 'shield'), 'paladin/retribution': s(0.48, 0.18, 26, 'sword'),
-  'priest/discipline': s(0.49, 0.14, 268, 'half'), 'priest/holy': s(0.57, 0.12, 78, 'wing'), 'priest/shadow': s(0.72, 0.17, 305, 'eye', { tone: 'dark', hue: 300 }),
+  'priest/discipline': s(0.49, 0.14, 268, 'half'), 'priest/holy': s(0.57, 0.12, 78, 'wing'), 'priest/shadow': s(0.72, 0.17, 305, 'eye', { hue: 303 }),
   'rogue/assassin': s(0.78, 0.17, 138, 'poison'), 'rogue/outlaw': s(0.72, 0.17, 40, 'coin'), 'rogue/subtlety': s(0.74, 0.13, 295, 'hood'),
   'shaman/elemental': s(0.78, 0.16, 62, 'bolt'), 'shaman/enhancement': s(0.74, 0.13, 260, 'axe'), 'shaman/restoration': s(0.8, 0.11, 190, 'wave'),
   'warlock/affliction': s(0.78, 0.15, 150, 'hourglass'), 'warlock/demonology': s(0.73, 0.18, 345, 'horns'), 'warlock/destruction': s(0.76, 0.17, 48, 'ember'),
@@ -62,41 +63,47 @@ export const SUB_TONE: Record<string, SubTone> = {
   'demonhunter/havoc': s(0.86, 0.2, 128, 'crescent'), 'demonhunter/vengeance': s(0.77, 0.17, 52, 'pyre'), 'demonhunter/wrath': s(0.74, 0.16, 320, 'bat'),
 };
 
+/** Three steps of one colour: light, middle and deep. */
+export type Ramp = [string, string, string];
 export interface Palette {
-  tone: Tone; page: string; page2: string; panel: string; field: string; ink: string; soft: string; line: string;
-  main: string; onMain: string; accent: string; onAccent: string; accentInk: string; metal: string; edge: string;
-  good: string; onGood: string; bad: string; onBad: string; pip: string;
+  tone: Tone; page: string; page2: string; panel: string; field: string; ink: string; soft: string; icon: string; line: string; shade: string; veil: string;
+  main: string; onMain: string; accent: string; onAccent: string; accentInk: string; metal: string;
+  good: string; onGood: string; goodInk: string; bad: string; onBad: string; badInk: string; pip: string;
+  art: { m: Ramp; n: Ramp; a: Ramp; edge: string };
 }
 export const styleKey = (classId: string, sub?: string) => (sub && SUB_TONE[`${classId}/${sub}`] ? `${classId}/${sub}` : classId);
 
-export function palette(classId: string, sub: string | undefined, tone: Tone | 'match', strong = false): Palette {
+/**
+ * All colours are soft. The page is a very light grey and the panels are pastel. The text is a deep tint of the class colour and never black, and a filled button is a
+ * pastel with deep text. "strong" is a setting for people who need more contrast.
+ */
+export function palette(classId: string, sub: string | undefined, tone: Tone, strong = false): Palette {
   const c = CLASS_TONE[classId] ?? CLASS_TONE.warrior;
   const st = sub ? SUB_TONE[`${classId}/${sub}`] : undefined;
-  const t: Tone = tone === 'match' ? (st?.tone ?? c.tone) : tone;
-  const hue = st?.hue ?? c.hue, ch = c.chroma;
-  const light = t === 'light';
-  const n = (L: number, k = 1) => hex([L, strong ? ch * 0.4 : ch * k, hue]);
-  const page = light ? n(strong ? 0.93 : 0.875, 1.35) : n(strong ? 0.08 : 0.155), page2 = light ? n(0.84, 1.5) : n(0.19, 1.2);
-  const panel = light ? n(strong ? 1 : 0.968, 0.55) : n(strong ? 0.12 : 0.215, 1.05), field = light ? n(strong ? 0.975 : 0.93, 0.8) : n(strong ? 0.18 : 0.275, 1.1);
+  const t: Tone = tone === 'dark' ? 'dark' : 'light', light = t === 'light', dir = light ? -1 : 1;
+  const hue = st?.hue ?? c.hue, ch = c.chroma * (strong ? 0.4 : 1);
+  const n = (L: number, k: number) => hex([L, ch * k, hue]);
+  // Behind everything is a very light grey. The colour of the class is in the panels, the headings and the borders.
+  const page = light ? '#f7f7f7' : n(strong ? 0.16 : 0.32, 0.8), page2 = light ? n(0.952, 0.8) : n(0.345, 0.9);
+  const panel = light ? n(strong ? 1 : 0.986, 0.35) : n(strong ? 0.2 : 0.37, 0.8), field = light ? n(strong ? 0.985 : 0.957, 0.75) : n(strong ? 0.25 : 0.42, 0.85);
   const grounds = [panel, field, page];
-  const dir = light ? -1 : 1;
-  const ink = fit([light ? 0.24 : 0.94, ch * 0.7, hue], grounds, strong ? 14 : 9, dir);
-  const soft = fit([light ? 0.42 : 0.8, ch * 0.9, hue], grounds, strong ? 8 : 5.2, dir);
-  const line = fit([light ? 0.58 : 0.55, ch * 1.2, hue], [panel, field], strong ? 6 : 3.1, dir);
-  const accentBase: Lch = st?.accent ?? c.main;
-  const acc: Lch = [light ? Math.min(0.56, accentBase[0]) : Math.max(0.72, accentBase[0]), accentBase[1], accentBase[2]];
-  const accent = fit(acc, [panel, field], strong ? 5.5 : 3.2, dir);
-  const dark = hex([0.15, 0.02, accentBase[2]]);
-  const pick = (bg: string) => (contrast(bg, '#ffffff') >= contrast(bg, dark) ? '#ffffff' : dark);
-  // A button colour that its label is easy to read on.
-  const fill = (x: Lch): string => { let [L, C, H] = x; for (let i = 0; i < 60; i++) { const h = hex([L, C, H]); if (contrast(h, pick(h)) >= (strong ? 7 : 4.8) && contrast(h, panel) >= 3) return h; L += dir * 0.01; } return hex([L, C, H]); };
-  const accentFill = fill([light ? Math.min(0.5, acc[0]) : acc[0], acc[1], acc[2]]);
-  const main = light ? hex(c.main) : hex([Math.min(0.42, c.main[0]), c.main[1], st?.hue ?? c.main[2]]);
-  const metalTone: Lch = light ? [Math.min(0.6, c.metal[0]), c.metal[1], c.metal[2]] : [Math.max(0.62, c.metal[0]), c.metal[1], c.metal[2]];
-  const good = fill(light ? [0.45, 0.12, 150] : [0.78, 0.15, 150]), bad = fill(light ? [0.47, 0.17, 25] : [0.72, 0.16, 22]);
+  const [, ac, ah] = st?.accent ?? c.main;
+  const tint = Math.max(0.02, Math.min(0.045, c.chroma));
+  const ink = fit([light ? 0.37 : 0.93, light ? tint : 0.015, hue], grounds, strong ? 12.5 : 7.1, dir);
+  const soft = fit([light ? 0.49 : 0.84, light ? tint : 0.02, hue], grounds, strong ? 7.5 : 4.7, dir);
+  const line = fit([light ? 0.72 : 0.6, tint * 1.1, hue], [panel, field], strong ? 6 : 3.05, dir);
+  const accentInk = fit([light ? 0.52 : 0.82, Math.min(ac, light ? 0.14 : 0.1), ah], grounds, strong ? 7 : 4.6, dir);
+  // A filled shape and the text on it. Both have the same hue.
+  const filled = (L: number, C: number, H: number): [string, string] => { const bg = hex(strong && light ? [0.4, C, H] : [L, C, H]); return [bg, strong && light ? fit([0.97, 0.01, H], [bg], 7, 1) : fit([0.36, Math.min(0.06, C * 0.7), H], [bg], strong ? 7 : 5.6, -1)]; };
+  const [accent, onAccent] = filled(light ? 0.835 : 0.8, Math.min(0.105, ac * 0.72), ah);
+  const [good, onGood] = filled(0.85, 0.085, 152), [bad, onBad] = filled(light ? 0.835 : 0.8, 0.075, 18);
+  const mh = st?.hue ?? c.main[2];
+  const [main, onMain] = light ? filled(c.main[0], c.main[1], mh) : [hex([strong ? 0.36 : 0.48, c.main[1], mh]), hex([0.97, 0.01, mh])];
+  const ramp = ([L, C, H]: Lch, k = 0): Ramp => { const m = light ? L : L - 0.1; return [hex([Math.min(0.965, m + 0.12 + k), C * 0.7, H]), hex([m, C, H]), hex([m - 0.13, C * 1.08, H])]; };
   return {
-    tone: t, page, page2, panel, field, ink, soft, line, main, onMain: fit([0.97, 0.01, hue], [main], 7, 1),
-    accent: accentFill, onAccent: pick(accentFill), accentInk: fit(light ? [accent ? Math.min(0.5, acc[0]) : 0.5, acc[1], acc[2]] : acc, [panel, field], strong ? 7 : 4.6, dir),
-    metal: hex(metalTone), edge: hex(light ? [0.27, 0.03, c.metal[2]] : [0.11, 0.02, hue]), good, onGood: pick(good), bad, onBad: pick(bad), pip: st?.pip ?? 'dot',
+    tone: t, page, page2, panel, field, ink, soft, line, icon: fit([light ? 0.5 : 0.82, Math.min(0.07, tint * 1.6), hue], [panel, field], strong ? 7 : 4.5, dir), shade: light ? `rgb(${rgbOf(hex([0.45, tint, hue]))} / .2)` : 'rgb(0 0 0 / .28)', veil: light ? `rgb(${rgbOf(hex([0.42, tint, hue]))} / .5)` : 'rgb(0 0 0 / .5)',
+    main, onMain, accent, onAccent, accentInk, metal: hex([light ? c.m[0] - 0.05 : c.m[0] - 0.1, c.m[1], c.m[2]]), good, onGood, goodInk: fit([light ? 0.5 : 0.82, 0.1, 152], grounds, 4.6, dir), bad, onBad, badInk: fit([light ? 0.52 : 0.8, 0.13, 20], grounds, 4.6, dir), pip: st?.pip ?? 'dot',
+    art: { m: ramp(c.m), n: ramp(c.n), a: ramp([st ? 0.74 : c.n[0], Math.min(0.13, ac * 0.85), ah]), edge: hex(light ? [0.5, 0.045, c.m[2]] : [0.24, 0.03, c.m[2]]) },
   };
 }
+const rgbOf = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');

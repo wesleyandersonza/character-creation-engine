@@ -12,6 +12,7 @@ import { CONDITIONS } from '../rules/glossary';
 import { ABILITIES } from '../rules/types';
 import { ABILITY_NAMES, ABILITY_TEXT, SKILLS } from '../rules/skills';
 import { EMBLEMS } from '../theme/frames';
+import { Frame } from '../ui/frame';
 import { Btn, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useWide } from '../ui/kit';
 import { openExplanation, Rich, x, xStat, type Explanation } from '../ui/explain';
 import { editor, type Edit } from './Builder';
@@ -19,6 +20,7 @@ import { todo } from '../rules/todo';
 import { hasMagic, override, Pencil, Spells } from './Spells';
 import { Gear, PropTags } from './Gear';
 import { Story } from './Story';
+import { PdfDialog } from './Pdf';
 import { Share } from './Share';
 
 interface P { c: Character; d: Derived; edit: Edit }
@@ -300,7 +302,8 @@ function LevelDialog(p: P & { close: () => void }) {
 // ---- The whole sheet ----
 export function Banner({ cls, sub, name, lines, portrait, children }: { cls: string; sub?: string; name: string; lines: string[]; portrait?: string; children?: ReactNode }) {
   return (
-    <header className="banner frame-main">
+    <header className="banner">
+      <Frame kind="main" />
       {portrait ? <img src={portrait} alt={`Picture of ${name}`} className="banner-pic" /> : <Icon cls={cls} sub={sub} size={96} />}
       <div className="banner-text"><h1>{name}</h1>{lines.filter(Boolean).map((l) => <p key={l}>{l}</p>)}</div>
       <div className="row banner-act">{children}</div>
@@ -313,7 +316,7 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
   const edit = editor(c);
   const p: P = { c, d, edit };
   const tips = useStore((s) => s.settings.tips);
-  const [open, setOpen] = useState<'' | 'level' | 'share'>('');
+  const [open, setOpen] = useState<'' | 'level' | 'share' | 'pdf'>('');
   const magic = hasMagic(c, d), missing = todo(c, d);
   const tabs = [{ id: 'play', name: 'Play', glyph: 'fight' }, ...(wide ? [] : [{ id: 'skills', name: 'Skills', glyph: 'skills' }]), { id: 'features', name: 'Features', glyph: 'powers' }, ...(magic ? [{ id: 'spells', name: 'Spells', glyph: 'spells' }] : []), { id: 'gear', name: 'Gear', glyph: 'gear' }, { id: 'story', name: 'Story', glyph: 'story' }];
   const all = tab === 'all', now = tabs.some((t) => t.id === tab) ? tab : 'play';
@@ -328,7 +331,7 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
   return (
     <div className="sheet">
       {short ? <div className="mini"><Icon cls={main.id} sub={main.sub} size={40} /><h1>{c.name || 'No name yet'}</h1><Btn onClick={() => openExplanation('ac')} {...own(p, 'ac', d.ac)}>Armour {d.ac.value}</Btn><Btn onClick={() => go(`hero/${c.id}/play`, true)} {...x('hp')}>Hit points {d.hp}/{d.hpMax.value}</Btn></div> : <Banner cls={main.id} sub={main.sub} portrait={c.portrait} name={c.name || 'No name yet'} lines={[describeClasses(c), `${describeRace(c)}. ${getBackground(c.background).name}.${c.alignment ? ` ${c.alignment}.` : ''}${c.player ? ` Player: ${c.player}.` : ''}`]}>
-        <Btn glyph="edit" onClick={() => go(`edit/${c.id}`)}>Edit</Btn><Btn onClick={() => setOpen('level')} {...x('level')}>Change level</Btn><Btn glyph="share" onClick={() => setOpen('share')}>Share</Btn>{all ? <><Btn onClick={() => window.print()}>Print</Btn><Btn onClick={() => go(`hero/${c.id}/play`)}>Show tabs</Btn></> : <Btn onClick={() => go(`hero/${c.id}/all`)}>One long page</Btn>}
+        <Btn glyph="edit" onClick={() => go(`edit/${c.id}`)}>Edit</Btn><Btn onClick={() => setOpen('level')} {...x('level')}>Change level</Btn><Btn glyph="share" onClick={() => setOpen('share')}>Share</Btn><Btn glyph="page" onClick={() => setOpen('pdf')}>Export PDF</Btn>{all ? <Btn onClick={() => go(`hero/${c.id}/play`)}>Show tabs</Btn> : <Btn onClick={() => go(`hero/${c.id}/all`)}>One long page</Btn>}
       </Banner>}
       {missing.length > 0 && !short && <div className="note"><p><b>This character is not finished.</b> {missing[0].text}{missing.length > 1 ? ` There ${missing.length === 2 ? 'is one more thing' : `are ${missing.length - 1} more things`} to choose.` : ''}</p><Btn look="main" onClick={() => go(`edit/${c.id}/check`)}>See what is missing</Btn></div>}
       {tips && !all && now === 'play' && <p className="tip first">To read what something means, choose the <b>?</b> button at the bottom of the screen. Then choose any part of the sheet.</p>}
@@ -343,6 +346,7 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
         </div>
       )}
       {open === 'level' && <LevelDialog {...p} close={() => setOpen('')} />}
+      {open === 'pdf' && <PdfDialog e={c} close={() => setOpen('')} />}
       {open === 'share' && <Share e={c} close={() => setOpen('')} />}
     </div>
   );

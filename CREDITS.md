@@ -12,7 +12,7 @@ A few spells in the handbook's lists are not in the open rules. For these spells
 
 ## Artwork
 
-All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`.
+All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`. The pixel art of the camp was also drawn for this app, and is in `src/ui/camp-art.ts`.
 
 ## Fonts
 
@@ -33,3 +33,8 @@ All fonts have the [SIL Open Font License 1.1](https://openfontlicense.org) and 
 | Warrior | Germania One |
 | Death Knight | Grenze Gotisch |
 | Demon Hunter | Trade Winds |
+
+## Code
+
+- **[pdf-lib](https://github.com/Hopding/pdf-lib)** and **[fontkit](https://github.com/Hopding/fontkit)** make the PDF files. Both have the MIT License.
+- **[React](https://react.dev)** shows the pages. It has the MIT License.

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { drawIcon } from '../theme/icons';
 import { x } from './explain';
+import { Frame } from './frame';
 import { rollD20, rollDice, die, type Roll } from '../rules/dice';
 import { getSubclass } from '../rules/classes';
 
@@ -10,10 +11,12 @@ function cell<T>(value: T) {
   return { get: () => value, set: (v: T) => { value = v; ls.forEach((l) => l()); }, use: () => useSyncExternalStore((l) => { ls.add(l); return () => void ls.delete(l); }, () => value) };
 }
 interface Act { label: string; run: () => void }
-const message = cell<{ text: string; n: number; undo?: () => void; acts?: Act[] } | null>(null);
+const message = cell<{ text: string; n: number; seen?: boolean; undo?: () => void; acts?: Act[] } | null>(null);
 let count = 0;
 export const say = (text: string, undo?: () => void, acts?: Act[]) => message.set({ text, n: ++count, undo, acts });
 export const hush = () => message.set(null);
+/** A message stays on the page that it opens. It closes when the person goes on to another page. */
+export const turnPage = () => { const m = message.get(); if (m?.seen) message.set(null); else if (m) message.set({ ...m, seen: true }); };
 
 export interface RollNote { roll: Roll; bonus: number; damage?: { text: string; label: string }[]; next?: { label: string; run: () => void } }
 const rolled = cell<RollNote[]>([]);
@@ -40,7 +43,8 @@ const UI: Record<string, string> = {
   powers: 'M12 2.5L14.8 9.2L21.5 12L14.8 14.8L12 21.5L9.2 14.8L2.5 12L9.2 9.2Z', spells: 'M4 4.5C7 3 10 3.4 12 5.4C14 3.4 17 3 20 4.5V19C17 17.6 14 18 12 20C10 18 7 17.6 4 19ZM12 5.4V20',
   gear: 'M8 7V5A4 4 0 0 1 16 5V7M5.5 7H18.5L20 21H4ZM4.6 14H19.4M10 14V16.5H14V14', story: 'M5 21C10 20 16 16 20 3C11 5 6 11 5 21ZM5 21L13 11',
   undo: 'M8 4L3 9L8 14M3 9H14A6.5 6.5 0 0 1 14 22H9', home: 'M3 11L12 3L21 11M6 9V21H18V9M10 21V14H14V21', up: 'M4 15L12 7L20 15', down: 'M4 9L12 17L20 9', edit: 'M4 20L5 15L16 4L20 8L9 19Z', share: 'M12 15V3M7 8L12 3L17 8M5 13V21H19V13',
-  settings: 'M4 7H11M17 7H20M4 17H7M13 17H20M14 4V10M10 14V20', help: 'M8.5 8.5A3.6 3.6 0 1 1 12 12.6V14.6M12 18.4V19', check: 'M4 13L9.5 18.5L20 6', add: 'M12 4V20M4 12H20', heal: 'M12 4V20M4 12H20', person: 'M12 3A4.5 4.5 0 1 1 11.9 3ZM3.5 21C4 15 8 13.4 12 13.4C16 13.4 20 15 20.5 21',
+  settings: 'M4 7H11M17 7H20M4 17H7M13 17H20M14 4V10M10 14V20', help: 'M8.5 8.5A3.6 3.6 0 1 1 12 12.6V14.6M12 18.4V19', check: 'M4 13L9.5 18.5L20 6', add: 'M12 4V20M4 12H20', heal: 'M12 4V20M4 12H20', book: 'M5 4H18V20H7A2 2 0 0 1 5 18ZM5 18A2 2 0 0 1 7 16H18M9 8H14', page: 'M6 3H14L19 8V21H6ZM14 3V8H19M9 13H16M9 17H16', shield: 'M12 3L20 6C20 13 17 18 12 21C7 18 4 13 4 6Z', star: 'M12 3L14.6 9L21 9.6L16.2 14L17.6 20.4L12 17L6.4 20.4L7.8 14L3 9.6L9.4 9Z', search: 'M10.5 4A6.5 6.5 0 1 1 10.4 4ZM15.4 15.4L21 21',
+  person: 'M12 3A4.5 4.5 0 1 1 11.9 3ZM3.5 21C4 15 8 13.4 12 13.4C16 13.4 20 15 20.5 21',
 };
 export const Glyph = ({ name }: { name: string }) => <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={UI[name]} /></svg>;
 
@@ -104,6 +108,7 @@ export function Panel({ title, k, children, className = '', tip, action, id }: {
   const hid = useId();
   return (
     <section className={`panel ${className}`} aria-labelledby={hid} id={id}>
+      <Frame kind="panel" />
       <div className="panel-head"><h2 id={hid} {...(k ? x(k) : {})}>{title}</h2>{action}</div>
       {tip && <p className="tip">{tip}</p>}
       {children}

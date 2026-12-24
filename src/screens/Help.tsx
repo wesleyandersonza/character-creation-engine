@@ -14,6 +14,13 @@ export function Help() {
         <ol><li>Choose <b>?</b>. Everything that the app can explain now has a dotted outline.</li><li>Choose a number, a word or a button. A box opens and explains it. The button does not do its normal job while explanations are on.</li><li>Choose as many things as you like. Then choose <b>?</b> again to turn explanations off.</li></ol>
         <p>With a keyboard, press the ? key.</p>
       </Panel>
+      <Panel title="Your name and your role">
+        <p>The app asks for your real name and your role once. To change them, choose “Change name or role” on the page with all characters. Then choose the GM tent or the PC tent, read what the role can do, and choose “Venture forth”. Your characters stay the same.</p>
+      </Panel>
+      <Panel title="Looking something up">
+        <p>Choose “Look up” at the top of any page. You can search for a word, or choose a topic such as classes, races, rules, conditions, items or spells. “How to play” has short guides for new players.</p>
+        <p>When you finish, use the Back button of your browser to return to your sheet.</p>
+      </Panel>
       <Panel title="For players">
         <ol><li>Choose “New character”. Choose a class and a level.</li><li>Choose “Make a complete character” for a quick start, or “Guide me through every choice”.</li><li>At the table, stay in the Play tab. Use “To hit” and “Damage” to attack. Choose the hit point box when you take damage or heal.</li><li>If you make a mistake, choose “Undo” at the top.</li></ol>
         <p>You can roll your own dice at any time. The app does not need its own dice to work.</p>
@@ -21,8 +28,12 @@ export function Help() {
       <Panel title="For the Game Master">
         <ol><li>Choose “New NPC”. Use a ready-made NPC or an empty page.</li><li>On its sheet, choose “Make another one” to add a second copy, for example Guard 2 and Guard 3. Each one has its own hit points.</li><li>Ask your players to share a file or a link, so that you can read their sheets.</li></ol>
       </Panel>
+      <Panel title="Exporting and printing a sheet">
+        <ol><li>Open a character or an NPC and choose “Export PDF”.</li><li>Choose “Save the PDF” to keep the file, or “Open the PDF to print it”.</li><li>To type in the PDF, open it in a PDF reader or in your browser and choose a box. Save the PDF when you finish.</li></ol>
+        <p>The PDF is a copy. If you change the character in the app later, export it again.</p>
+      </Panel>
       <Panel title="Where your characters are saved">
-        <p>Characters are saved in this browser, on this device. They are not sent to a server, and nobody else can see them. If you clear the browser data, or use a private window, they are lost.</p>
+        <p>Your name and your characters are saved in this browser, on this device. They are not sent to a server, and nobody else can see them. If you clear the browser data, or use a private window, they are lost.</p>
         <p>Choose “Save a backup of everything” on the first page. This makes a file that you can keep. To use a character on another device, open that file there.</p>
         <p>After the first visit, the app also works without an internet connection.</p>
       </Panel>
@@ -32,7 +43,7 @@ export function Help() {
         <p>This is an unofficial aid for personal use. It is not for sale. It is not made, approved or sponsored by Wizards of the Coast or Blizzard Entertainment. All borders, icons and patterns were drawn for this app.</p>
         <p>The classes, races and other rules for Azeroth are short summaries of the fan-made Warcraft Heroes Handbook. The page numbers help you to find the full text in your copy.</p>
         <p>This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">creativecommons.org/licenses/by/4.0/legalcode</a>. The app shortens and rewrites this material in plain English.</p>
-        <p>The fonts have the SIL Open Font License. The text font is Atkinson Hyperlegible, made by the Braille Institute for people who find reading difficult.</p>
+        <p>The fonts have the SIL Open Font License. The text font is Atkinson Hyperlegible, made by the Braille Institute for people who find reading difficult. The PDF is made with pdf-lib and fontkit, which have the MIT License.</p>
       </Panel>
       <Btn look="main" onClick={() => go('')}>Go to all characters</Btn>
     </>

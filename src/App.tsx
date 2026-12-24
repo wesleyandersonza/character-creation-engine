@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { useRoute, go } from './app/route';
 import { canUndo, clearProblem, undo, useStore } from './app/store';
-import { themeFor, splitStyle } from './theme';
+import { ThemeContext, themeFor, splitStyle } from './theme';
 import { ExplainPanel, InspectLayer, openExplanation, setInspect, useInspect } from './ui/explain';
-import { Btn, clearRolls, hush, MessageLine, RollBox, say } from './ui/kit';
+import { Btn, clearRolls, hush, MessageLine, RollBox, say, turnPage } from './ui/kit';
 import { download } from './app/files';
 import { Library } from './screens/Library';
 import { NewHero } from './screens/NewHero';
@@ -15,14 +15,20 @@ import { NpcEdit, NewNpc } from './screens/NpcEdit';
 import { SettingsScreen } from './screens/Settings';
 import { Help } from './screens/Help';
 import { ImportLink } from './screens/ImportLink';
+import { Reference } from './screens/Reference';
+import { Welcome } from './screens/Welcome';
+
+const TITLES: Record<string, string> = { new: 'New character', 'new-npc': 'New NPC', settings: 'Settings', help: 'Help', reference: 'Quick reference', import: 'Shared character', welcome: 'Your name and role' };
 
 export function App() {
   const route = useRoute();
-  const entries = useStore((s) => s.entries), look = useStore((s) => s.settings), problem = useStore((s) => s.problem);
+  const entries = useStore((s) => s.entries), look = useStore((s) => s.settings), problem = useStore((s) => s.problem), profile = useStore((s) => s.profile);
   const inspect = useInspect();
   const main = useRef<HTMLElement>(null);
   const [page, id, part] = route;
-  const entry = entries.find((e) => e.id === id);
+  // The first visit starts with the opening page. Settings and Help stay open for people who need larger text or instructions first.
+  const greet = page === 'welcome' || (!profile && page !== 'settings' && page !== 'help');
+  const entry = greet ? undefined : entries.find((e) => e.id === id);
   let cls = 'app', sub: string | undefined;
   if (entry?.kind === 'hero') { cls = entry.classes[0].id; sub = entry.classes[0].sub; }
   else if (entry?.kind === 'npc') [cls, sub] = splitStyle(entry.style);
@@ -38,17 +44,19 @@ export function App() {
   useEffect(() => {
     document.documentElement.style.setProperty('font-size', `${look.text}%`);
     document.documentElement.style.background = theme.pal.page;
+    document.documentElement.classList.toggle('calm', look.calm);
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.pal.page);
-  }, [look.text, theme]);
+  }, [look.text, look.calm, theme]);
   // A new page starts at the top, closes old messages and tells a screen reader where it is.
-  const place = [page, id, page === 'npc' ? part : ''].join('/');
+  const place = greet ? 'welcome' : [page, id, page === 'npc' || page === 'reference' ? part : ''].join('/');
   const first = useRef(true);
   useEffect(() => {
     clearRolls(); openExplanation(null);
     if (first.current) { first.current = false; return; }
+    turnPage();
     window.scrollTo(0, 0); main.current?.focus({ preventScroll: true });
   }, [place]);
-  useEffect(() => { document.title = `${entry?.name || (page ? 'Page' : 'All characters')} | Azeroth Character Sheets`; }, [entry?.name, page]);
+  useEffect(() => { document.title = `${entry?.name || (greet ? (profile ? TITLES.welcome : 'Welcome') : TITLES[page] ?? 'All characters')} | Azeroth Character Sheets`; }, [entry?.name, page, greet, profile]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const typing = (e.target as Element).closest?.('input,textarea,select');
@@ -60,6 +68,7 @@ export function App() {
 
   const missing = <main className="page" ref={main} tabIndex={-1}><h1>This character is not on this device</h1><p>It may have been saved in another browser, or removed. Ask the owner for a file or a link.</p><Btn look="main" onClick={() => go('')}>Go to all characters</Btn></main>;
   const screen = () => {
+    if (greet) return <Welcome start={page === 'welcome' ? id : undefined} />;
     switch (page) {
       case 'new': return <NewHero />;
       case 'new-npc': return <NewNpc />;
@@ -68,6 +77,7 @@ export function App() {
       case 'npc': return entry?.kind === 'npc' ? (part === 'edit' ? <NpcEdit n={entry} /> : <NpcSheet n={entry} />) : null;
       case 'settings': return <SettingsScreen />;
       case 'help': return <Help />;
+      case 'reference': return <Reference topic={id} item={part} />;
       case 'import': return <ImportLink code={id ?? ''} />;
       default: return <Library />;
     }
@@ -75,12 +85,14 @@ export function App() {
   const body = screen();
   const undoable = !!entry && canUndo(entry.id);
   return (
-    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tips ? '' : 'no-tips', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
+    <ThemeContext.Provider value={theme}>
+    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tone === 'dark' ? 'dusk' : '', look.tips ? '' : 'no-tips', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
-        <Btn glyph="home" onClick={() => go('')} >Characters</Btn>
+        {profile ? <Btn glyph="home" onClick={() => go('')}>Characters</Btn> : greet ? <span /> : <Btn glyph="home" onClick={() => go('')}>Start</Btn>}
         <div className="row tight">
           {entry && <Btn glyph="undo" disabled={!undoable} onClick={() => { if (undo(entry.id)) say('The last change is undone.'); }}>Undo</Btn>}
+          {profile && <Btn glyph="book" onClick={() => go('reference')}>Look up</Btn>}
           <Btn glyph="settings" onClick={() => go('settings')}>Settings</Btn>
           <Btn glyph="help" onClick={() => go('help')}>Help</Btn>
         </div>
@@ -91,11 +103,12 @@ export function App() {
       <div className="dock" data-tool>
         <div className="dock-info"><MessageLine /><RollBox /><ExplainPanel /></div>
         <div className="tools">
-          <button type="button" className="ask" aria-pressed={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span className="ask-mark" aria-hidden="true">?</span><span className="ask-word">{inspect ? 'Stop explaining' : 'Explain'}</span></button>
+          {(!greet || inspect) && <button type="button" className="ask" aria-pressed={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span className="ask-mark" aria-hidden="true">?</span><span className="ask-word">{inspect ? 'Stop explaining' : 'Explain'}</span></button>}
           {look.scroll && <div className="scrollers"><Btn glyph="up" aria-label="Move up the page" onClick={() => window.scrollBy({ top: -innerHeight * 0.7 })} /><Btn glyph="down" aria-label="Move down the page" onClick={() => window.scrollBy({ top: innerHeight * 0.7 })} /></div>}
         </div>
       </div>
       <InspectLayer />
     </div>
+    </ThemeContext.Provider>
   );
 }
