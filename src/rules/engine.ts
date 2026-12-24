@@ -330,13 +330,13 @@ export function derive(c: Character): Derived {
     if (item.bonus) hitParts.push({ label: 'Magic weapon', value: item.bonus });
     if (styles.has('Archery') && (w?.ranged || item.ranged)) hitParts.push({ label: 'Archery fighting style', value: 2 });
     if (attackBonus) hitParts.push({ label: 'Your bonus', value: attackBonus });
-    const dueling = styles.has('Dueling') && !(w?.ranged || item.ranged) && !w?.props.includes('Two-handed') && held.length === 1 ? 2 : 0;
+    const dueling = styles.has('Dueling') && !(w?.ranged || item.ranged) && !w?.props.includes('Two-handed') ? 2 : 0;
     const plus = mod[a] + item.bonus + damageBonus;
     const range = w?.range ? (w.ranged ? `${w.range[0]}/${w.range[1]} ft` : `${w.props.includes('Reach') ? 10 : 5} ft, or thrown ${w.range[0]}/${w.range[1]} ft`) : item.ranged ? 'Ranged' : `${w?.props.includes('Reach') ? 10 : 5} ft`;
     if (w && !proficient) warnings.push(`You are not proficient with the ${item.name.toLowerCase()}. You do not add your proficiency bonus when you attack with it.`);
     attacks.push({
-      key: item.uid, name: item.name, hit: sum(hitParts), hitParts, dice: w?.dice === '0' ? '' : join(dice, plus + dueling), two: two && join(two, plus),
-      type: item.type || w?.type || 'Bludgeoning', range, props: w?.props ?? [], note: [w?.note, item.note, w?.reload ? `Shots before you reload: ${w.reload}. Misfire: ${w.misfire}.` : ''].filter(Boolean).join(' ') || undefined, proficient, from: 'Weapon',
+      key: item.uid, name: item.bonus ? `${item.name} +${item.bonus}` : item.name, hit: sum(hitParts), hitParts, dice: w?.dice === '0' ? '' : join(dice, plus + dueling), two: two && join(two, plus),
+      type: item.type || w?.type || 'Bludgeoning', range, props: w?.props ?? [], note: [w?.note, item.note, dueling ? 'The damage includes +2 from the Dueling fighting style. Subtract 2 if you hold a weapon in your other hand.' : '', w?.reload ? `Shots before you reload: ${w.reload}. Misfire: ${w.misfire}.` : ''].filter(Boolean).join(' ') || undefined, proficient, from: 'Weapon',
     });
   };
   for (const item of held) makeAttack(item, getWeapon(item.ref ?? ''));

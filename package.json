@@ -10,7 +10,8 @@
     "build:single": "vite build --mode single",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "data": "node scripts/build-spells.mjs"
   },
   "dependencies": {
     "@fontsource/almendra": "^5.3.1",
@@ -41,5 +42,8 @@
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

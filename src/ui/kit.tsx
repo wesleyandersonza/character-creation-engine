@@ -129,7 +129,7 @@ export function Dialog({ title, close, children, wide }: { title: string; close:
   useEffect(() => { const d = ref.current!; const back = document.activeElement as HTMLElement | null; if (!d.open) d.showModal(); return () => { d.close(); back?.focus?.(); }; }, []);
   return (
     <dialog ref={ref} className={`dialog ${wide ? 'wide' : ''}`} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); close(); }}>
-      <header><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="btn" onClick={close}>Close</button></header>
+      <div className="head"><h2 id={id} tabIndex={-1}>{title}</h2><button type="button" className="btn" onClick={close}>Close</button></div>
       <div className="dialog-body">{children}</div>
     </dialog>
   );

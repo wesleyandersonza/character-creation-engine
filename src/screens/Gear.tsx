@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { addItem, itemFrom, uid, type Character, type Coins, type Item } from '../rules/character';
-import type { Derived } from '../rules/engine';
+import { addItem, itemFrom, uid, type BonusKey, type Character, type Coins, type Item } from '../rules/character';
+import { signed, type Derived } from '../rules/engine';
 import { ARMOR, damageTypes, GEAR, getArmor, getGear, getWeapon, PROPERTIES, WEAPONS } from '../rules/equipment';
 import { ABILITIES, type Ability } from '../rules/types';
 import { ABILITY_NAMES } from '../rules/skills';
@@ -10,6 +10,7 @@ import type { Edit } from './Builder';
 
 interface Props { c: Character; d: Derived; edit: Edit }
 const COINS: [keyof Coins, string][] = [['gp', 'Gold'], ['sp', 'Silver'], ['cp', 'Copper'], ['ep', 'Electrum'], ['pp', 'Platinum']];
+const BONUSES: [BonusKey, string][] = [['ac', 'Armour Class'], ['saves', 'All saving throws'], ['hit', 'Attack rolls'], ['damage', 'Weapon damage'], ['dc', 'Spell attacks and spell save DC'], ['init', 'Initiative'], ['speed', 'Speed']];
 const armorLine = (id: string) => { const a = getArmor(id); return a ? `${a.type === 'Shield' ? `Shield. Adds ${a.base} to Armour Class` : `${a.type} armour. Armour Class ${a.base}${a.maxDex ? ` + Dexterity${a.maxDex < 9 ? `, no more than ${a.maxDex}` : ''}` : ''}`}.${a.str ? ` Needs Strength ${a.str}.` : ''}${a.stealth ? ' Disadvantage on Stealth.' : ''}${a.note ? ` ${a.note}` : ''}` : ''; };
 const weaponLine = (id: string) => { const w = getWeapon(id); return w ? `${w.group} weapon. ${w.dice === '0' ? 'No damage' : `${w.dice}${w.versatile ? ` (${w.versatile} with two hands)` : ''} ${w.type.toLowerCase()}`}.${w.range ? ` Range ${w.range[0]}/${w.range[1]} feet.` : ''}${w.note ? ` ${w.note}` : ''}` : ''; };
 export const PropTags = ({ props }: { props: string[] }) => <>{props.map((p) => <span key={p} className="tag" {...x(`prop:${p}`, { title: p, what: PROPERTIES[p] ?? PROPERTIES[p.split(' ')[0]] ?? 'Ask your GM about this property.' })}>{p}</span>)}</>;
@@ -23,8 +24,8 @@ export function Gear({ c, d, edit }: Props) {
     const w = i.ref ? getWeapon(i.ref) : undefined, line = i.ref ? weaponLine(i.ref) || armorLine(i.ref) || getGear(i.ref)?.text || '' : i.dice ? `${i.dice} ${(i.type ?? '').toLowerCase()} damage` : '';
     const contents = i.ref ? getGear(i.ref)?.contains : undefined;
     return (
-      <Fold key={i.uid} title={<span className="fold-title"><b>{i.name || 'My item'}{i.bonus ? ` +${i.bonus}` : ''}</b>{i.qty !== 1 && <span className="tag">{i.qty}</span>}</span>}
-        side={i.kind === 'gear' ? undefined : <Toggle on={i.on} set={(on) => put(i.uid, { on })}><span className="sr">{i.name}: </span>{i.kind === 'weapon' ? 'In hand' : getArmor(i.ref ?? '')?.type === 'Shield' ? 'Held' : 'Worn'}</Toggle>}>
+      <Fold key={i.uid} title={<span className="fold-title"><b>{i.name || 'My item'}{i.bonus > 0 ? ` +${i.bonus}` : ''}</b>{i.qty !== 1 && <span className="tag">You have {i.qty}</span>}</span>}
+        side={i.kind === 'gear' ? undefined : <Toggle on={i.on} set={(on) => put(i.uid, { on })}><span className="sr">{i.name}: </span>{i.kind === 'weapon' ? 'Ready' : getArmor(i.ref ?? '')?.type === 'Shield' ? 'Held' : 'Worn'}</Toggle>}>
         {line && <p><Rich text={line} /></p>}
         {w && w.props.length > 0 && <p className="tags"><PropTags props={w.props} /></p>}
         {contents && <p>Inside: {contents.join(', ')}.</p>}
@@ -38,12 +39,15 @@ export function Gear({ c, d, edit }: Props) {
   };
   return (
     <>
-      <Panel title="Weapons and armour" k="ac" tip="Mark what you hold or wear. Weapons in your hand appear in the list of attacks. Armour changes your Armour Class." action={<Btn glyph="add" onClick={() => setAdding(true)}>Add an item</Btn>}>
+      <Panel title="Weapons and armour" k="ac" tip="Turn on “Ready” for each weapon that you want in your list of attacks. Turn on “Worn” or “Held” for armour and shields, because they change your Armour Class." action={<Btn glyph="add" onClick={() => setAdding(true)}>Add an item</Btn>}>
         {fight.length ? fight.map(row) : <p>You have no weapons or armour yet.</p>}
       </Panel>
       <Panel title="Other things" tip="Choose an item to change the number or to read what it does.">
         {gear.length ? gear.map(row) : <p>Your pack is empty.</p>}
         <p className="soft" {...x('carry', { title: 'What you can carry', what: 'You can carry your Strength score times 15 in pounds.', how: 'The sheet adds the weight of your items. Many groups ignore this rule in a one-shot game.' })}>You carry {d.weight} of {d.capacity} pounds.</p>
+      </Panel>
+      <Panel title="Extra bonuses" tip="Use these when a spell, a magic item or your GM gives you a bonus. Put the number back to 0 when the effect ends.">
+        <div className="coins">{BONUSES.map(([k, name]) => { const v = c.bonus[k] ?? 0; return <Stepper key={k} label={name} value={v} show={v ? signed(v) : '0'} set={(n) => { const { [k]: _old, ...rest } = c.bonus; edit({ bonus: n ? { ...rest, [k]: n } : rest }, `plus-${k}`); }} min={-50} max={k === 'speed' ? 200 : 50} by={k === 'speed' ? [5] : [1]} />; })}</div>
       </Panel>
       <Panel title="Coins"><div className="coins">{COINS.map(([k, name]) => <Stepper key={k} label={name} value={c.coins[k]} set={(n) => edit({ coins: { ...c.coins, [k]: n } }, `coin-${k}`)} min={0} max={9999999} by={[1, 10]} />)}</div>
         <p className="soft">1 gold is worth 10 silver. 1 silver is worth 10 copper. 1 electrum is worth 5 silver. 1 platinum is worth 10 gold.</p></Panel>

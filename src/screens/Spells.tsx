@@ -1,39 +1,20 @@
 import { useEffect, useState } from 'react';
 import type { Character, SpellPick } from '../rules/character';
 import { uid } from '../rules/character';
-import type { Caster, Derived } from '../rules/engine';
+import type { Derived } from '../rules/engine';
 import { signed } from '../rules/engine';
 import type { Ability } from '../rules/types';
 import { getSpell, levelName, SPELL_LISTS, spellDice, SPELLS, type Spell } from '../rules/spells';
 import { ABILITY_NAMES } from '../rules/skills';
 import { slotChoices, spendSlot, type SlotChoice } from '../rules/play';
 import { undo } from '../app/store';
+import { counts } from '../rules/todo';
 import { Btn, Dialog, Field, Fold, Panel, Pick, rollCheck, rollDamage, say, Select, Stepper, Toggle } from '../ui/kit';
 import { Rich, x, xStat } from '../ui/explain';
 import type { Edit } from './Builder';
 
 interface Props { c: Character; d: Derived; edit: Edit }
 export const hasMagic = (c: Character, d: Derived) => d.casters.length > 0 || d.granted.length > 0 || c.spells.length > 0 || c.customSpells.length > 0;
-
-const mine = (c: Character, k: Caster) => c.spells.filter((s) => s.cls === k.cls).map((p) => ({ p, s: getSpell(p.id) })).filter((r): r is { p: SpellPick; s: Spell } => !!r.s);
-/** Counts what the player has chosen for one class, and what the class allows. */
-function counts(c: Character, k: Caster) {
-  const list = mine(c, k), top = k.casting.slots(k.level).length;
-  const cantrips = list.filter((r) => r.s.level === 0).length;
-  const normal = list.filter((r) => r.s.level > 0 && (k.casting.progress !== 'pact' || r.s.level <= top));
-  const special = k.casting.progress === 'pact' ? Array.from({ length: Math.max(0, k.maxLevel - Math.max(5, top)) }, (_, i) => i + 6).filter((l) => !list.some((r) => r.s.level === l)) : [];
-  return { cantrips, spells: k.known !== undefined ? normal.length : normal.filter((r) => r.p.prepared).length, limit: k.known ?? k.prepared ?? 0, special };
-}
-export function spellTodo(c: Character, d: Derived): string[] {
-  return d.casters.flatMap((k) => {
-    const n = counts(c, k), out: string[] = [];
-    const more = (x1: number, word: string) => `Choose ${x1} more ${k.name.toLowerCase()} ${word}${x1 > 1 ? 's' : ''}.`;
-    if (n.cantrips < k.cantrips) out.push(more(k.cantrips - n.cantrips, 'cantrip'));
-    if (n.spells < n.limit) out.push(k.known !== undefined ? more(n.limit - n.spells, 'spell') : `Prepare ${n.limit - n.spells} more ${k.name.toLowerCase()} spell${n.limit - n.spells > 1 ? 's' : ''}.`);
-    for (const l of n.special) out.push(`Choose one level ${l} spell for your warlock.`);
-    return out;
-  });
-}
 
 let fullText: Record<string, string[]> | undefined;
 function FullText({ id }: { id: string }) {
@@ -142,8 +123,8 @@ export function Spells(p: Props) {
         <Panel title="Your magic" k="spell">
           <div className="magic">{d.casters.map((k) => (
             <div key={k.cls} className="magic-row"><h3>{k.name}</h3><p>You cast with <b {...x(`ability:${k.ability}`)}>{ABILITY_NAMES[k.ability]}</b>.</p>
-              <div className="nums"><span className="num" {...xStat('spell-dc', k.dc, { edit: { value: k.dc.value, worked: k.dc.worked, changed: k.dc.changed, set: (n) => edit(override(c, k.dc.key, n)) } })}><b>{k.dc.value}{k.dc.changed && <Pencil />}</b><span>Spell save DC</span></span>
-                <button type="button" className="num btn" onClick={() => rollCheck(`${k.name} spell attack`, k.attack.value)} {...xStat('spell-attack', k.attack, { edit: { value: k.attack.value, worked: k.attack.worked, changed: k.attack.changed, set: (n) => edit(override(c, k.attack.key, n)) } })}><b>{signed(k.attack.value)}</b><span>Spell attack</span></button></div>
+              <div className="nums"><span className="num" {...xStat('spell-dc', k.dc, { edit: { value: k.dc.value, worked: k.dc.worked, changed: k.dc.changed, set: (n) => edit(override(c, k.dc.key, n)) } })}><b>{k.dc.value}{k.dc.changed && <Pencil />}</b> <span>Spell save DC</span></span>
+                <button type="button" className="num btn" onClick={() => rollCheck(`${k.name} spell attack`, k.attack.value)} {...xStat('spell-attack', k.attack, { edit: { value: k.attack.value, worked: k.attack.worked, changed: k.attack.changed, set: (n) => edit(override(c, k.attack.key, n)) } })}><b>{signed(k.attack.value)}</b> <span>Spell attack</span></button></div>
             </div>
           ))}</div>
         </Panel>

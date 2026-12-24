@@ -13,35 +13,14 @@ import { fillChoices, fillImprovements, fillRaceBonus, fillSkills, finishFor, pi
 import { Btn, Field, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
 import { Rich, x } from '../ui/explain';
 import { ClassPicker, SubclassPicker } from './pickers';
-import { SpellChooser, spellTodo } from './Spells';
+import { SpellChooser } from './Spells';
+import { todo } from '../rules/todo';
 import { Gear } from './Gear';
 import { Story } from './Story';
 
 export type Edit = (next: Partial<Character> | ((c: Character) => Character), tag?: string) => void;
 export const editor = (c: Character): Edit => (next, tag) => save(typeof next === 'function' ? next(c) : { ...c, ...next }, tag);
 interface StepProps { c: Character; d: Derived; edit: Edit }
-
-/** What is still missing, in plain words, by step. */
-export function todo(c: Character, d: Derived): { step: string; text: string }[] {
-  const out: { step: string; text: string }[] = [];
-  const add = (step: string, text: string) => out.push({ step, text });
-  const race = getRace(c.race), sub = getSubrace(race, c.subrace);
-  if (race.subraces.length && !sub) add('race', `Choose a subrace for your ${race.name.toLowerCase()}.`);
-  const slots = [...(race.abilityChoice ?? []), ...(sub?.abilityChoice ?? [])].length;
-  if (c.raceBonus.slice(0, slots).filter(Boolean).length < slots) add('race', 'Choose which abilities your race raises.');
-  const rs = (race.skillChoice?.count ?? 0) + (sub?.skillChoice?.count ?? 0);
-  if (c.raceSkills.length < rs) add('race', `Choose ${rs - c.raceSkills.length} more skill${rs - c.raceSkills.length > 1 ? 's' : ''} from your race.`);
-  for (const e of c.classes) if (e.level >= getClass(e.id).subclassLevel && !e.sub) add('class', `Choose a ${getClass(e.id).subclassWord.toLowerCase()} for your ${getClass(e.id).name.toLowerCase()}.`);
-  const need = getClass(c.classes[0].id).skills.choose - c.classSkills.length;
-  if (need > 0) add('skills', `Choose ${need} more skill${need > 1 ? 's' : ''} from your class.`);
-  if (c.background === 'custom' && c.backgroundSkills.length < 2) add('skills', 'Choose two skills for your custom background.');
-  for (const a of d.asiLevels) { const p = c.asi[a.key]; if (!p || (p.kind === 'asi' ? !p.a || !p.b : !p.feat || (getFeat(p.feat)?.ability && !p.featAbility))) add('options', `Finish your ability score improvement for ${a.name.toLowerCase()} level ${a.level}.`); }
-  for (const o of d.choices) if (o.picked.length < o.count) add('options', `Choose ${o.count - o.picked.length} more ${o.choice.noun}${o.count - o.picked.length > 1 ? 's' : ''} (${o.choice.name}).`);
-  for (const t of spellTodo(c, d)) add('spells', t);
-  if (!c.items.length) add('gear', 'Take the starting equipment, or add your own.');
-  if (!c.name.trim()) add('story', 'Give your character a name.');
-  return out;
-}
 
 function RaceStep({ c, edit }: StepProps) {
   const race = getRace(c.race), sub = getSubrace(race, c.subrace);

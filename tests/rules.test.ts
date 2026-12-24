@@ -229,3 +229,13 @@ describe('reading files', () => {
   });
   it('keeps every NPC template unchanged', () => { for (const s of STATBLOCKS) { const n = blankNpc(s); expect(plain(readEntry(plain(n)))).toEqual(plain(n)); } });
 });
+
+import { todo } from '../src/rules/todo';
+import { CLASSES as ALL } from '../src/rules/classes';
+describe('a quick character', () => {
+  it('leaves nothing unfinished', () => {
+    const left = new Set<string>();
+    for (const c of ALL) for (const s of c.subclasses) for (let l = 1; l <= c.maxLevel; l++) { const h = quickHero(c.id, s.id, l); for (const t of todo(h, derive(h))) left.add(`${c.id}/${s.id} ${l} ${h.race}: ${t.text}`); }
+    expect([...left].slice(0, 60)).toEqual([]);
+  });
+});

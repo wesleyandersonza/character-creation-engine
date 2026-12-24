@@ -31,7 +31,7 @@ export function NpcSheet({ n }: { n: Npc }) {
           <li className="attack" key={a.name + i}><div className="attack-name"><b>{a.name}</b><p><Rich text={a.text} /></p></div>
             {(a.hit !== undefined || a.dice) && <div className="row tight attack-go">
               {a.hit !== undefined && <Btn look="main" glyph="dice" onClick={() => rollCheck(`${name}, ${a.name}: to hit`, a.hit!, { damage: a.dice ? [{ label: a.name, text: a.dice }] : [] })} {...x('attack')} aria-label={`${a.name}: to hit ${signed(a.hit)}`}>To hit {signed(a.hit)}</Btn>}
-              {a.dice && <Btn glyph="dice" onClick={() => rollDamage(`${name}, ${a.name}${a.type ? `, ${a.type} damage` : ''}`, a.dice!)} {...x('damage')} aria-label={`${a.name}: damage ${nice(a.dice)}`}>Damage {nice(a.dice)}{a.type ? ` ${a.type}` : ''}</Btn>}
+              {a.dice && <Btn glyph="dice" onClick={() => rollDamage(`${name}, ${a.name}${a.type ? `, ${a.type} damage` : ''}`, a.dice!)} {...x('damage')} aria-label={`${a.name}: Damage ${nice(a.dice)}${a.type ? ` ${a.type}` : ''}`}>Damage {nice(a.dice)}{a.type ? ` ${a.type}` : ''}</Btn>}
             </div>}</li>))}</ul>
       </Panel>
     );
@@ -44,13 +44,13 @@ export function NpcSheet({ n }: { n: Npc }) {
         <Btn glyph="share" onClick={() => setShare(true)}>Share</Btn><Btn onClick={() => window.print()}>Print</Btn>
       </Banner>
       <section className="vitals" aria-label="Main numbers">
-        <button type="button" className="plain-btn" onClick={() => openExplanation('ac')} {...x('ac')} aria-label={`Armour Class ${n.ac}`}><Emblem cls={cls} label="Armour Class" big>{n.ac}</Emblem></button>
+        <button type="button" className="plain-btn" onClick={() => openExplanation('ac')} {...x('ac')}><Emblem cls={cls} label="Armour Class" big>{n.ac}</Emblem></button>
         <HitPointBox now={n.hpNow} max={n.hp} temp={n.tempHp} open={() => setPad(true)} />
         <div className="nums">
-          <button type="button" className="btn num" onClick={() => rollCheck(`${name}: initiative`, init)} {...x('initiative')}><b>{signed(init)}</b><span><Glyph name="dice" />Initiative</span></button>
-          <button type="button" className="btn num" onClick={() => openExplanation('speed')} {...x('speed')}><b className="small-num">{n.speed || 'None'}</b><span>Speed</span></button>
-          <button type="button" className="btn num" onClick={() => openExplanation('passive-perception')} {...x('passive-perception')}><b>{passive}</b><span>Passive Perception</span></button>
-          {n.cr && <button type="button" className="btn num" onClick={() => openExplanation('cr')} {...x('cr')}><b>{n.cr}</b><span>Challenge</span></button>}
+          <button type="button" className="btn num" onClick={() => rollCheck(`${name}: initiative`, init)} {...x('initiative')}><b>{signed(init)}</b> <span><Glyph name="dice" />Initiative</span></button>
+          <button type="button" className="btn num" onClick={() => openExplanation('speed')} {...x('speed')}><b className="small-num">{n.speed || 'None'}</b> <span>Speed</span></button>
+          <button type="button" className="btn num" onClick={() => openExplanation('passive-perception')} {...x('passive-perception')}><b>{passive}</b> <span>Passive Perception</span></button>
+          {n.cr && <button type="button" className="btn num" onClick={() => openExplanation('cr')} {...x('cr')}><b>{n.cr}</b> <span>Challenge</span></button>}
         </div>
       </section>
       <div className="columns">

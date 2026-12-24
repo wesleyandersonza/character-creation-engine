@@ -104,7 +104,7 @@ export function ExplainPanel() {
   const edit = live?.edit;
   return (
     <section className="explain" data-tool ref={box} tabIndex={-1} role="dialog" aria-labelledby="explain-title" onKeyDown={(ev) => { if (ev.key === 'Escape') close(); }}>
-      <header><h2 id="explain-title">{e.title}</h2><button className="btn" onClick={close}>Close</button></header>
+      <div className="head"><h2 id="explain-title">{e.title}</h2><button type="button" className="btn" onClick={close}>Close</button></div>
       <div className="explain-body">
         {e.what && <p>{e.what}</p>}
         {e.how && <><h3>How to use it here</h3><p>{e.how}</p></>}

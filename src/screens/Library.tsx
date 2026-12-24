@@ -73,8 +73,8 @@ export function Library() {
         }} />
       </div>
       {entries.length > 0 && waiting > 0 && (
-        <aside className="note"><p><b>Keep a backup.</b> Characters are saved only in this browser on this device. If you clear the browser data, they are lost. {waiting === 1 ? 'One character has' : `${waiting} characters have`} changes that are not in a backup file.</p>
-          <Btn look="main" onClick={() => say(`Your backup is saved as ${download(entries)}. Keep this file in a safe place.`)}>Save a backup of everything</Btn></aside>
+        <div className="note"><p><b>Keep a backup.</b> Characters are saved only in this browser on this device. If you clear the browser data, they are lost. {waiting === 1 ? 'One character has' : `${waiting} characters have`} changes that are not in a backup file.</p>
+          <Btn look="main" onClick={() => say(`Your backup is saved as ${download(entries)}. Keep this file in a safe place.`)}>Save a backup of everything</Btn></div>
       )}
       {entries.length > 6 && <div className="field"><label htmlFor="find">Find a character</label><input id="find" value={find} onChange={(e) => setFind(e.target.value)} /></div>}
       <h2>Characters</h2>

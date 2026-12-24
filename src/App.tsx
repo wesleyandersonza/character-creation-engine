@@ -70,11 +70,11 @@ export function App() {
     <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tips ? '' : 'no-tips', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
-        <Btn glyph="home" onClick={() => go('')} aria-label="All characters"><span className="wide-only">All characters</span></Btn>
+        <Btn glyph="home" onClick={() => go('')} >Characters</Btn>
         <div className="row tight">
-          {entry && <Btn glyph="undo" disabled={!undoable} onClick={() => { if (undo(entry.id)) say('The last change is undone.'); }} aria-label="Undo"><span className="wide-only">Undo</span></Btn>}
-          <Btn glyph="settings" onClick={() => go('settings')} aria-label="Settings"><span className="wide-only">Settings</span></Btn>
-          <Btn glyph="help" onClick={() => go('help')} aria-label="Help"><span className="wide-only">Help</span></Btn>
+          {entry && <Btn glyph="undo" disabled={!undoable} onClick={() => { if (undo(entry.id)) say('The last change is undone.'); }}>Undo</Btn>}
+          <Btn glyph="settings" onClick={() => go('settings')}>Settings</Btn>
+          <Btn glyph="help" onClick={() => go('help')}>Help</Btn>
         </div>
       </header>
       {inspect && <div className="inspect-bar" data-tool role="status"><p><b>Explanations are on.</b> Choose anything with a dotted outline to read what it means.</p><Btn look="main" onClick={() => setInspect(false)}>Turn off</Btn></div>}
@@ -82,8 +82,10 @@ export function App() {
       {body ? <main className="page" id="main" ref={main} tabIndex={-1} key={place}>{body}</main> : missing}
       <div className="dock" data-tool>
         <div className="dock-info"><MessageLine /><RollBox /><ExplainPanel /></div>
-        {look.scroll && <div className="scrollers"><Btn glyph="up" aria-label="Move up the page" onClick={() => window.scrollBy({ top: -innerHeight * 0.7 })} /><Btn glyph="down" aria-label="Move down the page" onClick={() => window.scrollBy({ top: innerHeight * 0.7 })} /></div>}
-        <button type="button" className="ask" aria-pressed={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span className="ask-mark" aria-hidden="true">?</span><span className="ask-word">{inspect ? 'Stop explaining' : 'Explain'}</span></button>
+        <div className="tools">
+          <button type="button" className="ask" aria-pressed={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span className="ask-mark" aria-hidden="true">?</span><span className="ask-word">{inspect ? 'Stop explaining' : 'Explain'}</span></button>
+          {look.scroll && <div className="scrollers"><Btn glyph="up" aria-label="Move up the page" onClick={() => window.scrollBy({ top: -innerHeight * 0.7 })} /><Btn glyph="down" aria-label="Move down the page" onClick={() => window.scrollBy({ top: innerHeight * 0.7 })} /></div>}
+        </div>
       </div>
       <InspectLayer />
     </div>

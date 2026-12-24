@@ -1,0 +1,75 @@
+# Azeroth Character Sheets
+
+This is a free, unofficial character sheet app for one-shot games set in Azeroth. It uses the 5th edition rules and the fan-made Warcraft Heroes Handbook. It was made as an accessibility aid for personal use, and it is not for sale.
+
+## What the app does
+
+**For players**
+
+- Make a complete character in a few choices, or follow a guide through every choice.
+- Use all 12 classes and 37 subclasses of the handbook, from level 1 to level 20.
+- Attack, cast spells, take damage, heal and rest with large buttons.
+- Save characters on your own device. Share them with a file or a link.
+
+**For Game Masters**
+
+- Make NPCs (non-player characters) from a list of ready-made people and creatures, or from an empty page.
+- Change every number, and add attacks and traits.
+- Make more copies of one NPC. Each copy has its own hit points.
+
+**For everyone**
+
+- The **?** button stays on the screen. Choose it, then choose any number, word or button to read an explanation in plain English. The explanation also shows how the sheet worked out the number.
+- You never need to drag, hold or type in order to play. Every button is at least 48 pixels wide and high, and you can make the buttons larger in the settings.
+- The Undo button takes back your last changes.
+- Each class has its own border, shapes, colours and heading font. Each subclass has its own icon, colour and small sign in the border.
+- The settings change the text size, the contrast, the background, the heading font and the side of the tools.
+
+## How to publish the app
+
+GitHub can host the app free of charge with GitHub Pages. You need to switch this on once.
+
+1. Open the repository on GitHub and choose **Settings**.
+2. In the menu, choose **Pages**.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Open the **Actions** tab, choose **Test and publish**, and then choose **Run workflow**.
+
+After a few minutes, the app is at `https://wesleyandersonza.github.io/character-sheet-manager-5e/`. Every later change to the `main` branch is tested and then published.
+
+## Where characters are saved
+
+The app saves characters in the browser, on the device. It does not send them anywhere. If you clear the browser data, the characters are lost, so the app reminds you to save a backup file.
+
+## How to run the app on your own computer
+
+You need [Node.js](https://nodejs.org) 22 or later.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+These commands check the app:
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Tests the rules, the saving of characters and the colour contrast of every style |
+| `npm run e2e` | Tests the app in a browser, on a phone size and a desktop size, with accessibility checks. Run `npx playwright install chromium` once before the first test |
+| `npm run build` | Makes the finished app in the `dist` folder |
+| `npm run build:single` | Makes one HTML file in the `dist-single` folder that you can open without a server |
+| `npm run data` | Builds the spell data again from the files in the `data` folder |
+
+## Where things are
+
+| Folder | Contents |
+| --- | --- |
+| `src/rules` | The classes, races, spells and other rules, and the code that works out the numbers |
+| `src/theme` | The colours, icons and borders |
+| `src/screens` | The pages of the app |
+| `src/ui` | The shared buttons and the **?** explanations |
+| `docs` | Notes about unclear parts of the handbook |
+
+Read [docs/HANDBOOK-NOTES.md](docs/HANDBOOK-NOTES.md) to see how the app handles places where the handbook disagrees with itself. Read [CREDITS.md](CREDITS.md) for the sources and licences.

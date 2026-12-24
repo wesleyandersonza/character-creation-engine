@@ -5,6 +5,7 @@ import { RACES, getRace, getSubrace } from './races';
 import { BACKGROUNDS } from './backgrounds';
 import { addItem, blankCharacter, itemFrom, STANDARD, uid, type Character, type Item } from './character';
 import { derive } from './engine';
+import { SKILLS } from './skills';
 import { getSpell, SPELL_LISTS } from './spells';
 
 /** Useful spells that a new player can understand quickly, best first. */
@@ -85,11 +86,15 @@ export function fillSkills(c: Character): Character {
     for (const s of [...favourites.filter((x) => from.includes(x)), ...from]) if (out.length < n && !out.includes(s) && !fixed.has(s)) out.push(s);
     return out;
   };
-  const classSkills = choose(def.skills.from, def.skills.choose, c.classSkills);
-  classSkills.forEach((s) => fixed.add(s));
+  // The race often has the shortest list, so it chooses first. Skills that the player already chose stay.
+  c.classSkills.forEach((s) => fixed.add(s));
   const rc = [race.skillChoice, sub?.skillChoice].filter((x) => !!x);
   const raceSkills = rc.length ? choose([...new Set(rc.flatMap((x) => x!.from))], rc.reduce((n, x) => n + x!.count, 0), c.raceSkills) : [];
-  return { ...c, classSkills, raceSkills };
+  raceSkills.forEach((s) => fixed.add(s));
+  const classSkills = choose(def.skills.from, def.skills.choose, c.classSkills);
+  classSkills.forEach((s) => fixed.add(s));
+  const backgroundSkills = bg.id === 'custom' ? choose(SKILLS.map((s) => s.id), 2, c.backgroundSkills) : [];
+  return { ...c, classSkills, backgroundSkills, raceSkills };
 }
 export function startingItems(classId: string, backgroundId: string): Item[] {
   let items: Item[] = [];

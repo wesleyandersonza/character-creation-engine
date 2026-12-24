@@ -14,7 +14,8 @@ import { ABILITY_NAMES, ABILITY_TEXT, SKILLS } from '../rules/skills';
 import { EMBLEMS } from '../theme/frames';
 import { Btn, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useWide } from '../ui/kit';
 import { openExplanation, Rich, x, xStat, type Explanation } from '../ui/explain';
-import { editor, todo, type Edit } from './Builder';
+import { editor, type Edit } from './Builder';
+import { todo } from '../rules/todo';
 import { hasMagic, override, Pencil, Spells } from './Spells';
 import { Gear, PropTags } from './Gear';
 import { Story } from './Story';
@@ -29,16 +30,16 @@ function own(p: P, term: string, s: Stat, more: Partial<Explanation> = {}) {
 
 // ---- The numbers at the top ----
 export function Emblem({ cls, children, label, big }: { cls: string; children: ReactNode; label: string; big?: boolean }) {
-  return <span className={`emblem ${big ? 'big-emblem' : ''}`}><svg viewBox="-3 -2 106 112" aria-hidden="true" preserveAspectRatio="none"><path d={EMBLEMS[cls] ?? EMBLEMS.warrior} /></svg><span className="emblem-text"><b>{children}</b><span>{label}</span></span></span>;
+  return <span className={`emblem ${big ? 'big-emblem' : ''}`}><svg viewBox="-3 -2 106 112" aria-hidden="true" preserveAspectRatio="none"><path d={EMBLEMS[cls] ?? EMBLEMS.warrior} /></svg><span className="emblem-text"><b>{children}</b> <span>{label}</span></span></span>;
 }
 function Num({ value, label, k, onClick, dice, changed }: { value: ReactNode; label: string; k: { 'data-x': string }; onClick?: () => void; dice?: boolean; changed?: boolean }) {
-  return <button type="button" className="btn num" {...k} onClick={onClick ?? (() => openExplanation(k['data-x']))}><b>{value}{changed && <Pencil />}</b><span>{dice && <Glyph name="dice" />}{label}</span></button>;
+  return <button type="button" className="btn num" {...k} onClick={onClick ?? (() => openExplanation(k['data-x']))}><b>{value}{changed && <Pencil />}</b> <span>{dice && <Glyph name="dice" />}{label}</span></button>;
 }
 export function HitPointBox({ now, max, temp, open }: { now: number; max: number; temp: number; open: () => void }) {
   const part = Math.round((100 * now) / Math.max(1, max));
   return (
-    <button type="button" className={`btn hp ${part <= 25 ? 'low' : ''}`} onClick={open} {...x('hp')} aria-label={`Hit points: ${now} of ${max}${temp ? `, and ${temp} temporary` : ''}. Open the number pad.`}>
-      <span className="hp-top"><Glyph name="heal" /><b>{now}</b><span>of {max}</span>{temp > 0 && <span className="tag">+{temp} temporary</span>}</span>
+    <button type="button" className={`btn hp ${part <= 25 ? 'low' : ''}`} onClick={open} {...x('hp')}>
+      <span className="hp-top"><Glyph name="heal" /><b>{now}</b> <span>of {max}</span>{temp > 0 && <> <span className="tag">+{temp} temporary</span></>}</span> 
       <span className="bar" aria-hidden="true"><i style={{ width: `${part}%` }} /></span><span>Hit points. Choose to change.</span>
     </button>
   );
@@ -50,7 +51,7 @@ function Vitals(p: P) {
   const act = (f: (c: Character, n: number) => Outcome, n: number) => { play(p, f(c, n)); setPad(false); };
   return (
     <section className="vitals" aria-label="Main numbers">
-      <button type="button" className="plain-btn" {...own(p, 'ac', d.ac)} onClick={() => openExplanation('ac')} aria-label={`Armour Class ${d.ac.value}`}><Emblem cls={cls} label="Armour Class" big>{d.ac.value}{d.ac.changed && <Pencil />}</Emblem></button>
+      <button type="button" className="plain-btn" {...own(p, 'ac', d.ac)} onClick={() => openExplanation('ac')}><Emblem cls={cls} label="Armour Class" big>{d.ac.value}{d.ac.changed && <Pencil />}</Emblem></button>
       <HitPointBox now={d.hp} max={d.hpMax.value} temp={c.tempHp} open={() => setPad(true)} />
       <div className="nums">
         <Num dice value={signed(d.init.value)} label="Initiative" changed={d.init.changed} k={own(p, 'initiative', d.init)} onClick={() => rollCheck('Initiative', d.init.value)} />
@@ -141,7 +142,7 @@ function Attack({ a }: { a: AttackRow }) {
       <div className="attack-name" {...x(`attack:${a.key}`, { title: a.name, what: `${a.type} damage. Range: ${a.range}.${a.note ? ` ${a.note}` : ''}`, how: 'Choose “To hit” first and tell your GM the total. If the attack hits, choose the damage button.', parts: a.hitParts, total: a.hit, see: ['attack', 'damage', 'critical'] })}><b>{a.name}</b><span className="soft">{a.type}, {a.range}</span>{a.props.length > 0 && <span className="tags"><PropTags props={a.props} /></span>}</div>
       <div className="row tight attack-go">
         <Btn look="main" glyph="dice" onClick={() => rollCheck(`${a.name}: to hit`, a.hit, { damage: dmg })} aria-label={`${a.name}: to hit ${signed(a.hit)}`}>To hit {signed(a.hit)}</Btn>
-        {dmg.map((q, i) => <Btn key={q.label} glyph="dice" onClick={() => rollDamage(`${q.label}, ${a.type.toLowerCase()} damage`, q.text)} {...x('damage')} aria-label={`${q.label}: damage ${nice(q.text)}`}>{i ? 'Two hands' : 'Damage'} {nice(q.text)}</Btn>)}
+        {dmg.map((q, i) => <Btn key={q.label} glyph="dice" onClick={() => rollDamage(`${q.label}, ${a.type.toLowerCase()} damage`, q.text)} {...x('damage')} aria-label={`${a.name}: ${i ? 'Two hands' : 'Damage'} ${nice(q.text)}`}>{i ? 'Two hands' : 'Damage'} {nice(q.text)}</Btn>)}
         {!a.dice && a.note && <span className="soft">No damage</span>}
       </div>
     </li>
@@ -237,16 +238,16 @@ function Skills(p: P) {
     <>
       <Panel title="Abilities" k="check" tip="Choose an ability to roll a check. The small number is the full score.">
         <div className="abilities">{ABILITIES.map((a) => (
-          <button key={a} type="button" className="btn abil" onClick={() => rollCheck(`${ABILITY_NAMES[a]} check`, d.mod[a])} aria-label={`${ABILITY_NAMES[a]} check, bonus ${signed(d.mod[a])}, score ${d.scores[a].value}`} {...own(p, 'modifier', d.scores[a], { title: ABILITY_NAMES[a], what: ABILITY_TEXT[a], how: 'Choose this button to roll an ability check. The large number is the bonus. The small number is the score.', see: ['modifier', 'check'] })}>
-            <span>{ABILITY_NAMES[a]}</span><b>{signed(d.mod[a])}</b><small>{d.scores[a].value}{d.scores[a].changed && <Pencil />}</small>
+          <button key={a} type="button" className="btn abil" onClick={() => rollCheck(`${ABILITY_NAMES[a]} check`, d.mod[a])} {...own(p, 'modifier', d.scores[a], { title: ABILITY_NAMES[a], what: ABILITY_TEXT[a], how: 'Choose this button to roll an ability check. The large number is the bonus. The small number is the score.', see: ['modifier', 'check'] })}>
+            <span>{ABILITY_NAMES[a]}</span> <b>{signed(d.mod[a])}</b> <small>{d.scores[a].value}{d.scores[a].changed && <Pencil />}</small>
           </button>))}</div>
       </Panel>
       <Panel title="Saving throws" k="save" tip="Roll one of these when your GM asks for a saving throw.">
-        <div className="checks">{ABILITIES.map((a) => { const s = d.saves[a]; return <button key={a} type="button" className="btn check" onClick={() => rollCheck(`${ABILITY_NAMES[a]} saving throw`, s.value)} aria-label={`${ABILITY_NAMES[a]} saving throw ${signed(s.value)}, ${words[s.proficient ? 1 : 0]}`} {...own(p, 'save', s, { title: `${ABILITY_NAMES[a]} saving throw` })}><i aria-hidden="true">{mark[s.proficient ? 1 : 0]}</i><span>{ABILITY_NAMES[a]}</span><b>{signed(s.value)}{s.changed && <Pencil />}</b></button>; })}</div>
+        <div className="checks">{ABILITIES.map((a) => { const s = d.saves[a]; return <button key={a} type="button" className="btn check" onClick={() => rollCheck(`${ABILITY_NAMES[a]} saving throw`, s.value)} {...own(p, 'save', s, { title: `${ABILITY_NAMES[a]} saving throw` })}><i aria-hidden="true">{mark[s.proficient ? 1 : 0]}</i><span>{ABILITY_NAMES[a]}</span> <b>{signed(s.value)}{s.changed && <Pencil />}</b><span className="sr"> saving throw, {words[s.proficient ? 1 : 0]}</span></button>; })}</div>
         {d.adv.length > 0 && <ul className="plain-list">{d.adv.map((t) => <li key={t}>{t}</li>)}</ul>}
       </Panel>
       <Panel title="Skills" k="proficient" tip="Choose a skill to roll. A filled circle means that you are proficient. A double circle means that the bonus counts twice.">
-        <div className="checks">{SKILLS.map((k) => { const s = d.skills[k.id]; return <button key={k.id} type="button" className="btn check" onClick={() => rollCheck(k.name, s.value)} aria-label={`${k.name} ${signed(s.value)}, ${words[s.rank]}`} {...own(p, 'check', s, { title: k.name, what: k.text, how: `This skill uses ${ABILITY_NAMES[k.ability]}. Choose the button to roll.`, see: ['proficient', 'check'] })}><i aria-hidden="true">{mark[s.rank]}</i><span>{k.name}</span><b>{signed(s.value)}{s.changed && <Pencil />}</b></button>; })}</div>
+        <div className="checks">{SKILLS.map((k) => { const s = d.skills[k.id]; return <button key={k.id} type="button" className="btn check" onClick={() => rollCheck(k.name, s.value)} {...own(p, 'check', s, { title: k.name, what: k.text, how: `This skill uses ${ABILITY_NAMES[k.ability]}. Choose the button to roll.`, see: ['proficient', 'check'] })}><i aria-hidden="true">{mark[s.rank]}</i><span>{k.name}</span> <b>{signed(s.value)}{s.changed && <Pencil />}</b><span className="sr">, {words[s.rank]}</span></button>; })}</div>
       </Panel>
     </>
   );
@@ -322,17 +323,19 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
     play: <><div className="columns"><div>{d.hp === 0 && <DeathSaves {...p} />}<Attacks {...p} /><Trackers {...p} /><State {...p} /><Rest {...p} />{good}</div><div><Turn {...p} /><Forms {...p} /></div></div></>,
     skills: <Skills {...p} />, features: <Features {...p} />, spells: <Spells {...p} />, gear: <Gear {...p} />, story: <Story {...p} />,
   };
+  // On a phone, only the Play tab shows every number. The other tabs start with one short line.
+  const phone = !useWide(736), short = phone && !all && now !== 'play';
   return (
     <div className="sheet">
-      <Banner cls={main.id} sub={main.sub} portrait={c.portrait} name={c.name || 'No name yet'} lines={[describeClasses(c), `${describeRace(c)}. ${getBackground(c.background).name}.${c.alignment ? ` ${c.alignment}.` : ''}${c.player ? ` Player: ${c.player}.` : ''}`]}>
+      {short ? <div className="mini"><Icon cls={main.id} sub={main.sub} size={40} /><h1>{c.name || 'No name yet'}</h1><Btn onClick={() => openExplanation('ac')} {...own(p, 'ac', d.ac)}>Armour {d.ac.value}</Btn><Btn onClick={() => go(`hero/${c.id}/play`, true)} {...x('hp')}>Hit points {d.hp}/{d.hpMax.value}</Btn></div> : <Banner cls={main.id} sub={main.sub} portrait={c.portrait} name={c.name || 'No name yet'} lines={[describeClasses(c), `${describeRace(c)}. ${getBackground(c.background).name}.${c.alignment ? ` ${c.alignment}.` : ''}${c.player ? ` Player: ${c.player}.` : ''}`]}>
         <Btn glyph="edit" onClick={() => go(`edit/${c.id}`)}>Edit</Btn><Btn onClick={() => setOpen('level')} {...x('level')}>Change level</Btn><Btn glyph="share" onClick={() => setOpen('share')}>Share</Btn>{all ? <><Btn onClick={() => window.print()}>Print</Btn><Btn onClick={() => go(`hero/${c.id}/play`)}>Show tabs</Btn></> : <Btn onClick={() => go(`hero/${c.id}/all`)}>One long page</Btn>}
-      </Banner>
-      {missing.length > 0 && <aside className="note"><p><b>This character is not finished.</b> {missing[0].text}{missing.length > 1 ? ` There ${missing.length === 2 ? 'is one more thing' : `are ${missing.length - 1} more things`} to choose.` : ''}</p><Btn look="main" onClick={() => go(`edit/${c.id}/check`)}>See what is missing</Btn></aside>}
+      </Banner>}
+      {missing.length > 0 && !short && <div className="note"><p><b>This character is not finished.</b> {missing[0].text}{missing.length > 1 ? ` There ${missing.length === 2 ? 'is one more thing' : `are ${missing.length - 1} more things`} to choose.` : ''}</p><Btn look="main" onClick={() => go(`edit/${c.id}/check`)}>See what is missing</Btn></div>}
       {tips && !all && now === 'play' && <p className="tip first">To read what something means, choose the <b>?</b> button at the bottom of the screen. Then choose any part of the sheet.</p>}
-      <Vitals {...p} />
+      {!short && <Vitals {...p} />}
       {all ? <div className="all"><Skills {...p} />{['play', 'features', ...(magic ? ['spells'] : []), 'gear', 'story'].map((t) => <div key={t}>{parts[t]}</div>)}</div> : (
         <div className="body">
-          {wide && <aside className="side"><Skills {...p} /></aside>}
+          {wide && <aside className="side" aria-label="Abilities and skills"><Skills {...p} /></aside>}
           <div className="tab-area">
             <nav className="tabs" aria-label="Parts of the sheet" data-tool>{tabs.map((t) => <button key={t.id} type="button" className="tab" aria-current={t.id === now ? 'page' : undefined} onClick={() => { go(`hero/${c.id}/${t.id}`, true); if (!wide) window.scrollTo(0, 0); }}><Glyph name={t.glyph} /><span>{t.name}</span></button>)}</nav>
             {parts[now]}

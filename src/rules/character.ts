@@ -73,7 +73,7 @@ export function itemFrom(ref: string, on = false): Item {
 }
 /** Adds an item, or raises the number of an item that is already in the list. */
 export function addItem(items: Item[], item: Item): Item[] {
-  const same = item.kind === 'gear' && items.find((i) => i.ref && i.ref === item.ref && !i.note);
+  const same = item.kind !== 'armor' && items.find((i) => i.ref && i.ref === item.ref && !i.note && i.bonus === item.bonus);
   return same ? items.map((i) => (i === same ? { ...i, qty: i.qty + item.qty } : i)) : [...items, item];
 }
 

@@ -143,6 +143,7 @@ export function bringIn(entries: Entry[]): Entry[] {
 const pipe = async (data: Uint8Array, t: CompressionStream | DecompressionStream) => {
   const w = t.writable.getWriter();
   const done = Promise.all([w.write(data as BufferSource), w.close()]);
+  done.catch(() => undefined); // A damaged link fails in the reader below.
   const chunks: Uint8Array[] = [];
   let size = 0;
   const r = t.readable.getReader();
