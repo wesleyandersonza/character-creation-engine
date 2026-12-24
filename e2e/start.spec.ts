@@ -15,12 +15,12 @@ test.describe('the first visit', () => {
     await check(page, 'opening page');
     await pc.click();
     await expect(pc).toHaveAttribute('aria-pressed', 'true');
-    await expect(role('Player Character').getByRole('listitem')).toHaveCount(3);
+    await expect(role('Player Character').getByText(/^You create one hero/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
     await check(page, 'opening page, PC');
     await gm.click();
     await expect(gm).toHaveAttribute('aria-pressed', 'true'); await expect(pc).toHaveAttribute('aria-pressed', 'false');
-    await expect(role('Game Master').getByRole('listitem')).toHaveCount(3);
+    await expect(role('Game Master').getByText(/^You tell the story/)).toBeVisible();
     await expect(role('Player Character')).toHaveCount(0);
     await check(page, 'opening page, GM');
     await forth.click();
@@ -30,6 +30,9 @@ test.describe('the first visit', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^New NPC/ })).toBeVisible();
     await check(page, 'menu for a GM');
+    // In the app, the camp is a small picture in the centre at the top.
+    const box = (await page.locator('.camp').boundingBox())!, wide = await page.evaluate(() => document.documentElement.clientWidth);
+    expect(box.width).toBeLessThan(300); expect(Math.abs(box.x + box.width / 2 - wide / 2)).toBeLessThan(2);
     // The other tent on the menu leads back to the opening page, with that tent chosen.
     await pc.click();
     await expect(role('Player Character')).toBeVisible(); await expect(name).toHaveValue('Thandi');

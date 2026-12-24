@@ -7,13 +7,25 @@ const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => { listeners.add(l); return () => void listeners.delete(l); };
 const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The camp fills the opening page and is a small picture on the menu. The styles need to know which of the two is on the screen. */
+const camp = () => (document.querySelector('.stage') ? 'full' : document.querySelector('.camp') ? 'small' : 'none');
+let latest: ViewTransition | undefined;
+/** Measures how far the scene of the opening page reaches past the camp, so that the movement can start or end exactly at the edges of the screen. */
+function measure() {
+  const r = document.querySelector('.stage .view')?.getBoundingClientRect(), part = (n: number, of: number) => `${(-100 * Math.max(0, n)) / of}%`;
+  if (r?.width) document.documentElement.style.setProperty('--edges', `${part(r.top, r.height)} ${part(r.left, r.width)} ${part(window.innerHeight - r.bottom, r.height)}`);
+}
+
 /** Changes the screen, and lets the old one fade softly into the new one. It changes at once for people who do not want movement. */
 export function softly(change: () => void) {
   const apply = () => flushSync(change);
   if (!document.startViewTransition || document.hidden || still()) return apply();
-  const t = document.startViewTransition(apply);
+  const root = document.documentElement, before = camp();
+  measure();
+  const t = latest = document.startViewTransition(() => { apply(); measure(); root.dataset.camp = `${before}-${camp()}`; });
   // A second change can stop the first fade. That is fine, because the screen has already changed.
-  for (const p of [t.ready, t.finished]) p.catch(() => undefined);
+  t.ready.catch(() => undefined);
+  t.finished.catch(() => undefined).then(() => { if (latest === t) delete root.dataset.camp; });
 }
 if (typeof window !== 'undefined') window.addEventListener('hashchange', () => { if (read() !== now) softly(() => { now = read(); listeners.forEach((l) => l()); }); });
 

@@ -24,11 +24,11 @@ const SKY: [number, number, number, number][] = [[1, 4, 95, 0.62], [0, 17, 70, 0
 /**
  * A camp in pixel art. The two tents are buttons. When somebody chooses a tent, the view moves closer to it: everything becomes larger,
  * the tent opens in the centre, and the other tent turns grey at the side. The picture is in layers, and far layers move less.
- * "full" is for the opening page. There the scene fills the screen, and the flags are the only names. "px" is the size of one drawn pixel.
+ * "full" is for the opening page. There the scene fills the screen, and "px" is the size of one drawn pixel. In the app, the camp is a small picture.
  */
 export function Camp({ role, choose, controls, full, px }: { role: Role | ''; choose: (r: Role) => void; controls?: string; full?: boolean; px?: number }) {
   return (
-    <div className={`camp ${full ? 'full' : ''} ${role ? `near-${role}` : ''}`} style={px ? { '--px': `${px}px` } as React.CSSProperties : undefined}>
+    <div className={`camp ${full ? 'full' : 'small'} ${role ? `near-${role}` : ''}`} style={px ? { '--px': `${px}px` } as React.CSSProperties : undefined}>
       <div className="view" aria-hidden="true">
         <Layer of={ART.stars} className="far stars" /><Layer of={ART.sun} className="far sun" />
         <div className="clouds">{SKY.map(([n, top, time, at], i) => { const c = ART.clouds[n]; return <svg key={i} className="cloud" viewBox={`0 0 ${c.w} ${c.h}`} focusable="false" style={{ '--w': c.w, '--at': at, '--time': `${time}s`, top: `${top}%` } as React.CSSProperties}><Shapes of={c.shapes} /></svg>; })}</div>
@@ -47,7 +47,7 @@ export function Camp({ role, choose, controls, full, px }: { role: Role | ''; ch
         const on = role === r;
         return (
           <button key={r} type="button" className={`tent ${r} ${on ? 'open' : role ? 'away' : ''}`} aria-pressed={on} aria-expanded={controls ? on : undefined} aria-controls={controls} onClick={() => choose(r)}>
-            {full ? <span className="sr">{r.toUpperCase()}, {ROLES[r]}</span> : <RoleName r={r} />}
+            <span className="sr">{r.toUpperCase()}, {ROLES[r]}</span>
           </button>
         );
       })}

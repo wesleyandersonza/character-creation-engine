@@ -7,10 +7,10 @@ import { Camp, RoleName, ROLES } from '../ui/camp';
 import { Frame } from '../ui/frame';
 
 type Role = Profile['role'];
-/** What each role does, in three short points. The colours come from a class style. */
-const ABOUT: Record<Role, { style: [string, string]; list: string[] }> = {
-  gm: { style: ['mage', 'arcane'], list: ['Tell the story.', 'Create people and creatures.', 'Look up the rules.'] },
-  pc: { style: ['druid', 'balance'], list: ['Create a hero.', 'Roll the dice.', 'Print your sheet.'] },
+/** What each role does, in one short paragraph. The colours come from a class style. */
+const ABOUT: Record<Role, { style: [string, string]; text: string }> = {
+  gm: { style: ['mage', 'arcane'], text: 'You tell the story and play everyone that the heroes meet.' },
+  pc: { style: ['druid', 'balance'], text: 'You create one hero and decide what your hero does.' },
 };
 /** The size of one drawn pixel, so that the camp fits on the screen and the scenery is wide enough for it. */
 function pixelSize() {
@@ -48,7 +48,7 @@ export function Welcome({ start }: { start?: string }) {
           <ThemeContext.Provider value={theme} key={role}>
             <section className={`role styled cls-${ABOUT[role].style[0]}`} style={theme.style} aria-label={ROLES[role]}>
               <Frame kind="panel" />
-              <div className="role-about"><h2><RoleName r={role} /></h2><ul className="arrows">{ABOUT[role].list.map((t) => <li key={t}>{t}</li>)}</ul></div>
+              <div className="role-about"><h2><RoleName r={role} /></h2><p>{ABOUT[role].text}</p></div>
               <div className="role-form">
                 <div className="field">
                   <label htmlFor="me">What is your real name?</label>

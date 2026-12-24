@@ -97,7 +97,7 @@ export function Library() {
   );
   return (
     <div className="library">
-      <div className="hello"><div><p className="kicker">Azeroth Character Sheets</p><h1>Hello, {me.name}</h1><p className="lead">Your role is {ROLES[me.role]}. {entries.length ? 'Choose a character to open the sheet.' : gm ? 'Start with your first NPC, or open a file from a player.' : 'Start with your first character.'}</p><p className="soft">Choose the other tent if you want to change your role.</p><Btn glyph="person" onClick={() => go('welcome')}>Change name or role</Btn></div><Camp role={me.role} choose={(r) => go(`welcome/${r}`)} /></div>
+      <div className="hello"><Camp role={me.role} choose={(r) => go(`welcome/${r}`)} /><div><p className="kicker">Azeroth Character Sheets</p><h1>Hello, {me.name}</h1><p className="lead">Your role is {ROLES[me.role]}. {entries.length ? 'Choose a character to open the sheet.' : gm ? 'Start with your first NPC, or open a file from a player.' : 'Start with your first character.'}</p><Btn glyph="person" onClick={() => go('welcome')}>Change name or role</Btn></div></div>
       <div className="arrive" key={me.role}>{entries.length ? [saved, make] : [make, saved]}</div>
       <section aria-labelledby="ref"><h2 id="ref">Quick reference</h2><p className="tip">Look up a class, a race, a rule or an item while you play. You can also choose “Look up” at the top of every page.</p><TopicButtons /></section>
       {entries.length > 0 && waiting > 0 && (
