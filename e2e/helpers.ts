@@ -14,9 +14,19 @@ export async function quick(page: Page, cls: string, sub?: string, level = 1, na
   await page.getByRole('button', { name: 'OK', exact: true }).click();
 }
 export const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Parts of the sheet' }).getByRole('button', { name }).click();
+/** Chooses a button at the top of a sheet. On a phone, some of them are behind "More". */
+export async function deed(page: Page, name: string) {
+  const button = page.getByRole('button', { name, exact: true }), more = page.getByRole('button', { name: 'More', exact: true });
+  await expect(button.or(more).first()).toBeVisible();
+  if (!(await button.isVisible())) await more.click();
+  await button.click();
+}
 /** Checks the page with axe, looks for sideways scrolling, and measures every button. */
 export async function check(page: Page, where: string) {
+  // The bars at the bottom stay on the screen and can cover a button while the page is not scrolled. That is not a fault, so they stand still in this check.
+  await page.evaluate(() => { if (!document.getElementById('still-bars')) document.head.insertAdjacentHTML('beforeend', '<style id="still-bars">.axe .stick { position: static !important; }</style>'); document.documentElement.classList.add('axe'); });
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  await page.evaluate(() => document.documentElement.classList.remove('axe'));
   expect(r.violations.map((v) => `${where}: ${v.id} ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
   const bad = await page.evaluate(() => {
     const out: string[] = [];

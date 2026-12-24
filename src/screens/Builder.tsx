@@ -1,4 +1,5 @@
-import { useMemo, type ReactNode } from 'react';
+import { useRoom } from '../app/room';
+import { useMemo, useState, type ReactNode } from 'react';
 import { BOOK } from '../rules/source';
 import { go } from '../app/route';
 import { save } from '../app/store';
@@ -11,7 +12,7 @@ import { SKILLS, skillName, ABILITY_NAMES, ABILITY_TEXT } from '../rules/skills'
 import { ABILITIES, type Ability } from '../rules/types';
 import { allLanguages, derive, languageChoices, signed, type Derived } from '../rules/engine';
 import { fillChoices, fillImprovements, fillRaceBonus, fillSkills, finishFor, pickSpells, startingItems, suggestedScores } from '../rules/quick';
-import { Btn, Field, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
+import { Btn, Field, Fold, Foot, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
 import { Rich, x } from '../ui/explain';
 import { ClassPicker, SubclassPicker } from './pickers';
 import { SpellChooser } from './Spells';
@@ -156,9 +157,9 @@ function SkillStep({ c, d, edit }: StepProps) {
         <p>You speak {d.languages.filter((l) => !have.includes(l)).join(', ') || 'no language yet'}.</p>
         <div className="row">{allLanguages.filter((l) => have.includes(l) || !d.languages.includes(l)).map((l) => <Toggle key={l} on={have.includes(l)} set={(v) => edit({ extraLanguages: (v ? [...have, l] : have.filter((h) => h !== l)).join(', ') })}>{l}</Toggle>)}</div>
       </Panel>
-      <Panel title="Change a skill by hand" k="proficient" tip={`${doubles ? 'Some of your features let you add your proficiency bonus twice to a skill. Mark those skills here as “Twice”. ' : ''}Use this for skills that you gain from a feat or from your GM. “As worked out” follows your other choices.`}>
-        <div className="grid two">{SKILLS.map((s) => <Select key={s.id} label={`${s.name}: ${['not proficient', 'proficient', 'counted twice'][d.skills[s.id].rank]}`} value={c.skillSet[s.id] === undefined ? '' : String(c.skillSet[s.id])} set={(v) => { const { [s.id]: _old, ...rest } = c.skillSet; edit({ skillSet: v === '' ? rest : { ...rest, [s.id]: Number(v) as 0 | 1 | 2 } }); }}
-          options={[{ value: '', label: 'As worked out' }, { value: '0', label: 'Not proficient' }, { value: '1', label: 'Proficient' }, { value: '2', label: 'Twice' }]} k={`skillinfo:${s.id}`} />)}</div>
+      <Panel title="Other changes" k="proficient" tip={`${doubles ? 'Some of your features let you add your proficiency bonus twice to a skill. Mark those skills here as “Twice”. ' : ''}Use this for skills that you gain from a feat or from your GM. “As worked out” follows your other choices.`}>
+        <Fold title={<b>Change a skill by hand</b>}><div className="grid two">{SKILLS.map((s) => <Select key={s.id} label={`${s.name}: ${['not proficient', 'proficient', 'counted twice'][d.skills[s.id].rank]}`} value={c.skillSet[s.id] === undefined ? '' : String(c.skillSet[s.id])} set={(v) => { const { [s.id]: _old, ...rest } = c.skillSet; edit({ skillSet: v === '' ? rest : { ...rest, [s.id]: Number(v) as 0 | 1 | 2 } }); }}
+          options={[{ value: '', label: 'As worked out' }, { value: '0', label: 'Not proficient' }, { value: '1', label: 'Proficient' }, { value: '2', label: 'Twice' }]} k={`skillinfo:${s.id}`} />)}</div></Fold>
       </Panel>
     </>
   );
@@ -272,20 +273,24 @@ export function Builder({ c, step = 'class' }: { c: Character; step?: string }) 
   const steps = STEPS.filter((s) => s.id !== 'spells' || d.casters.length > 0);
   const at = Math.max(0, steps.findIndex((s) => s.id === step)), now = steps[at];
   const missing = new Set(todo(c, d).map((t) => t.step));
-  const to = (id: string) => { go(`edit/${c.id}/${id}`); window.scrollTo(0, 0); };
+  // A phone shows only the number of the step. "All steps" opens the list.
+  const room = useRoom(46), [list, setList] = useState(false);
+  const to = (id: string) => { setList(false); go(`edit/${c.id}/${id}`); window.scrollTo(0, 0); };
   const edit = editor(c);
   for (const s of SKILLS) x(`skillinfo:${s.id}`, { title: s.name, what: s.text, how: `This skill uses ${ABILITY_NAMES[s.ability]}. If you are proficient in it, you add your proficiency bonus to the roll.`, see: ['proficient', 'check'] });
   return (
     <>
-      <div className="hero-strip"><h1>{c.name || 'New character'}</h1><Btn look="main" onClick={() => go(`hero/${c.id}/play`)}>Open the sheet</Btn></div>
-      <nav className="steps" aria-label="Steps">{steps.map((s, i) => <button key={s.id} type="button" className="btn toggle" aria-current={i === at ? 'step' : undefined} onClick={() => to(s.id)}>{i + 1}. {s.name}{missing.has(s.id) && <span className="dot" title="Something is still to do" ><span className="sr"> (not finished)</span></span>}</button>)}</nav>
+      <div className="hero-strip"><h1>{c.name || 'New character'}</h1><Btn onClick={() => go(`hero/${c.id}/play`)}>Open the sheet</Btn></div>
+      {!room && <div className="step-line"><b>Step {at + 1} of {steps.length}</b><Btn glyph={list ? 'up' : 'down'} aria-expanded={list} onClick={() => setList(!list)}>All steps{missing.size > 0 && <span className="dot"><span className="sr"> (some are not finished)</span></span>}</Btn></div>}
+      <span className="way" aria-hidden="true">{steps.map((s, i) => <i key={s.id} className={i < at ? 'done' : i === at ? 'now' : ''} />)}</span>
+      {(room || list) && <nav className="steps" aria-label="Steps">{steps.map((s, i) => <button key={s.id} type="button" className="btn toggle" aria-current={i === at ? 'step' : undefined} onClick={() => to(s.id)}>{i + 1}. {s.name}{missing.has(s.id) && <span className="dot" title="Something is still to do" ><span className="sr"> (not finished)</span></span>}</button>)}</nav>}
       <h2 className="step-title">{now.name}</h2>
       <p className="lead">{now.help} Your changes are saved as you go.</p>
       {now.body({ c, d, edit })}
-      <div className="row between step-nav">
-        {at > 0 ? <Btn onClick={() => to(steps[at - 1].id)}>Back: {steps[at - 1].name}</Btn> : <span />}
+      <Foot>
+        {at > 0 && <Btn onClick={() => to(steps[at - 1].id)}>Back: {steps[at - 1].name}</Btn>}
         {at < steps.length - 1 ? <Btn look="main" onClick={() => to(steps[at + 1].id)}>Next: {steps[at + 1].name}</Btn> : <Btn look="main" onClick={() => go(`hero/${c.id}/play`)}>Open the sheet</Btn>}
-      </div>
+      </Foot>
     </>
   );
 }

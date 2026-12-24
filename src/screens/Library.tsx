@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copyOf, needsBackup, putBack, remove, save, useStore } from '../app/store';
 import { download, readFiles } from '../app/files';
 import { go } from '../app/route';
@@ -8,7 +8,7 @@ import { splitStyle, ThemeContext, themeFor } from '../theme';
 import { Btn, Dialog, Glyph, Icon, say } from '../ui/kit';
 import { x } from '../ui/explain';
 import { Frame } from '../ui/frame';
-import { Camp, ROLES } from '../ui/camp';
+import { home, ROLES } from '../ui/camp';
 import { TopicButtons } from './Reference';
 import { PdfDialog } from './Pdf';
 import { Share } from './Share';
@@ -31,15 +31,15 @@ function Card({ e }: { e: Entry }) {
         {e.portrait ? <img src={e.portrait} alt="" className="card-pic" /> : <Icon cls={cls} sub={sub} size={64} />}
         <span className="card-text"><span className="card-name">{name}</span><span>{line}</span><span className="soft">{facts}</span></span>
       </button>
-      <Btn onClick={() => setMenu('more')} aria-label={`More choices for ${name}`}>More</Btn>
+      <Btn glyph="more" onClick={() => setMenu('more')} aria-label={`More choices for ${name}`}>More</Btn>
       {menu === 'more' && (
         <Dialog title={name} close={() => setMenu('')}>
           <div className="stack">
             <Btn look="main" onClick={() => go(openPath(e))}>Open</Btn>
             <Btn glyph="edit" onClick={() => go(e.kind === 'hero' ? `edit/${e.id}` : `npc/${e.id}/edit`)}>Edit</Btn>
-            <Btn onClick={() => { const c = copyOf(e); save(c); setMenu(''); say(`You made a copy of ${name}.`); }}>Make a copy</Btn>
+            <Btn glyph="copy" onClick={() => { const c = copyOf(e); save(c); setMenu(''); say(`You made a copy of ${name}.`); }}>Make a copy</Btn>
             <Btn glyph="share" onClick={() => setMenu('share')}>Share or save a file</Btn>
-            <Btn glyph="page" onClick={() => setMenu('pdf')}>Export as a PDF</Btn>
+            <Btn glyph="print" onClick={() => setMenu('pdf')}>Export as a PDF</Btn>
             <Btn look="bad" onClick={() => setMenu('remove')}>Remove from this device</Btn>
           </div>
         </Dialog>
@@ -51,7 +51,7 @@ function Card({ e }: { e: Entry }) {
           <p>This takes {name} off this device. If you may need this character again, save a file first.</p>
           <div className="stack">
             <Btn look="main" onClick={() => say(`Your file is saved as ${download([e])}.`)}>Save a file first</Btn>
-            <Btn look="bad" onClick={() => { const old = remove(e.id); setMenu(''); say(`${name} is removed.`, old ? () => putBack(old) : undefined); }}>Remove {name}</Btn>
+            <Btn look="bad" onClick={() => { const old = remove(e.id); setMenu(''); say(`${name} is removed.`, old ? () => putBack(old) : undefined, undefined, true); }}>Remove {name}</Btn>
             <Btn onClick={() => setMenu('')}>Keep {name}</Btn>
           </div>
         </Dialog>
@@ -66,6 +66,8 @@ export function Library() {
   const file = useRef<HTMLInputElement>(null);
   const [find, setFind] = useState('');
   const gm = me.role === 'gm';
+  // The character of this person has left the camp. It walks back when the person returns there.
+  useEffect(() => { home.built = false; }, []);
   const sorted = [...entries].sort((a, b) => b.updated - a.updated).filter((e) => !find || `${e.name} ${e.kind === 'hero' ? describeClasses(e) : `${e.role} ${e.type}`}`.toLowerCase().includes(find.toLowerCase()));
   const heroes = sorted.filter((e) => e.kind === 'hero'), npcs = sorted.filter((e) => e.kind === 'npc');
   const waiting = entries.filter(needsBackup).length;
@@ -97,7 +99,7 @@ export function Library() {
   );
   return (
     <div className="library">
-      <div className="hello"><Camp role={me.role} choose={(r) => go(`welcome/${r}`)} /><div><p className="kicker">Azeroth Character Sheets</p><h1>Hello, {me.name}</h1><p className="lead">Your role is {ROLES[me.role]}. {entries.length ? 'Choose a character to open the sheet.' : gm ? 'Start with your first NPC, or open a file from a player.' : 'Start with your first character.'}</p><Btn glyph="person" onClick={() => go('welcome')}>Change name or role</Btn></div></div>
+      <header className="hello"><p className="kicker">{ROLES[me.role]}</p><h1>Hello, {me.name}</h1><p className="lead">{entries.length ? 'Choose a character to open the sheet.' : gm ? 'Start with your first NPC, or open a file from a player.' : 'Start with your first character.'}</p></header>
       <div className="arrive" key={me.role}>{entries.length ? [saved, make] : [make, saved]}</div>
       <section aria-labelledby="ref"><h2 id="ref">Quick reference</h2><p className="tip">Look up a class, a race, a rule or an item while you play. You can also choose “Look up” at the top of every page.</p><TopicButtons /></section>
       {entries.length > 0 && waiting > 0 && (

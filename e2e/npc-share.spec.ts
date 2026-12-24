@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { known } from '../playwright.config';
-import { check, quick } from './helpers';
+import { check, deed, quick } from './helpers';
 
 test.describe('for a GM', () => {
 test.use({ storageState: known('gm') });
@@ -62,7 +62,7 @@ test('a GM makes, changes, copies and keeps NPCs', async ({ page }) => {
 
 test('share by link and by file, and remove with undo', async ({ page, browser }) => {
   await quick(page, 'Shaman', 'Restoration', 4, 'Tekka');
-  await page.getByRole('button', { name: 'Share' }).click();
+  await deed(page, 'Share');
   const link = await page.getByLabel('Link').inputValue();
   await check(page, 'share');
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save a file' }).click()]);

@@ -4,7 +4,9 @@ This is a free, unofficial character sheet app for one-shot games set in Azeroth
 
 ## What the app does
 
-When you open the app for the first time, you see two tents. Choose the tent of the Game Master (GM) or the tent of the Player Character (PC). Then enter your name and choose **Venture forth**. At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc who likes soup. Choose an open tent again to hear the next line. If you set the app to less movement, the lines do not change.
+The app opens at a camp in the snow, under the title "Yuletide in Azeroth". Choose the tent of the Game Master (GM) or the tent of the Player Character (PC). Then enter your name and choose **Venture forth**. The character packs the camp and walks away, and the pages of the app open. Choose **Camp** at the top of the page with all characters to go back. The character then returns and builds the camp again.
+
+At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc who likes soup. They talk to each other. Choose an open tent again to hear the next line. Something also happens when nobody presses anything for 40 seconds. If you set the app to less movement, the camp stays still.
 
 **For players**
 
@@ -29,7 +31,8 @@ When you open the app for the first time, you see two tents. Choose the tent of 
 - You never need to drag, hold or type in order to play. Every button is at least 48 pixels wide and high, and you can make the buttons larger in the settings.
 - The Undo button takes back your last changes.
 - Each class has its own border, shapes, colours and heading font. Each subclass has its own icon, colour and small sign in the border. The app draws each border for the exact size of its box, so the pattern has no gaps.
-- The colours are soft pastels on a very light grey page. The text has enough contrast to read easily, but it is never pure black on white.
+- The sheets are calm and neutral. Each class has one highlight colour, and it marks the parts that belong together: the border, the lines under the headings, the open tab and the main buttons. The text has enough contrast to read easily, but it is never pure black on white.
+- The pages fit phones, tablets and computers. The layout also follows the size of the text, so a tablet with very large text gets the simple layout of a phone.
 - The settings change the text size, the contrast, the background, the heading font and the side of the tools.
 
 ## How to publish the app
@@ -64,10 +67,14 @@ These commands check the app:
 | Command | What it does |
 | --- | --- |
 | `npm test` | Tests the rules, the saving of characters, the quick reference, the PDF files, the borders and the colour contrast of every style |
-| `npm run e2e` | Tests the app in a browser, on a phone size and a desktop size, with accessibility checks. Run `npx playwright install chromium` once before the first test |
+| `npm run e2e` | Tests the app in a browser, in the sizes of a phone, a tablet and a computer, with accessibility checks. Run `npx playwright install chromium` once before the first test |
 | `npm run build` | Makes the finished app in the `dist` folder |
 | `npm run build:single` | Makes one HTML file in the `dist-single` folder that you can open without a server |
 | `npm run data` | Builds the spell data again from the files in the `data` folder |
+
+## How to change the opening page
+
+The season and the words of the opening page are at the top of `src/ui/camp-art.ts`. Set `SEASON` to `'summer'` to get green grass and flowers in place of snow, the decorated tree and the presents. Change `OPENING` to use another title or another first line. The lines of the two characters are under `LINES` and `TALK` in the same file.
 
 ## Where things are
 

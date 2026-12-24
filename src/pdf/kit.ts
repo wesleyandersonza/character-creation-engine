@@ -5,7 +5,7 @@ import {
 } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { parse, place, type Matrix, type Shade, type Shape } from '../theme/draw';
-import { drawFrame, HEADINGS, type FrameKind } from '../theme/frames';
+import { drawFrame, PIPS, type FrameKind } from '../theme/frames';
 import type { Palette } from '../theme/palette';
 
 /** Font files (woff) and pictures that the browser prepares. */
@@ -106,17 +106,13 @@ export class Sheet {
     if (o.w) while (z > 5 && font.widthOfTextAtSize(s, z) > o.w) z -= 0.25;
     this.page.drawText(s, { x: o.center && o.w ? x + (o.w - font.widthOfTextAtSize(s, z)) / 2 : x, y: H - y - size * 0.8, size: z, font, color: colour(o.hex ?? this.look.pal.ink) });
   }
-  /** A heading in the shape and font of the class. Returns the place under it. */
+  /** A heading in the font of the class: the sign of the subclass, the words, and a thin line. Returns the place under it. */
   heading(title: string, x: number, y: number): number {
-    const h = 17, size = 11, w = this.head.widthOfTextAtSize(title, size) + 30, css = HEADINGS[this.look.cls] ?? 'none', { pal } = this.look;
-    if (css === 'none') { const r = this.look.cls === 'monk' ? h / 2 : 4; this.shape(`M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`, { fill: pal.main }); }
-    else {
-      const px = 0.55, val = (t: string, full: number) => { const m = /^calc\(([\d.]+)% - ([\d.]+)px\)$/.exec(t); return m ? (full * Number(m[1])) / 100 - Number(m[2]) * px : t.endsWith('%') ? (full * parseFloat(t)) / 100 : parseFloat(t) * px; };
-      const points = css.slice(8, -1).split(',').map((q) => q.match(/calc\([^)]*\)|\S+/g)!);
-      this.shape(`M${points.map(([a, b]) => `${x + val(a, w)} ${y + val(b, h)}`).join('L')}Z`, { fill: pal.main });
-    }
-    this.text(title, x, y + (h - size) / 2 + 0.6, size, { font: this.head, hex: pal.onMain, w, center: true });
-    return y + h + 5;
+    const size = 12, w = this.head.widthOfTextAtSize(title, size), { pal } = this.look;
+    this.shape(PIPS[pal.pip] ?? PIPS.dot, { fill: pal.accentInk, even: true }, [0.72, 0, 0, 0.72, x + 5.5, y + 6.6]);
+    this.text(title, x + 14.5, y + 0.4, size, { font: this.head });
+    this.rect(x, y + 15.4, w + 19, 1.1, { fill: pal.accentLine });
+    return y + 22;
   }
   /** Changes text so that every PDF reader can show it in a box. */
   clean(s: string): string {

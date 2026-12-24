@@ -4,7 +4,7 @@ import { getProfile, save } from '../app/store';
 import { blankCharacter } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { quickHero, suggestedScores } from '../rules/quick';
-import { Btn, Field, Panel, say, Select, Stepper } from '../ui/kit';
+import { Btn, Field, Foot, Panel, say, Select, Stepper } from '../ui/kit';
 import { ClassPicker, raceOptions, SubclassPicker } from './pickers';
 
 export function NewHero() {
@@ -46,10 +46,7 @@ export function NewHero() {
           <Field label="Name" value={name} set={setName} placeholder="Choose for me" />
         </div>
       </Panel>
-      <div className="finish">
-        {!cls && <p><b>Choose a class first.</b> Then you can use these buttons.</p>}
-        <div className="row"><Btn look="main" disabled={!cls} onClick={quick}>Make a complete character</Btn><Btn disabled={!cls} onClick={guided}>Guide me through every choice</Btn></div>
-      </div>
+      <Foot>{cls ? <><Btn onClick={guided}>Guide me through every choice</Btn><Btn look="main" onClick={quick}>Make a complete character</Btn></> : <p><b>Choose a class first.</b> Then you can continue here.</p>}</Foot>
     </>
   );
 }

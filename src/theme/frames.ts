@@ -363,17 +363,14 @@ export function frameSvg(classId: string, sub: string | undefined, pal: Palette,
   };
   const path = (s: Shape) => `<path d="${s.d}" fill="${fill(s.fill)}"${s.even ? ' fill-rule="evenodd"' : ''}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.w}"` : ''}${s.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}${s.o !== undefined ? ` opacity="${s.o}"` : ''}/>`;
   let out = f.groups.map((g) => (g.shapes.length ? `<g transform="matrix(${g.at.join(' ')})">${g.shapes.map(path).join('')}</g>` : '')).join('');
-  const r = f.seatSize, icon = f.seats.length ? drawIcon(classId, sub, pal.icon, pal.accentInk) : '';
+  const r = f.seatSize, icon = f.seats.length ? drawIcon(classId, sub, pal.accentInk, pal.second) : '';
   for (const [x, y] of f.seats) out += `<g transform="translate(${x - r} ${y - r}) scale(${(r * 2) / 64})">${icon}</g>`;
   return `<defs>${defs}</defs><g transform="scale(${k})">${out}</g>`;
 }
 export const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 
-/** A quiet pattern for the page, made from the sign of the subclass. */
-export function patternSvg(pal: Palette): string {
-  const one = (x: number, y: number, k: number) => `<path transform="translate(${x} ${y}) scale(${k})" d="${PIPS[pal.pip] ?? PIPS.dot}" fill="${pal.page2}" fill-rule="evenodd"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">${one(30, 30, 2.1)}${one(90, 90, 2.1)}${one(90, 30, 0.8)}${one(30, 90, 0.8)}</svg>`;
-}
+/** The small sign of the subclass, which stands in front of each heading. */
+export const signSvg = (pal: Palette): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 16 16"><path d="${PIPS[pal.pip] ?? PIPS.dot}" fill="${pal.accentInk}" fill-rule="evenodd"/></svg>`;
 
 /** The shape behind the most important numbers, on a 100 by 108 grid. */
 export const EMBLEMS: Record<string, string> = {
@@ -382,12 +379,4 @@ export const EMBLEMS: Record<string, string> = {
   priest: 'M50 2C74 12 92 32 94 58V104H6V58C8 32 26 12 50 2Z', rogue: 'M50 1L74 26L98 54L74 82L50 107L26 82L2 54L26 26Z', shaman: 'M18 4H82V14H94V34H98V74H94V94H82V104H18V94H6V74H2V34H6V14H18Z',
   warlock: 'M50 2L62 14L88 10L84 34L98 54L84 74L88 98L62 94L50 106L38 94L12 98L16 74L2 54L16 34L12 10L38 14Z', warrior: 'M20 4H80L97 24V84L80 104H20L3 84V24Z', deathknight: 'M34 2H66L88 30L98 64L76 88L50 107L24 88L2 64L12 30Z',
   demonhunter: 'M8 2C26 12 38 14 50 12C62 14 74 12 92 2C102 34 98 74 66 96L50 107L34 96C2 74 -2 34 8 2Z',
-};
-/** The shape of section headings, for CSS clip-path. */
-export const HEADINGS: Record<string, string> = {
-  druid: 'polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)', hunter: 'polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,10px 50%)', mage: 'polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)',
-  monk: 'none', paladin: 'polygon(0 0,100% 0,100% 70%,calc(100% - 16px) 100%,16px 100%,0 70%)', priest: 'none', rogue: 'polygon(0 0,100% 0,calc(100% - 24px) 100%,10px 100%)',
-  shaman: 'polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px),0 8px,8px 8px)',
-  warlock: 'polygon(0 0,12px 6px,calc(100% - 12px) 6px,100% 0,calc(100% - 6px) 50%,100% 100%,calc(100% - 12px) calc(100% - 6px),12px calc(100% - 6px),0 100%,6px 50%)', warrior: 'polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)',
-  deathknight: 'polygon(0 0,100% 0,calc(100% - 10px) 60%,calc(100% - 26px) 100%,26px 100%,10px 60%)', demonhunter: 'polygon(0 0,calc(100% - 30px) 0,100% 100%,30px 100%)',
 };

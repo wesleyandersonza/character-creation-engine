@@ -1,7 +1,17 @@
 import { Pixels } from './pixel';
 
-/** The camp on the opening page and on the menu: a fire, a tent for the GM and a tent for the PC, each with its equipment. */
+/** The camp on the opening page: a fire, a tent for the GM and a tent for the PC, each with its equipment. */
 export const CAMP = { w: 176, h: 110 };
+/** The season of the camp and the words on the scroll. "yule" adds snow, a decorated tree and presents. "summer" has green grass and flowers. */
+export const SEASON = 'yule' as 'yule' | 'summer';
+export const OPENING = { title: ['Yuletide', 'in Azeroth'], text: 'You arrive at a camp...' };
+const YULE = SEASON === 'yule', SNOW = '#ffffff', SNOW2 = '#dbe6f7';
+/** Numbers that look random but are always the same. */
+const odd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+/** Snow lies below the dark line of the highest pixel in each column. */
+function snowOn(p: Pixels, x1: number, x2: number, from: number, deep: number) {
+  for (let x = x1; x < x2; x++) { let y = from; while (y < p.h && !p.get(x, y)) y++; const d = deep + Math.round(odd(x * 1.7) * 2); for (let i = 1; i <= d && y + i < p.h; i++) p.set(x, y + i, i === d ? SNOW2 : SNOW); }
+}
 /** The place of the tents on the grass, and the space that is drawn outside the view for when it moves closer. */
 const UP = 14, SIDE = 130, BELOW = 100;
 const LINE = '#6b5b73', WOOD = '#b98d68', WOOD2 = '#d9b48d', WOOD3 = '#8f6b4f', PAPER = '#fdf3dc', PAPER2 = '#ecdcb9', GOLD = '#f2cf7d', GOLD2 = '#d9ad58', ROSE = '#ec9f9f', BLUE = '#9fbcec';
@@ -44,6 +54,7 @@ function tent(k: Cloth, word: string, open: boolean, flip: boolean): Pixels {
   p.rect(cx + 1, 2, 17, 10, k.trim); p.rect(cx + 1, 11, 17, 1, word === 'GM' ? GOLD2 : '#dc8f7d');
   p.outline(LINE);
   p.line(cx - 1, top + 4, cx - 20, base, LINE); p.line(cx + 1, top + 4, cx + 20, base, LINE);
+  if (YULE) snowOn(p, 1, cx + 20, top - 1, 2);
   p.set(cx, 0, GOLD);
   const out = new Pixels(TENT.w, TENT.h).add(p, 0, 0, flip), left = flip ? TENT.w - 1 - cx - 17 : cx + 1;
   // Letters go on last, so that a mirror does not turn them around.
@@ -89,41 +100,63 @@ const rations = made(38, 18, (p) => {
 
 const pine = (h: number, far = false) => {
   const q = new Pixels(21, h + 6), [a, b, c, line] = far ? ['#d9ebe2', '#cde3d8', '#c0dacd', '#adcbbd'] : ['#d6ebda', '#bfdfc8', '#a9cfb6', '#8fb39d'];
-  for (let i = 0; i < h; i++) { const half = Math.min(9, Math.floor((i % 8) * 0.6 + Math.floor(i / 8) * 2)); for (let k = -half; k <= half; k++) q.set(10 + k, 1 + i, k < -half / 3 ? a : k > half / 2 ? c : b); }
+  for (let i = 0; i < h; i++) { const half = Math.min(9, Math.floor((i % 8) * 0.6 + Math.floor(i / 8) * 2)); for (let k = -half; k <= half; k++) { const edge = half - Math.abs(k), cold = YULE && (i < 3 || edge < (i % 8 < 4 ? 2 : 1) + (k < 0 ? 1 : 0)); q.set(10 + k, 1 + i, cold ? (k > 1 ? SNOW2 : SNOW) : k < -half / 3 ? a : k > half / 2 ? c : b); } }
   q.rect(9, h + 1, 3, 3, '#cdb399');
   return q.outline(line);
 };
 /** The scene is much wider than the camp, because the opening page fills the whole screen with it. */
 const wide = (below = 6) => new Pixels(CAMP.w + 2 * SIDE, CAMP.h + below);
-/** Numbers that look random but are always the same. */
-const odd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 const plant = (p: Pixels, trees: [number, number, number][], far = false) => trees.forEach(([x, base, h]) => p.add(pine(h, far), SIDE + x - 10, base - h - 4));
 /** Hills and small trees, far away. */
 function hills(): Pixels {
   const p = wide(), line = (x: number, k: number) => (k ? 56 + 4 * Math.sin(x / 19 + 1) + 2 * Math.sin(x / 8) : 47 + 7 * Math.sin(x / 31 + 2.2) + 2 * Math.sin(x / 11));
   for (const k of [0, 1]) {
     if (k) plant(p, [[34, 58, 14], [44, 56, 18], [84, 60, 15], [94, 61, 19], [124, 57, 14], [133, 58, 18], [-8, 58, 16], [186, 58, 16], ...[-122, -112, -86, -74, -48, -34, 208, 221, 247, 262, 284, 296].map((x, i): [number, number, number] => [x, 58 + (i % 3), 14 + ((i * 5) % 7)])], true);
-    for (let x = 0; x < p.w; x++) for (let y = Math.round(line(x, k)); y < 80; y++) p.set(x, y, y - line(x, k) < 1 ? ['#c6dcd9', '#bcd9c6'][k] : ['#d8e8e6', '#cfe6d5'][k]);
+    for (let x = 0; x < p.w; x++) for (let y = Math.round(line(x, k)); y < 80; y++) p.set(x, y, y - line(x, k) < 1 ? (YULE ? ['#c5d2ea', '#becde8'] : ['#c6dcd9', '#bcd9c6'])[k] : (YULE ? ['#e4ebf8', '#dde7f6'] : ['#d8e8e6', '#cfe6d5'])[k]);
   }
   return p;
 }
 /** The grass, with trees behind the tents, and small plants. */
 function ground(): Pixels {
-  const p = wide(BELOW), grass = ['#dcefd2', '#cde7c1'], edge = (x: number) => Math.round(UP + 52 + 1.5 * Math.sin(x / 13) + Math.sin(x / 5));
-  for (let x = 0; x < p.w; x++) for (let y = edge(x - SIDE + 30); y < p.h; y++) { const d = (y - UP - 52) / 44; p.set(x, y, y === edge(x - SIDE + 30) ? '#a9cf9f' : d > 0.86 || (d > 0.78 && (x + y) % 2) || ((x * 3 + y * 5) % 9 < 2 && d > 0.18) ? grass[1] : grass[0]); }
+  const p = wide(BELOW), grass = YULE ? ['#f8fbff', '#e8effa'] : ['#dcefd2', '#cde7c1'], edge = (x: number) => Math.round(UP + 52 + 1.5 * Math.sin(x / 13) + Math.sin(x / 5));
+  for (let x = 0; x < p.w; x++) for (let y = edge(x - SIDE + 30); y < p.h; y++) { const d = (y - UP - 52) / 44; p.set(x, y, y === edge(x - SIDE + 30) ? (YULE ? '#bccbe6' : '#a9cf9f') : d > 0.86 || (d > 0.78 && (x + y) % 2) || ((x * 3 + y * 5) % 9 < 2 && d > 0.18) ? grass[1] : grass[0]); }
   plant(p, [[-14, UP + 61, 31], [13, UP + 60, 28], [69, UP + 58, 32], [108, UP + 59, 27], [163, UP + 60, 32], [190, UP + 61, 28], [-120, UP + 60, 30], [-101, UP + 63, 34], [-70, UP + 59, 27], [-52, UP + 62, 33], [-33, UP + 60, 26], [212, UP + 63, 34], [231, UP + 59, 27], [252, UP + 62, 32], [279, UP + 60, 28], [297, UP + 63, 34]]);
-  const tuft = (x: number, y: number) => { const a = SIDE + x, b = UP + y; for (const [i, k] of [[0, 0], [2, 0], [1, 1]]) p.set(a + i, b + k, '#8fbf88'); };
-  const flower = (x: number, y: number, c: string) => { const a = SIDE + x, b = UP + y; for (const [i, k] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) p.set(a + i, b + k, c); p.set(a, b, '#fff6d8'); };
+  // In summer there are tufts of grass and flowers, and in winter there are small heaps of snow and berries.
+  const tuft = (x: number, y: number) => { const a = SIDE + x, b = UP + y; if (YULE) { p.rect(a, b, 4, 1, '#ffffff'); p.rect(a - 1, b + 1, 6, 1, '#cbd9f0'); return; } for (const [i, k] of [[0, 0], [2, 0], [1, 1]]) p.set(a + i, b + k, '#8fbf88'); };
+  const flower = (x: number, y: number, c: string) => { const a = SIDE + x, b = UP + y; if (YULE) { p.rect(a - 2, b, 2, 1, '#8dbb9b'); p.rect(a + 1, b, 2, 1, '#8dbb9b'); p.set(a - 1, b - 1, '#a9d1b3'); p.set(a, b, '#e07f82'); p.set(a + 1, b + 1, '#e07f82'); p.set(a, b - 1, '#f3aeb0'); return; } for (const [i, k] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) p.set(a + i, b + k, c); p.set(a, b, '#fff6d8'); };
   for (const [x, y] of [[58, 84], [120, 85], [48, 66], [131, 67], [97, 62], [76, 63], [30, 88], [148, 90], [-12, 72], [-6, 86], [184, 74], [190, 88], [88, 92]]) tuft(x, y);
   for (const [x, y, c] of [[62, 80, '#f5b8c4'], [116, 80, '#c9b8f0'], [66, 66, '#fbe49b'], [111, 66, '#f5b8c4'], [80, 90, '#c9b8f0'], [-9, 78, '#f5b8c4'], [186, 80, '#fbe49b'], [102, 91, '#fbe49b']] as [number, number, string][]) flower(x, y, c);
   // More plants to the sides of the camp and in front of it
   for (let n = 0; n < 190; n++) { const x = Math.round(odd(n) * (p.w - 8)) - SIDE + 3, y = 64 + Math.round(odd(n + 500) * (BELOW + 28)); if (x > -16 && x < 194 && y < 96) continue; if (n % 3) tuft(x, y); else flower(x, y, ['#f5b8c4', '#c9b8f0', '#fbe49b'][n % 9 / 3]); }
   return p;
 }
+/** The decorated tree behind the fire. The lights are two groups that shine in turns. */
+const TREE = { w: 35, h: 52 };
+function yuleTree(): Pixels {
+  const p = new Pixels(TREE.w, TREE.h), [a, b, c] = ['#b9dfc2', '#98cba8', '#7db494'];
+  p.rect(15, 44, 5, 5, WOOD); p.rect(15, 44, 2, 5, WOOD2);
+  for (let i = 0; i < 38; i++) { const half = Math.min(15, Math.floor((i % 9) * 0.95 + Math.floor(i / 9) * 2.3)); for (let k = -half; k <= half; k++) { const edge = half - Math.abs(k), cold = i < 2 || edge < (i % 9 < 4 ? 2 : 1) + (k < 0 ? 1 : 0); p.set(17 + k, 8 + i, cold ? (k > 1 ? SNOW2 : SNOW) : k < -half / 3 ? a : k > half / 2 ? c : b); } }
+  p.outline('#5f8d79');
+  for (let r = 0; r < 4; r++) { const y = 15 + r * 9, half = 3 + r * 2.4; for (let k = -half; k <= half; k++) if (Math.round(k) % 2 === 0) p.set(17 + k, y + Math.round((k / half) * 1.6), GOLD); }
+  return p;
+}
+const star = made(13, 13, (p) => p.sprite(['.....a.....', '.....a.....', '....aaa....', '....aba....', 'aaaabbbcccc', '.aabbbbbcc.', '..abbbbbc..', '..aabbbcc..', '.aabc.bccc.', '.ac.....cc.', '...........'], { a: '#fbe6a6', b: '#fff6d8', c: GOLD2 }, 1, 1));
+const lights = (n: number) => { const p = new Pixels(TREE.w, TREE.h); [[15, 18, ROSE], [20, 22, BLUE], [12, 26, BLUE], [18, 28, '#fbe49b'], [23, 31, ROSE], [10, 34, '#fbe49b'], [16, 36, ROSE], [24, 39, BLUE], [7, 42, ROSE], [13, 43, BLUE], [20, 43, '#fbe49b'], [28, 43, ROSE]].forEach(([x, y, c], i) => { if (i % 2 === n) { p.rect(x as number, y as number, 2, 2, c as string); p.set(x as number, y as number, '#fffdf2'); } }); return p; };
+const gift = (w: number, h: number, c: string, deep: string, band: string) => made(w + 2, h + 5, (p) => { p.rect(1, 4, w, h, c); p.rect(1, 3 + h, w, 1, deep); p.rect(1, 4, w, 2, deep); p.rect(1, 4, w, 1, c); p.rect(Math.floor(w / 2), 4, 2, h, band); p.rect(Math.floor(w / 2) - 2, 2, 2, 2, band); p.rect(Math.floor(w / 2) + 2, 2, 2, 2, band); p.rect(Math.floor(w / 2), 3, 2, 1, band); });
+/** Snow that falls. The picture repeats, so it has to fit to itself. */
+export const FLAKES = { w: 120, h: 110 };
+const flakes = (n: number, big: boolean, seed: number) => { const p = new Pixels(FLAKES.w, FLAKES.h); for (let i = 0; i < n; i++) { const x = 2 + Math.round(odd(i + seed) * (FLAKES.w - 6)), y = 2 + Math.round(((i + odd(i + seed + 40)) / n) * (FLAKES.h - 6)); p.rect(x, y, big ? 2 : 1, big ? 2 : 1, '#ffffff'); } return p; };
+/** The high noon scene: two wide hats, two serious looks, and something that rolls past. */
+const wideHat = (c: string, deep: string, band: string) => made(30, 12, (p) => { p.rect(9, 1, 12, 7, c); p.rect(9, 1, 5, 1, deep); p.rect(16, 1, 5, 1, deep); p.rect(13, 2, 4, 1, deep); p.rect(9, 6, 12, 2, band); p.rect(2, 8, 26, 2, c); p.rect(1, 7, 3, 1, c); p.rect(26, 7, 3, 1, c); p.rect(3, 10, 24, 1, deep); });
+const roller = YULE
+  ? made(18, 18, (p) => { p.oval(8.5, 8.5, 7, 7, (x, y, d) => (d > 0.7 && x + y > 17 ? '#c3d3ee' : x + y > 20 ? SNOW2 : SNOW)); p.line(4, 7, 8, 4, '#c3d3ee'); p.line(8, 12, 13, 9, '#c3d3ee'); p.set(6, 11, '#c3d3ee'); })
+  : made(18, 18, (p) => { p.oval(8.5, 8.5, 7, 7, (x, y) => (Math.sin(x * 1.9 + y) + Math.cos(y * 1.7 - x) > 0.2 ? '#d9b48d' : Math.sin(x * 2.3 - y * 1.4) > 0.3 ? '#b98d68' : undefined)); });
 /** Three clouds. The styles let them pass slowly across the sky. */
 const puff = (w: number, h: number, parts: [number, number, number, number][]) => { const q = new Pixels(w, h), base = h - 3; for (const [x, y, rx, ry] of parts) q.oval(x, y, rx, ry, '#ffffff'); q.rect(parts[0][0] - 3, base, parts.at(-1)![0] - parts[0][0] + 6, 1, '#e2e4f6'); return { w, h, shapes: q.outline('#cfd3ee').shapes() }; };
 const clouds = () => [puff(34, 14, [[10, 9, 6, 4], [17, 7, 6, 5.4], [23, 9, 5, 3.6]]), puff(54, 21, [[11, 15, 8, 4.6], [20, 11, 8, 7.4], [31, 9, 9, 7.6], [43, 14, 8, 5.4]]), puff(26, 11, [[8, 7, 5, 3], [14, 5.5, 5, 4], [19, 7, 4, 2.6]])];
-function sun(): Pixels { const p = new Pixels(CAMP.w, 30); p.oval(88, 16, 6.4, 6.4, '#fdf0c4'); p.oval(87, 15, 4, 4, '#fff8df'); return p; }
+/** The sun stands at the side. At high noon it moves to the middle (the styles use the same numbers). */
+const SUN = [18, 16];
+function sun(): Pixels { const p = new Pixels(CAMP.w, 30); p.oval(SUN[0], SUN[1], 6.4, 6.4, '#fdf0c4'); p.oval(SUN[0] - 1, SUN[1] - 1, 4, 4, '#fff8df'); return p; }
 /** Stars, for the dark background. */
 function stars(): Pixels {
   const p = new Pixels(CAMP.w + 2 * SIDE, 200);
@@ -189,11 +222,42 @@ const SIDES = {
   gm: { back: on([scrolls, -1, 50]), who: on([owl(false), 23, 41]), blink: on([owl(true), 23, 41]), front: on([map, 21, 68], [wing, 23, 66], [wing, 44, 66], [compass, 55, 65], [dividers, 8, 71]) },
   pc: { back: on([bedroll, 147, 57]), who: on([orc(false), 124, 41]), blink: on([orc(true), 124, 41]), front: on([pouch, 106, 66], [rations, 127, 70]) },
 };
-/** What the two characters say. Every line is short, so that it fits in two rows above the character on a phone. */
-export const LINES = {
-  gm: ['Are you sure about that?', 'Roll the dice, please.', 'I drew this map. Mostly.', 'The bridge is safe. I think.', 'Nobody ever reads the sign.', 'That door was closed before.', 'Good plan. Mine is better.', 'Sit down. The story begins.'],
-  pc: ['Soup first. Dragon later.', 'I carried the tent. Twice.', 'My axe is for firewood.', 'Who packed the rocks? Me.', 'I rolled a one. I fell over.', 'Is it far? My feet ask.', 'I guard the cheese.', 'Two hands. Four bags. No map.'],
+/** Half closed eyes for the high noon scene. */
+function squint(gm: boolean): Pixels {
+  const p = new Pixels(32, 36);
+  if (gm) for (const x of [9, 18]) { p.rect(x - 3, 7, 7, 3, '#c4a081'); p.rect(x - 3, 10, 7, 1, INK); p.rect(x - 2, 13, 5, 1, '#c4a081'); }
+  else for (const x of [11, 19]) { p.rect(x - 1, 12, 4, 1, '#94c0ac'); p.rect(x - 1, 13, 4, 1, INK); p.rect(x - 1, 15, 4, 1, '#78a692'); }
+  return p;
+}
+type Who = 'gm' | 'pc';
+/** What a character says alone, when its tent is open. The first line is the opening line. */
+export const LINES: Record<Who, string[]> = {
+  gm: ['So, you touch the chest with your bare hand?', 'Are you sure about that?', 'Roll for initiative, please.', 'I drew this map. Mostly.', 'The bridge is safe. I think.', 'I used to be an adventurer like you...', 'That door was closed before.', 'Make a saving throw.', 'Good plan. Mine is better.', 'Nobody ever reads the sign.'],
+  pc: ['I have darkvision!', 'I check for traps.', 'Soup first. Dragon later.', 'I rolled a one. I fell over.', 'My axe is for firewood.', 'Is it time for a long rest?', 'Who packed the rocks? Me.', 'I guard the cheese.', 'Is it far? My feet ask.'],
 };
+/** What they say to each other. The first conversation is always the opening. The others follow in a new order each time. */
+export const TALK: [Who, string][][] = [
+  [['pc', 'I have darkvision!'], ['gm', 'So, you touch the chest with your bare hand?'], ['pc', 'With a stick. A long stick.'], ['gm', 'The chest eats the stick.']],
+  [['gm', 'I used to be an adventurer like you...'], ['pc', 'And then what happened?'], ['gm', 'Somebody had to run the game.']],
+  [['gm', 'Roll for Perception.'], ['pc', 'Two.'], ['gm', 'What a lovely, empty room.']],
+  [['pc', 'Can I pet the wolf?'], ['gm', 'Roll to keep your hand.']],
+  [['gm', 'You all meet in a tavern.'], ['pc', 'Do they sell soup?'], ['gm', 'They sell only soup.']],
+  [['pc', 'How many goblins?'], ['gm', 'Yes.']],
+  [['gm', 'The door is locked.'], ['pc', 'My axe is a key.']],
+  [['pc', 'I check for traps.'], ['gm', 'You find one. With your foot.']],
+  [['pc', 'I rolled a one.'], ['gm', 'Your axe is now in the tree.']],
+  [['gm', 'Are you sure about that?'], ['pc', 'I was, until you asked.']],
+  [['pc', 'I carried the tent. Twice.'], ['gm', 'I drew the map. Mostly.']],
+  ...(YULE ? [
+    [['gm', 'Happy Yuletide, Dobb.'], ['pc', 'I knitted you a sock.'], ['gm', 'Only one?'], ['pc', 'It was a short road.']],
+    [['pc', 'Is that present a mimic?'], ['gm', 'Open it and see.'], ['pc', 'You open it.']],
+    [['gm', 'Snow covers the road.'], ['pc', 'I build a snow orc.']],
+  ] as [Who, string][][] : []),
+  [['gm', 'The bridge is safe. I think.']], [['pc', 'Soup first. Dragon later.']], [['gm', 'Nobody ever reads the sign.']], [['pc', 'Who packed the rocks? Me.']],
+];
+/** The first words after a character comes back and builds the camp again, and the words of the high noon scene. */
+export const RETURN: Record<Who, [Who, string][]> = { gm: [['gm', 'Welcome back. Where were we?'], ['pc', 'We were at the soup.']], pc: [['pc', 'Home again. The soup is warm.'], ['gm', 'Then the story can go on.']] };
+export const NOON: [Who, string][] = [['gm', 'It is high noon...'], ['pc', 'Lunch time?'], ['gm', '...Yes. Lunch time.']];
 function fireplace(): Pixels {
   const p = new Pixels(30, 14);
   p.line(4, 11, 24, 5, WOOD3); p.line(4, 10, 24, 4, WOOD); p.line(5, 9, 24, 3, WOOD2); p.line(5, 4, 25, 11, WOOD3); p.line(5, 3, 25, 10, WOOD); p.line(6, 3, 25, 9, WOOD2); p.outline(LINE);
@@ -283,8 +347,11 @@ export const PACKING = {
   pc: { ready: ready(false).shapes(), behind: behind(false).shapes(), foot: foot(false).shapes(), bits: [...pegs, bit(white, 34, 40, -28, 32, 44, 0.35, 2, -40, true), bit(white, 62, 34, 26, 38, 50, 0.95, 2, 45, true), bit(spoon, 48, 40, -50, 30, 34, 0.55, 1, -600), bit(sock, 58, 38, 28, 46, 40, 0.7, 1.05, 420), bit(wool, 44, 40, -34, 40, 38, 0.95, 1.05, -500), bit(mug, 64, 42, 48, 30, 30, 0.4, 0.95, 480)] },
 };
 export const ART = {
+  tree: yuleTree().shapes(), star: star.shapes(), lights: [0, 1].map((n) => lights(n).shapes()), gifts: YULE ? on([gift(9, 7, ROSE, '#d98585', '#fff3c9'), 68, 53], [gift(7, 9, BLUE, '#86a5da', GOLD), 98, 51], [gift(9, 6, '#a6d8ae', '#86bd92', '#f4b8a4'), 101, 56]) : [],
+  flakes: [flakes(17, false, 3).shapes(), flakes(11, true, 71).shapes()], roller: roller.shapes(),
+  hats: { gm: on([wideHat('#c9a27c', '#a98567', '#8fc3c4'), 22, 34]), pc: on([wideHat('#a08a9c', '#80708c', '#f3ab86'), 125, 36]) }, squint: { gm: on([squint(true), 23, 41]), pc: on([squint(false), 124, 41]) },
   clouds: clouds(), sun: sun().shapes(), stars: stars().shapes(SIDE, 160), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), sides: SIDES, steam: steam().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
   gm: { shut: tent(GM, 'GM', false, false).shapes(), open: tent(GM, 'GM', true, false).shapes() }, pc: { shut: tent(PC, 'PC', false, true).shapes(), open: tent(PC, 'PC', true, true).shapes() },
 };
 /** Where each part goes on the ground. */
-export const PLACE = { gm: [9, UP + 7], pc: [CAMP.w - 9 - TENT.w, UP + 7], fireplace: [73, UP + 68], flame: [76, UP + 47] } as const;
+export const PLACE = { gm: [9, UP + 7], pc: [CAMP.w - 9 - TENT.w, UP + 7], fireplace: [73, UP + 68], flame: [76, UP + 47], tree: [71, UP + 14], star: [82, UP + 8] } as const;

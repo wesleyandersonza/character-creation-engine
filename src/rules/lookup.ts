@@ -10,17 +10,17 @@ import { levelName, SPELLS } from './spells';
 import { ABILITIES } from './types';
 
 export type TopicId = 'play' | 'rules' | 'classes' | 'races' | 'conditions' | 'skills' | 'items' | 'spells' | 'backgrounds' | 'feats';
-export const TOPICS: { id: TopicId; name: string; text: string; glyph: string; hue: number }[] = [
-  { id: 'play', name: 'How to play', text: 'Short guides to your turn, attacks, spells and rest.', glyph: 'dice', hue: 20 },
-  { id: 'rules', name: 'Rules', text: 'What each rule and game word means.', glyph: 'book', hue: 265 },
-  { id: 'classes', name: 'Classes', text: 'What each class and subclass can do.', glyph: 'shield', hue: 150 },
-  { id: 'races', name: 'Races', text: 'The traits of each people of Azeroth.', glyph: 'person', hue: 60 },
-  { id: 'conditions', name: 'Conditions', text: 'Effects such as poisoned, prone and stunned.', glyph: 'heal', hue: 345 },
-  { id: 'skills', name: 'Abilities and skills', text: 'When to use Strength, Stealth and the others.', glyph: 'skills', hue: 210 },
-  { id: 'items', name: 'Items', text: 'Weapons, armour and equipment, with prices.', glyph: 'gear', hue: 85 },
-  { id: 'spells', name: 'Spells', text: 'Find a spell by class and level.', glyph: 'spells', hue: 300 },
-  { id: 'backgrounds', name: 'Backgrounds', text: 'What a character did before the adventure.', glyph: 'story', hue: 120 },
-  { id: 'feats', name: 'Feats', text: 'Special talents that some characters can choose.', glyph: 'star', hue: 45 },
+export const TOPICS: { id: TopicId; name: string; text: string; glyph: string }[] = [
+  { id: 'play', name: 'How to play', text: 'Short guides to your turn, attacks, spells and rest.', glyph: 'dice' },
+  { id: 'rules', name: 'Rules', text: 'What each rule and game word means.', glyph: 'book' },
+  { id: 'classes', name: 'Classes', text: 'What each class and subclass can do.', glyph: 'shield' },
+  { id: 'races', name: 'Races', text: 'The traits of each people of Azeroth.', glyph: 'person' },
+  { id: 'conditions', name: 'Conditions', text: 'Effects such as poisoned, prone and stunned.', glyph: 'heal' },
+  { id: 'skills', name: 'Abilities and skills', text: 'When to use Strength, Stealth and the others.', glyph: 'skills' },
+  { id: 'items', name: 'Items', text: 'Weapons, armour and equipment, with prices.', glyph: 'gear' },
+  { id: 'spells', name: 'Spells', text: 'Find a spell by class and level.', glyph: 'spells' },
+  { id: 'backgrounds', name: 'Backgrounds', text: 'What a character did before the adventure.', glyph: 'story' },
+  { id: 'feats', name: 'Feats', text: 'Special talents that some characters can choose.', glyph: 'star' },
 ];
 /** One thing that a player can look up. "path" is the page that says more about it. */
 export interface Found { topic: TopicId; kind: string; id: string; title: string; tag: string; text: string; path?: string; also?: string }

@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useRoom } from '../app/room';
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { getEntry, save, undo, useStore } from '../app/store';
 import type { Character } from '../rules/character';
@@ -15,7 +16,7 @@ import { ABILITIES } from '../rules/types';
 import { ABILITY_NAMES, ABILITY_TEXT, SKILLS } from '../rules/skills';
 import { EMBLEMS } from '../theme/frames';
 import { Frame } from '../ui/frame';
-import { Btn, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useRolling, useWide } from '../ui/kit';
+import { Btn, Deeds, Dialog, Fold, Glyph, Icon, KIND_NAMES, KindTag, NumberPad, Panel, Pick, rollCheck, rollDamage, say, showRoll, Stepper, Toggle, useRolling } from '../ui/kit';
 import { openExplanation, Rich, x, xStat, type Explanation } from '../ui/explain';
 import { editor, type Edit } from './Builder';
 import { todo } from '../rules/todo';
@@ -54,34 +55,41 @@ export function HitPointBox({ now, max, temp, open }: { now: number; max: number
     </button>
   );
 }
-function Vitals(p: P) {
-  const { c, d, edit } = p;
-  const [pad, setPad] = useState(false);
-  const cls = c.classes[0].id;
-  const act = (f: (c: Character, n: number) => Outcome, n: number) => { play(p, f(c, n)); setPad(false); };
+/** A row of numbers. A narrow screen shows five of them as three and two. */
+export function Nums({ children }: { children: ReactNode[] }) {
+  const n = children.filter(Boolean).length;
+  return <div className="nums-box"><div className="nums" data-n={n} style={{ '--n': n } as CSSProperties}>{children}</div></div>;
+}
+function Vitals(p: P & { change: () => void }) {
+  const { c, d, edit, change } = p;
   return (
     <section className="vitals" aria-label="Main numbers">
-      <button type="button" className="plain-btn" {...own(p, 'ac', d.ac)} onClick={() => openExplanation('ac')}><Emblem cls={cls} label="Armour Class" big>{d.ac.value}{d.ac.changed && <Pencil />}</Emblem></button>
-      <HitPointBox now={d.hp} max={d.hpMax.value} temp={c.tempHp} open={() => setPad(true)} />
-      <div className="nums">
-        <Num dice value={signed(d.init.value)} label="Initiative" changed={d.init.changed} k={own(p, 'initiative', d.init)} onClick={() => rollCheck('Initiative', d.init.value)} />
-        <Num value={`${d.speed.value} ft`} label="Speed" changed={d.speed.changed} k={own(p, 'speed', d.speed)} />
-        <Num value={signed(d.prof)} label="Proficiency bonus" k={x('prof')} />
-        <Num value={d.passive.value} label="Passive Perception" changed={d.passive.changed} k={own(p, 'passive-perception', d.passive)} />
-        <button type="button" className="btn num toggle" aria-pressed={c.inspired} onClick={() => edit({ inspired: !c.inspired })} {...x(c.useHeroPoints ? 'hero-point' : 'inspiration')}><b>{c.inspired ? '★' : '☆'}</b><span>{c.useHeroPoints ? 'Hero Point' : 'Inspiration'}: {c.inspired ? 'yes' : 'no'}</span></button>
-      </div>
-      {pad && (
-        <Dialog title="Change hit points" close={() => setPad(false)}>
+      <button type="button" className="plain-btn" {...own(p, 'ac', d.ac)} onClick={() => openExplanation('ac')}><Emblem cls={c.classes[0].id} label="Armour Class" big>{d.ac.value}{d.ac.changed && <Pencil />}</Emblem></button>
+      <HitPointBox now={d.hp} max={d.hpMax.value} temp={c.tempHp} open={change} />
+      <Nums>
+        <Num key="i" dice value={signed(d.init.value)} label="Initiative" changed={d.init.changed} k={own(p, 'initiative', d.init)} onClick={() => rollCheck('Initiative', d.init.value)} />
+        <Num key="s" value={`${d.speed.value} ft`} label="Speed" changed={d.speed.changed} k={own(p, 'speed', d.speed)} />
+        <Num key="p" value={signed(d.prof)} label="Proficiency bonus" k={x('prof')} />
+        <Num key="w" value={d.passive.value} label="Passive Perception" changed={d.passive.changed} k={own(p, 'passive-perception', d.passive)} />
+        <button key="h" type="button" className="btn num toggle" aria-pressed={c.inspired} onClick={() => edit({ inspired: !c.inspired })} {...x(c.useHeroPoints ? 'hero-point' : 'inspiration')}><b>{c.inspired ? '★' : '☆'}</b><span>{c.useHeroPoints ? 'Hero Point' : 'Inspiration'}: {c.inspired ? 'yes' : 'no'}</span></button>
+      </Nums>
+    </section>
+  );
+}
+/** The window for damage and healing. The box with the hit points opens it, and so does the short line at the top of the other tabs. */
+function HitPoints(p: P & { close: () => void }) {
+  const { c, d, edit, close } = p;
+  const act = (f: (c: Character, n: number) => Outcome, n: number) => { play(p, f(c, n)); close(); };
+  return (
+        <Dialog title="Change hit points" close={close}>
           <p>You have <b>{d.hp} of {d.hpMax.value}</b> hit points{c.tempHp ? ` and ${c.tempHp} temporary` : ''}. Enter the amount, then choose what happened.</p>
           <NumberPad>{(n) => <>
             <Btn look="bad" disabled={!n} onClick={() => act(damage, n)}>Damage{n ? ` ${n}` : ''}</Btn><Btn look="good" disabled={!n} onClick={() => act(heal, n)}>Heal{n ? ` ${n}` : ''}</Btn><Btn disabled={!n} onClick={() => act(giveTemp, n)}>Temporary{n ? ` ${n}` : ''}</Btn>
           </>}</NumberPad>
-          <div className="row"><Btn onClick={() => act(heal, d.hpMax.value)}>Heal everything</Btn>{c.tempHp > 0 && <Btn onClick={() => { edit({ tempHp: 0 }); setPad(false); }}>Remove temporary hit points</Btn>}</div>
+          <div className="row"><Btn onClick={() => act(heal, d.hpMax.value)}>Heal everything</Btn>{c.tempHp > 0 && <Btn onClick={() => { edit({ tempHp: 0 }); close(); }}>Remove temporary hit points</Btn>}</div>
           <Fold title="Change the maximum"><Stepper label="Hit point maximum" value={d.hpMax.value} set={(n) => edit(override(c, 'hpMax', n), 'hpmax')} min={1} by={[1, 5]} />{d.hpMax.changed && <Btn onClick={() => edit(override(c, 'hpMax', null))}>Use the worked-out number ({d.hpMax.worked})</Btn>}
             <table className="sum"><tbody>{d.hpMax.parts.map((q) => <tr key={q.label}><th scope="row">{q.label}</th><td>{q.value}</td></tr>)}</tbody></table></Fold>
         </Dialog>
-      )}
-    </section>
   );
 }
 function DeathSaves(p: P) {
@@ -131,8 +139,8 @@ export function FeatureCard({ f, d, spend, tag }: { f: FeatureRow; d: Derived; s
   const u = f.uses, left = u ? u.max - u.used : 0;
   const pay = f.cost?.key ? (d.resources.find((r) => r.key === f.cost!.key) ?? d.features.find((q) => q.key === f.cost!.key)?.uses) : undefined;
   const canPay = pay ? pay.max - pay.used >= f.cost!.amount : true;
-  const use = u && !u.pool ? <Btn look="main" disabled={left <= 0} onClick={() => { spend(f.key, 1); say(`You use ${f.name}. ${left - 1} of ${u.max} left.`); }} aria-label={`Use ${f.name}`}>Use</Btn>
-    : pay ? <Btn look="main" disabled={!canPay} onClick={() => { spend(f.cost!.key!, f.cost!.amount); say(`You use ${f.name} for ${f.cost!.text}.`); }} aria-label={`Use ${f.name}`}>Use</Btn> : undefined;
+  const use = u && !u.pool ? <Btn look="act" disabled={left <= 0} onClick={() => { spend(f.key, 1); say(`You use ${f.name}. ${left - 1} of ${u.max} left.`); }} aria-label={`Use ${f.name}`}>Use</Btn>
+    : pay ? <Btn look="act" disabled={!canPay} onClick={() => { spend(f.cost!.key!, f.cost!.amount); say(`You use ${f.name} for ${f.cost!.text}.`); }} aria-label={`Use ${f.name}`}>Use</Btn> : undefined;
   return (
     <Fold title={<span className="fold-title"><b>{f.name}</b>{tag && <KindTag kind={f.kind} />}{u && <span className="tag">{left} of {u.max} left</span>}{f.cost && <span className="tag">{f.cost.text}</span>}</span>} side={use}>
       <p><Rich text={f.text} /></p>
@@ -152,7 +160,7 @@ function Attack({ a }: { a: AttackRow }) {
       <div className="attack-name" {...x(`attack:${a.key}`, { title: a.name, what: `${a.type} damage. Range: ${a.range}.${a.note ? ` ${a.note}` : ''}`, how: 'Choose “To hit” first and tell your GM the total. If the attack hits, choose the damage button.', parts: a.hitParts, total: a.hit, see: ['attack', 'damage', 'critical'] })}><b>{a.name}</b><span className="soft">{a.type}, {a.range}</span>{a.props.length > 0 && <span className="tags"><PropTags props={a.props} /></span>}</div>
       <div className="row tight attack-go">
         <Btn look="main" glyph="dice" onClick={() => rollCheck(`${a.name}: to hit`, a.hit, { damage: dmg })} aria-label={`${a.name}: to hit ${signed(a.hit)}`}>To hit {signed(a.hit)}</Btn>
-        {dmg.map((q, i) => <Btn key={q.label} glyph="dice" onClick={() => rollDamage(`${q.label}, ${a.type.toLowerCase()} damage`, q.text, false, a.type)} {...x('damage')} aria-label={`${a.name}: ${i ? 'Two hands' : 'Damage'} ${nice(q.text)}`}>{i ? 'Two hands' : 'Damage'} {nice(q.text)}</Btn>)}
+        {dmg.map((q, i) => <Btn key={q.label} look="act" glyph="dice" onClick={() => rollDamage(`${q.label}, ${a.type.toLowerCase()} damage`, q.text, false, a.type)} {...x('damage')} aria-label={`${a.name}: ${i ? 'Two hands' : 'Damage'} ${nice(q.text)}`}>{i ? 'Two hands' : 'Damage'} {nice(q.text)}</Btn>)}
         {!a.dice && a.note && <span className="soft">No damage</span>}
       </div>
     </li>
@@ -267,7 +275,7 @@ function Skills(p: P) {
   const { d } = p;
   const mark = ['○', '●', '◉'], words = ['not proficient', 'proficient', 'proficiency counted twice'];
   return (
-    <>
+    <Columns><>
       <Panel title="Abilities" k="check" tip="Choose an ability to roll a check. The small number is the full score.">
         <div className="abilities">{ABILITIES.map((a) => (
           <button key={a} type="button" className="btn abil" onClick={() => rollCheck(`${ABILITY_NAMES[a]} check`, d.mod[a])} {...own(p, 'modifier', d.scores[a], { title: ABILITY_NAMES[a], what: ABILITY_TEXT[a], how: 'Choose this button to roll an ability check. The large number is the bonus. The small number is the score.', see: ['modifier', 'check'] })}>
@@ -277,11 +285,11 @@ function Skills(p: P) {
       <Panel title="Saving throws" k="save" tip="Roll one of these when your GM asks for a saving throw.">
         <div className="checks">{ABILITIES.map((a) => { const s = d.saves[a]; return <button key={a} type="button" className="btn check" onClick={() => rollCheck(`${ABILITY_NAMES[a]} saving throw`, s.value)} {...own(p, 'save', s, { title: `${ABILITY_NAMES[a]} saving throw` })}><i aria-hidden="true">{mark[s.proficient ? 1 : 0]}</i><span>{ABILITY_NAMES[a]}</span> <b>{signed(s.value)}{s.changed && <Pencil />}</b><span className="sr"> saving throw, {words[s.proficient ? 1 : 0]}</span></button>; })}</div>
         {d.adv.length > 0 && <ul className="plain-list">{d.adv.map((t) => <li key={t}>{t}</li>)}</ul>}
-      </Panel>
+      </Panel></>
       <Panel title="Skills" k="proficient" tip="Choose a skill to roll. A filled circle means that you are proficient. A double circle means that the bonus counts twice.">
         <div className="checks">{SKILLS.map((k) => { const s = d.skills[k.id]; return <button key={k.id} type="button" className="btn check" onClick={() => rollCheck(k.name, s.value)} {...own(p, 'check', s, { title: k.name, what: k.text, how: `This skill uses ${ABILITY_NAMES[k.ability]}. Choose the button to roll.`, see: ['proficient', 'check'] })}><i aria-hidden="true">{mark[s.rank]}</i><span>{k.name}</span> <b>{signed(s.value)}{s.changed && <Pencil />}</b><span className="sr">, {words[s.rank]}</span></button>; })}</div>
       </Panel>
-    </>
+    </Columns>
   );
 }
 function Training({ c, d }: P) {
@@ -299,17 +307,17 @@ function Features(p: P) {
   const [show, setShow] = useState<Filter>('all');
   const list = d.features.filter((f) => show === 'all' || f.kind === show || (show === 'passive' && f.kind === 'choice'));
   return (
-    <>
+    <Columns side="left"><>
       <Trackers {...p} />
       <Panel title="Features" tip="Features are the special things that your character can do. Choose a name to read about it.">
         <Pick label="Show" value={show} set={setShow} options={[{ value: 'all', label: 'All' }, { value: 'action', label: 'Actions' }, { value: 'bonus', label: 'Bonus actions' }, { value: 'reaction', label: 'Reactions' }, { value: 'passive', label: 'Always on' }]} />
         {[...new Set(list.map((f) => f.source))].map((s) => <div key={s}><h3>{s}</h3>{list.filter((f) => f.source === s).map((f) => <FeatureCard key={f.key} f={f} d={d} spend={spend} tag />)}</div>)}
         {!list.length && <p>You have no features of this kind yet.</p>}
         {c.extraFeatures && <><h3>Added by you</h3><p className="pre">{c.extraFeatures}</p></>}
-      </Panel>
+      </Panel></><>
       <Forms {...p} /><Companions {...p} />
       <Training {...p} />
-    </>
+    </></Columns>
   );
 }
 function LevelDialog(p: P & { close: () => void }) {
@@ -330,6 +338,8 @@ function LevelDialog(p: P & { close: () => void }) {
 }
 
 // ---- The whole sheet ----
+/** Two columns when there is enough room, for example on a tablet. "side" says which column is wider. */
+export const Columns = ({ children, side = '' }: { children: [ReactNode, ReactNode]; side?: '' | 'left' | 'right' }) => <div className="columns-box"><div className={`columns ${side}`}><div>{children[0]}</div><div>{children[1]}</div></div></div>;
 export function Banner({ cls, sub, name, lines, portrait, children }: { cls: string; sub?: string; name: string; lines: string[]; portrait?: string; children?: ReactNode }) {
   return (
     <header className="banner">
@@ -342,39 +352,51 @@ export function Banner({ cls, sub, name, lines, portrait, children }: { cls: str
 }
 export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
   const d = useMemo(() => derive(c), [c]);
-  const wide = useWide(1080);
+  const wide = useRoom(67.5);
   const edit = editor(c);
   const p: P = { c, d, edit };
   const tips = useStore((s) => s.settings.tips);
-  const [open, setOpen] = useState<'' | 'level' | 'share' | 'pdf'>('');
+  const [open, setOpen] = useState<'' | 'level' | 'share' | 'pdf' | 'hp'>(''), area = useRef<HTMLDivElement>(null);
   const magic = hasMagic(c, d), missing = todo(c, d);
   const tabs = [{ id: 'play', name: 'Play', glyph: 'fight' }, ...(wide ? [] : [{ id: 'skills', name: 'Skills', glyph: 'skills' }]), { id: 'features', name: 'Features', glyph: 'powers' }, ...(magic ? [{ id: 'spells', name: 'Spells', glyph: 'spells' }] : []), { id: 'gear', name: 'Gear', glyph: 'gear' }, { id: 'story', name: 'Story', glyph: 'story' }];
   const all = tab === 'all', now = tabs.some((t) => t.id === tab) ? tab : 'play';
   const main = c.classes[0];
   const good = d.warnings.length > 0 && <Panel title="Good to know"><ul className="plain-list">{d.warnings.map((w) => <li key={w}>{w}</li>)}</ul></Panel>;
   const parts: Record<string, ReactNode> = {
-    play: <><div className="columns"><div>{d.hp === 0 && <DeathSaves {...p} />}<Attacks {...p} /><Trackers {...p} /><State {...p} /><Rest {...p} />{good}</div><div><Turn {...p} /><Forms {...p} /><Companions {...p} /></div></div></>,
+    play: <Columns><>{d.hp === 0 && <DeathSaves {...p} />}<Attacks {...p} /><Trackers {...p} /><State {...p} /><Rest {...p} />{good}</><><Turn {...p} /><Forms {...p} /><Companions {...p} /></></Columns>,
     skills: <Skills {...p} />, features: <Features {...p} />, spells: <Spells {...p} />, gear: <Gear {...p} />, story: <Story {...p} />,
   };
-  // On a phone, only the Play tab shows every number. The other tabs start with one short line.
-  const phone = !useWide(736), short = phone && !all && now !== 'play';
+  // Only the Play tab shows every number, unless the screen is wide. The other tabs start with one short line.
+  const short = !wide && !all && now !== 'play';
+  // On a wide screen, a new tab starts at its top line, but the page does not move if that line is already in view.
+  const turn = (id: string) => { go(`hero/${c.id}/${id}`, true); const y = area.current?.getBoundingClientRect().top ?? 0; if (!wide) window.scrollTo(0, 0); else if (y < 0) window.scrollBy(0, y - 6); };
   return (
     <div className="sheet">
-      {short ? <div className="mini"><Icon cls={main.id} sub={main.sub} size={40} /><h1>{c.name || 'No name yet'}</h1><Btn onClick={() => openExplanation('ac')} {...own(p, 'ac', d.ac)}>Armour {d.ac.value}</Btn><Btn onClick={() => go(`hero/${c.id}/play`, true)} {...x('hp')}>Hit points {d.hp}/{d.hpMax.value}</Btn></div> : <Banner cls={main.id} sub={main.sub} portrait={c.portrait} name={c.name || 'No name yet'} lines={[describeClasses(c), `${describeRace(c)}. ${getBackground(c.background).name}.${c.alignment ? ` ${c.alignment}.` : ''}${c.player ? ` Player: ${c.player}.` : ''}`]}>
-        <Btn glyph="edit" onClick={() => go(`edit/${c.id}`)}>Edit</Btn><Btn onClick={() => setOpen('level')} {...x('level')}>Change level</Btn><Btn glyph="share" onClick={() => setOpen('share')}>Share</Btn><Btn glyph="page" onClick={() => setOpen('pdf')}>Export PDF</Btn>{all ? <Btn onClick={() => go(`hero/${c.id}/play`)}>Show tabs</Btn> : <Btn onClick={() => go(`hero/${c.id}/all`)}>One long page</Btn>}
-      </Banner>}
+      {short ? (
+        <div className="mini"><Icon cls={main.id} sub={main.sub} size={48} /><h1>{c.name || 'No name yet'}</h1>
+          <div className="row tight"><Btn glyph="shield" onClick={() => openExplanation('ac')} {...own(p, 'ac', d.ac)}>Armour Class {d.ac.value}</Btn><Btn glyph="heal" className={d.hp * 4 <= d.hpMax.value ? 'low' : ''} onClick={() => setOpen('hp')} {...x('hp')}>Hit points {d.hp} of {d.hpMax.value}</Btn></div></div>
+      ) : (
+        <Banner cls={main.id} sub={main.sub} portrait={c.portrait} name={c.name || 'No name yet'} lines={[describeClasses(c), `${describeRace(c)}. ${getBackground(c.background).name}.${c.alignment ? ` ${c.alignment}.` : ''}${c.player ? ` Player: ${c.player}.` : ''}`]}>
+          <Deeds list={[
+            { label: 'Edit', glyph: 'edit', run: () => go(`edit/${c.id}`), first: true }, { label: 'Export PDF', glyph: 'print', run: () => setOpen('pdf'), first: true },
+            { label: 'Change level', glyph: 'level', run: () => setOpen('level'), k: 'level' }, { label: 'Share', glyph: 'share', run: () => setOpen('share') },
+            all ? { label: 'Show tabs', glyph: 'long', run: () => go(`hero/${c.id}/play`) } : { label: 'One long page', glyph: 'long', run: () => go(`hero/${c.id}/all`) },
+          ]} />
+        </Banner>
+      )}
       {missing.length > 0 && !short && <div className="note"><p><b>This character is not finished.</b> {missing[0].text}{missing.length > 1 ? ` There ${missing.length === 2 ? 'is one more thing' : `are ${missing.length - 1} more things`} to choose.` : ''}</p><Btn look="main" onClick={() => go(`edit/${c.id}/check`)}>See what is missing</Btn></div>}
-      {tips && !all && now === 'play' && <p className="tip first">To read what something means, choose the <b>?</b> button at the bottom of the screen. Then choose any part of the sheet.</p>}
-      {!short && <Vitals {...p} />}
+      {!short && <Vitals {...p} change={() => setOpen('hp')} />}
+      {tips && !all && now === 'play' && <p className="tip">To read what something means, choose the <b>?</b> button at the bottom of the screen. Then choose any part of the sheet.</p>}
       {all ? <div className="all"><Skills {...p} />{['play', 'features', ...(magic ? ['spells'] : []), 'gear', 'story'].map((t) => <div key={t}>{parts[t]}</div>)}</div> : (
         <div className="body">
           {wide && <aside className="side" aria-label="Abilities and skills"><Skills {...p} /></aside>}
-          <div className="tab-area">
-            <nav className="tabs" aria-label="Parts of the sheet" data-tool>{tabs.map((t) => <button key={t.id} type="button" className="tab" aria-current={t.id === now ? 'page' : undefined} onClick={() => { go(`hero/${c.id}/${t.id}`, true); if (!wide) window.scrollTo(0, 0); }}><Glyph name={t.glyph} /><span>{t.name}</span></button>)}</nav>
+          <div className="tab-area" ref={area}>
+            <nav className="tabs" aria-label="Parts of the sheet" data-tool>{tabs.map((t) => <button key={t.id} type="button" className="tab" aria-current={t.id === now ? 'page' : undefined} onClick={() => turn(t.id)}><Glyph name={t.glyph} /><span>{t.name}</span></button>)}</nav>
             {parts[now]}
           </div>
         </div>
       )}
+      {open === 'hp' && <HitPoints {...p} close={() => setOpen('')} />}
       {open === 'level' && <LevelDialog {...p} close={() => setOpen('')} />}
       {open === 'pdf' && <PdfDialog e={c} close={() => setOpen('')} />}
       {open === 'share' && <Share e={c} close={() => setOpen('')} />}

@@ -148,4 +148,3 @@ export function sceneFor(cast: Cast, w: number, h: number, pal: Pick<Palette, 'a
     },
   };
 }
-export const trayColour = (pal: Pick<Palette, 'field' | 'accent'>) => mix(pal.field, pal.accent, 0.12);

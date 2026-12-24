@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { check, quick, tab } from './helpers';
+import { check, deed, quick, tab } from './helpers';
 
 test('make a character quickly, fight, heal, undo and keep it after a reload', async ({ page }) => {
   await quick(page, 'Warrior', 'Fury', 5, 'Tess Tester', 'Human');
@@ -82,7 +82,7 @@ test('cast a spell, concentrate and rest', async ({ page }) => {
 
 test('change level and let the app make the new choices', async ({ page }) => {
   await quick(page, 'Druid', undefined, 1);
-  await page.getByRole('button', { name: 'Change level' }).click();
+  await deed(page, 'Change level');
   const d = page.getByRole('dialog');
   for (let i = 0; i < 4; i++) await d.getByRole('button', { name: 'Druid level: 1 more' }).click();
   await expect(d.getByRole('heading', { name: 'New for you' })).toBeVisible();

@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { BOOK } from '../rules/source';
 import { go } from '../app/route';
 import { useStore } from '../app/store';
@@ -96,11 +96,15 @@ function SpellTopic({ start }: { start?: string }) {
   const items = useMemo(() => { const only = cls ? new Set(SPELL_LISTS[cls]) : null; const ids = new Set(SPELLS.filter((s) => (!only || only.has(s.id)) && (level === '' || s.level === Number(level))).map((s) => s.id)); return of('spells', 'spell', (f) => ids.has(f.id)); }, [cls, level]);
   return <Panel title="Spells"><div className="grid two"><Select label="Class" value={cls} set={setCls} options={[{ value: '', label: 'All classes' }, ...lists.map((c) => ({ value: c.id, label: c.name }))]} /><Select label="Level" value={level} set={setLevel} options={[{ value: '', label: 'All levels' }, ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: String(n), label: n ? `Level ${n}` : 'Cantrips' }))]} /></div><p className="soft" role="status">{items.length} spells</p><Long key={cls + level} items={items} /></Panel>;
 }
+function ClassTopic() {
+  const look = useStore((s) => s.settings);
+  return <div className="picks">{CLASSES.map((c) => <button key={c.id} type="button" className={`pick cls-${c.id}`} style={themeFor(c.id, undefined, look).style} onClick={() => go(`reference/classes/${c.id}`)}><Icon cls={c.id} size={56} /><b>{c.name}</b><span>{c.blurb}</span></button>)}</div>;
+}
 function Topic({ id, item }: { id: TopicId; item?: string }) {
   switch (id) {
     case 'play': return <Panel title="Guides" tip="Choose a question to read a short answer.">{of('play', 'guide').map((f, i) => <Entry key={f.id} f={f} open={f.id === item || (!item && i === 0)} />)}</Panel>;
     case 'rules': return <>{RULE_GROUPS.map((g) => <Panel key={g.title} title={g.title}>{of('rules', 'term', (f) => g.keys.includes(f.id)).map((f) => <Entry key={f.id} f={f} />)}</Panel>)}</>;
-    case 'classes': return <div className="picks">{CLASSES.map((c) => <button key={c.id} type="button" className="pick" onClick={() => go(`reference/classes/${c.id}`)}><Icon cls={c.id} size={56} /><b>{c.name}</b><span>{c.blurb}</span></button>)}</div>;
+    case 'classes': return <ClassTopic />;
     case 'races': return <>{(['Alliance', 'Horde', 'Independent'] as const).map((side) => <Panel key={side} title={side}><div className="picks small">{RACES.filter((r) => r.faction === side).map((r) => <button key={r.id} type="button" className="pick" onClick={() => go(`reference/races/${r.id}`)}><b>{r.name}</b><span>{r.blurb}</span></button>)}</div></Panel>)}</>;
     case 'conditions': return <Panel title="Conditions" tip="The GM tells you when you have one of these, and when it ends.">{CONDITIONS.map((c) => <p key={c.id}><b>{c.name}.</b> <Rich text={c.text} /></p>)}<p><b>Exhaustion.</b> <Rich text={GLOSSARY.exhaustion.what} /></p></Panel>;
     case 'skills': return <>{ABILITIES.map((a) => { const f = of('skills', 'ability', (q) => q.id === a)[0], under = SKILLS.filter((s) => s.ability === a); return <Panel key={a} title={f.title}><p>{f.text}</p>{under.length > 0 && <><h3>Skills that use {f.title}</h3>{under.map((s) => <p key={s.id}><b>{s.name}.</b> {s.text}</p>)}</>}</Panel>; })}</>;
@@ -115,7 +119,7 @@ function Topic({ id, item }: { id: TopicId; item?: string }) {
   }
 }
 
-export const TopicButtons = () => <div className="topics">{TOPICS.map((t) => <button key={t.id} type="button" className="topic" style={{ '--h': t.hue } as CSSProperties} onClick={() => go(`reference/${t.id}`)}><Glyph name={t.glyph} /><b>{t.name}</b> <span>{t.text}</span></button>)}</div>;
+export const TopicButtons = () => <div className="topics">{TOPICS.map((t) => <button key={t.id} type="button" className="topic" onClick={() => go(`reference/${t.id}`)}><Glyph name={t.glyph} /><b>{t.name}</b> <span>{t.text}</span></button>)}</div>;
 
 export function Reference({ topic, item }: { topic?: string; item?: string }) {
   const t = TOPICS.find((q) => q.id === topic);

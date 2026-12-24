@@ -42,7 +42,7 @@ export function parse(d: string): Cmd[] {
   if (known.size < 4000) known.set(d, out);
   return out;
 }
-const two = (n: number) => String(Math.round(n * 100) / 100);
+export const two = (n: number) => String(Math.round(n * 100) / 100);
 /** Moves, turns and scales a path. */
 export function place(d: string, [a, b, c, e, x, y]: Matrix): string {
   return parse(d).map(([op, ...v]) => { let s = op; for (let i = 0; i < v.length; i += 2) s += `${i ? ' ' : ''}${two(a * v[i] + c * v[i + 1] + x)} ${two(b * v[i] + e * v[i + 1] + y)}`; return s; }).join('');

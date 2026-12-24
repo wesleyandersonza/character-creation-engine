@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
+import { measure } from './app/room';
 import { useRoute, go } from './app/route';
 import { canUndo, clearProblem, undo, useStore } from './app/store';
 import { ThemeContext, themeFor, splitStyle } from './theme';
@@ -26,6 +27,9 @@ export function App() {
   const inspect = useInspect();
   const main = useRef<HTMLElement>(null);
   const [page, id, part] = route;
+  // The word on the "?" button goes away on a phone after the person moves down the page.
+  const [moved, setMoved] = useState(false);
+  useEffect(() => { const check = () => setMoved(window.scrollY > 140); check(); window.addEventListener('scroll', check, { passive: true }); return () => window.removeEventListener('scroll', check); }, []);
   // The first visit starts with the opening page. Settings and Help stay open for people who need larger text or instructions first.
   const greet = page === 'welcome' || (!profile && page !== 'settings' && page !== 'help');
   const entry = greet ? undefined : entries.find((e) => e.id === id);
@@ -41,10 +45,10 @@ export function App() {
     return () => { window.removeEventListener('beforeprint', start); window.removeEventListener('afterprint', end); };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.style.setProperty('font-size', `${look.text}%`);
     document.documentElement.style.background = theme.pal.page;
-    document.documentElement.classList.toggle('calm', look.calm);
+    document.documentElement.classList.toggle('calm', look.calm); measure();
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.pal.page);
   }, [look.text, look.calm, theme]);
   // A new page starts at the top, closes old messages and tells a screen reader where it is.
@@ -68,7 +72,7 @@ export function App() {
 
   const missing = <main className="page" ref={main} tabIndex={-1}><h1>This character is not on this device</h1><p>It may have been saved in another browser, or removed. Ask the owner for a file or a link.</p><Btn look="main" onClick={() => go('')}>Go to all characters</Btn></main>;
   const screen = () => {
-    if (greet) return <Welcome start={page === 'welcome' ? id : undefined} />;
+    if (greet) return <Welcome />;
     switch (page) {
       case 'new': return <NewHero />;
       case 'new-npc': return <NewNpc />;
@@ -86,10 +90,10 @@ export function App() {
   const undoable = !!entry && canUndo(entry.id);
   return (
     <ThemeContext.Provider value={theme}>
-    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tone === 'dark' ? 'dusk' : '', look.tips ? '' : 'no-tips', greet ? 'at-camp' : '', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
+    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tone === 'dark' ? 'dusk' : '', look.tips ? '' : 'no-tips', greet ? 'at-camp' : '', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : '', moved ? 'moved' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
-        {profile ? <Btn glyph="home" onClick={() => go('')}>Characters</Btn> : greet ? <span /> : <Btn glyph="home" onClick={() => go('')}>Start</Btn>}
+        {!profile ? (greet ? <span /> : <Btn glyph="tent" onClick={() => go('')}>Camp</Btn>) : !page ? <Btn glyph="tent" onClick={() => go('welcome')}>Camp</Btn> : <Btn glyph="home" onClick={() => go('')}>Characters</Btn>}
         <div className="row tight">
           {entry && <Btn glyph="undo" disabled={!undoable} onClick={() => { if (undo(entry.id)) say('The last change is undone.'); }}>Undo</Btn>}
           {profile && <Btn glyph="book" onClick={() => go('reference')}>Look up</Btn>}

@@ -34,7 +34,7 @@ async function paint(src: string, max: number, type: 'image/png' | 'image/jpeg')
 export async function makePdf(e: Entry, long: boolean, plainHeads: boolean): Promise<Blob> {
   const [cls, sub] = e.kind === 'hero' ? [e.classes[0].id, e.classes[0].sub] : (e.style || 'warrior').split('/');
   const pal = palette(cls, sub, 'light');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 64 64">${drawIcon(cls, sub, pal.icon, pal.accentInk)}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 64 64">${drawIcon(cls, sub, pal.accentInk, pal.second)}</svg>`;
   const [body, bold, head, icon, portrait] = await Promise.all([bytes(bodyUrl), bytes(boldUrl), bytes(plainHeads ? boldUrl : HEADS[cls] ?? germania), paint(`data:image/svg+xml,${encodeURIComponent(svg)}`, 320, 'image/png'), e.portrait ? paint(e.portrait, 420, 'image/jpeg') : undefined]);
   const assets: Assets = { body, bold, head, icon, portrait };
   return new Blob([(e.kind === 'hero' ? await heroPdf(e, assets, long) : await npcPdf(e, assets)) as BlobPart], { type: 'application/pdf' });

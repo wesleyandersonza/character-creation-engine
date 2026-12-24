@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { createContext } from 'react';
-import { HEADINGS, patternSvg, svgUrl } from './frames';
+import { signSvg, svgUrl } from './frames';
 import { palette, type Palette } from './palette';
 import type { Settings } from '../app/store';
 
@@ -22,8 +22,7 @@ export function themeFor(classId: string, sub: string | undefined, look: Look): 
   const v: Record<string, string> = {};
   for (const [k, value] of Object.entries(pal)) if (typeof value === 'string' && k !== 'tone' && k !== 'pip') v[`--${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`] = value;
   if (classId !== 'app') {
-    v['--pattern'] = svgUrl(patternSvg(pal));
-    v['--head-clip'] = HEADINGS[classId] ?? 'none';
+    v['--sign'] = svgUrl(signSvg(pal));
     v['--head-font'] = look.font === 'plain' ? 'var(--body-font)' : `'${FONTS[classId] ?? 'Germania One'}', var(--body-font)`;
   } else v['--head-font'] = look.font === 'plain' ? 'var(--body-font)' : `'Philosopher', var(--body-font)`;
   v.colorScheme = pal.tone;

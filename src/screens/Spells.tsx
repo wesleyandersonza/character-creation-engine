@@ -13,6 +13,7 @@ import { counts } from '../rules/todo';
 import { Btn, Dialog, Field, Fold, Panel, Pick, rollCheck, rollDamage, say, Select, Stepper, Toggle } from '../ui/kit';
 import { Rich, x, xStat } from '../ui/explain';
 import type { Edit } from './Builder';
+import { Columns } from './Sheet';
 
 interface Props { c: Character; d: Derived; edit: Edit }
 export const hasMagic = (c: Character, d: Derived) => d.casters.length > 0 || d.granted.length > 0 || c.spells.length > 0 || c.customSpells.length > 0;
@@ -90,8 +91,7 @@ export function Slots({ c, d, edit }: Props) {
   if (!d.slots.length && !d.pact.count) return null;
   const row = (label: string, max: number, used: number, choice: SlotChoice, k: string) => (
     <li key={label}>
-      <span className="slot-name" {...x(k)}><b>{label}</b><span>{max - used} of {max} left</span></span>
-      <span className="pips" aria-hidden="true">{Array.from({ length: max }, (_, i) => <i key={i} className={i < max - used ? 'full' : ''} />)}</span>
+      <span className="slot-name" {...x(k)}><b>{label}</b><span>{max - used} of {max} left</span><span className="pips" aria-hidden="true">{Array.from({ length: max }, (_, i) => <i key={i} className={i < max - used ? 'full' : ''} />)}</span></span>
       <span className="row tight"><Btn disabled={used >= max} onClick={() => edit(spendSlot(c, choice))} aria-label={`Use one: ${label}`}>Use</Btn><Btn disabled={used <= 0} onClick={() => edit(spendSlot(c, choice, -1))} aria-label={`Restore one: ${label}`}>Restore</Btn></span>
     </li>
   );
@@ -121,6 +121,7 @@ export function Spells(p: Props) {
   const resting = rows.length - rows.filter((r) => r.ready).length;
   return (
     <>
+      <Columns side="right"><>
       {d.casters.length > 0 && (
         <Panel title="Your magic" k="spell">
           <div className="magic">{d.casters.map((k) => (
@@ -131,16 +132,16 @@ export function Spells(p: Props) {
           ))}</div>
         </Panel>
       )}
-      <Slots {...p} />
+      <Slots {...p} /></>
       <Panel title="Spells" k="spell" tip="Choose a spell name to read what it does. Choose “Cast” to use it." action={<Btn glyph="edit" onClick={() => setChange(true)}>Change my spells</Btn>}>
         {resting > 0 && <Toggle on={all} set={setAll} k="prepared">Show the {resting} spell{resting > 1 ? 's' : ''} that you have not prepared</Toggle>}
         {!shown.length && <p>You have no spells yet. Choose “Change my spells” to add some.</p>}
         {[...new Set(shown.map((r) => r.s.level))].map((l) => (
           <div key={l}><h3 {...x(l ? 'slot' : 'cantrip')}>{l ? `Level ${l}` : 'Cantrips'}</h3>
-            {shown.filter((r) => r.s.level === l).map((r) => <Fold key={r.s.id} title={<span className="fold-title"><b>{r.s.name}</b><Marks s={r.s} />{!r.ready && <span className="tag">Not prepared</span>}</span>} side={<Btn look="main" onClick={() => cast(r.s, r.cls)} aria-label={`Cast ${r.s.name}`}>Cast</Btn>}><SpellDetails s={r.s} /><p className="soft">From: {r.from}.</p></Fold>)}</div>
+            {shown.filter((r) => r.s.level === l).map((r) => <Fold key={r.s.id} title={<span className="fold-title"><b>{r.s.name}</b><Marks s={r.s} />{!r.ready && <span className="tag">Not prepared</span>}</span>} side={<Btn look="act" onClick={() => cast(r.s, r.cls)} aria-label={`Cast ${r.s.name}`}>Cast</Btn>}><SpellDetails s={r.s} /><p className="soft">From: {r.from}.</p></Fold>)}</div>
         ))}
         {c.customSpells.map((s) => <Fold key={s.uid} title={<b>{s.name || 'My spell'}</b>}><p className="soft">{levelName(s.level)}, added by you.</p><p className="pre">{s.text}</p></Fold>)}
-      </Panel>
+      </Panel></Columns>
       {change && <Dialog wide title="Change my spells" close={() => setChange(false)}><SpellChooser {...p} /></Dialog>}
       {dialog}
     </>

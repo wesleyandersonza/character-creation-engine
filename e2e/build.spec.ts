@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { check, quick, tab } from './helpers';
+import { check, deed, quick, tab } from './helpers';
 
 test('guided character: every step works and passes the checks', async ({ page }) => {
   await page.goto('/');
@@ -64,7 +64,7 @@ for (const [cls, sub, lv] of [['Druid', 'Balance', 3], ['Hunter', 'Survival', 3]
     await quick(page, cls, sub, lv);
     const tabs = page.getByRole('navigation', { name: 'Parts of the sheet' }).getByRole('button');
     for (const name of await tabs.allTextContents()) { await tab(page, name); await check(page, `${cls} ${name}`); }
-    await tab(page, 'Play'); await page.getByRole('button', { name: 'One long page' }).click();
+    await tab(page, 'Play'); await deed(page, 'One long page');
     await expect(page.getByRole('heading', { name: 'Skills' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Coins' })).toBeVisible();
   });

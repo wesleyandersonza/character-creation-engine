@@ -24,7 +24,7 @@ function vitals(s: Sheet, cls: string, x: number, y: number, w: number, list: [s
   const gap = 7, bw = (w - gap * (list.length - 1)) / list.length, { pal } = s.look;
   list.forEach(([label, v], i) => {
     const bx = x + i * (bw + gap);
-    if (i === 0) s.shape(EMBLEMS[cls] ?? EMBLEMS.warrior, { fill: pal.panel, stroke: pal.metal, w: 1.8, round: true }, [bw / 104, 0, 0, 61 / 108, bx + bw * 0.02, y - 3]);
+    if (i === 0) s.shape(EMBLEMS[cls] ?? EMBLEMS.warrior, { fill: pal.panel, stroke: pal.accentLine, w: 1.8, round: true }, [bw / 104, 0, 0, 61 / 108, bx + bw * 0.02, y - 3]);
     else s.rect(bx, y, bw, 54, { fill: pal.panel, stroke: pal.line, w: 0.8 });
     if (typeof v === 'boolean') s.tick(label, v, bx + bw / 2 - 9, y + 9, 18);
     else s.box(label, v, bx + (i ? 7 : bw * 0.24), y + (i ? 6 : 9), bw - (i ? 14 : bw * 0.48), 24, { size: 16, align: 'center' });
@@ -106,7 +106,7 @@ export async function heroPdf(c: Character, assets: Assets, long = true): Promis
   for (const [t, k] of [['Personality traits', 'trait'], ['Ideals', 'ideal'], ['Bonds', 'bond'], ['Flaws', 'flaw']] as [string, StoryKey][]) { story(t, k, 40); y += 54; }
   y = s.heading('Appearance', x2, y + 2);
   let ax = x2, aw = half;
-  if (s.portrait) { const k = Math.min(82 / s.portrait.width, 100 / s.portrait.height), pw = s.portrait.width * k, ph = s.portrait.height * k; s.page.drawImage(s.portrait, { x: x2, y: 841.89 - y - ph, width: pw, height: ph }); s.rect(x2, y, pw, ph, { stroke: pal.metal, w: 1.2 }); ax += pw + 8; aw -= pw + 8; }
+  if (s.portrait) { const k = Math.min(82 / s.portrait.width, 100 / s.portrait.height), pw = s.portrait.width * k, ph = s.portrait.height * k; s.page.drawImage(s.portrait, { x: x2, y: 841.89 - y - ph, width: pw, height: ph }); s.rect(x2, y, pw, ph, { stroke: pal.accentLine, w: 1.2 }); ax += pw + 8; aw -= pw + 8; }
   const third = (aw - 12) / 3;
   ([['Age', 'age'], ['Height', 'height'], ['Weight', 'weight'], ['Eyes', 'eyes'], ['Skin', 'skin'], ['Hair', 'hair']] as [string, StoryKey][]).forEach(([l, k], i) => s.labelled(l, c.story[k], ax + (i % 3) * (third + 6), y + Math.floor(i / 3) * 31, third, 16, { size: 9 }));
   const ay = y; y += 63; story('Description', 'appearance', 38, aw, ax); y = Math.max(y + 52, ay + (s.portrait ? 106 : 0));

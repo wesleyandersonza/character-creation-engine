@@ -19,7 +19,7 @@ The books sometimes give two different answers to the same question, or leave so
 | Broken draenei | The book names them but gives no rules. | Does not offer them |
 | Languages of gnomes and vulpera | The book does not list them. | Gives Common and the language of the people |
 | Weapons of a race | The book does not explain who can use them well. | Counts them as martial weapons |
-| Feats | One feat asks for "Engineer, Master", which is not in the book. | Shows the feat with a note |
+| Mechanical Tinker | This feat also lets you take the feat "Engineer, Master", which is not in the book. | Leaves this part out |
 | Death Knight and Demon Hunter | They are hero classes. A demon hunter is a night elf or a blood elf. | Lets you start at level 1 and asks you to talk to your GM |
 | Implosion and Decompose | The book names these spells but does not describe them. | Mentions them in the text of the feature |
 | Cold Snap and Holy Prism | They are in the spell lists, but the book does not describe them. | Shows the name and asks you to agree the effect with your GM |

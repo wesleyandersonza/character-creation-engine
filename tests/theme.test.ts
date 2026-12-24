@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLASSES } from '../src/rules/classes';
 import { contrast, palette, SUB_TONE } from '../src/theme/palette';
-import { drawFrame, EMBLEMS, frameSvg, HEADINGS, PIPS } from '../src/theme/frames';
+import { drawFrame, EMBLEMS, frameSvg, PIPS, signSvg } from '../src/theme/frames';
 import { parse } from '../src/theme/draw';
 import { CLASS_ICONS, drawIcon, SUB_ICONS } from '../src/theme/icons';
 
@@ -10,7 +10,7 @@ const styles = CLASSES.flatMap((c) => [[c.id, undefined] as const, ...c.subclass
 describe('styles', () => {
   it('has an icon, a colour and a small sign for every class and subclass', () => {
     for (const c of CLASSES) {
-      expect(CLASS_ICONS[c.id], c.id).toBeDefined(); expect(EMBLEMS[c.id], c.id).toBeDefined(); expect(HEADINGS[c.id], c.id).toBeDefined();
+      expect(CLASS_ICONS[c.id], c.id).toBeDefined(); expect(EMBLEMS[c.id], c.id).toBeDefined();
       for (const s of c.subclasses) { const k = `${c.id}/${s.id}`; expect(SUB_ICONS[k], k).toBeDefined(); expect(SUB_TONE[k], k).toBeDefined(); expect(PIPS[SUB_TONE[k].pip], k).toBeDefined(); }
     }
   });
@@ -29,12 +29,28 @@ describe('styles', () => {
       }
       expect(contrast(p.accentInk, p.panel), `${name} accent text`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(p.accentInk, p.page), `${name} accent on the page`).toBeGreaterThanOrEqual(4.5);
-      for (const [a, b, what] of [[p.onAccent, p.accent, 'button'], [p.onMain, p.main, 'heading'], [p.onGood, p.good, 'heal'], [p.onBad, p.bad, 'damage']]) expect(contrast(a, b), `${name} ${what}`).toBeGreaterThanOrEqual(4.5);
+      for (const [a, b, what] of [[p.onAccent, p.accent, 'button'], [p.accentInk, p.accentSoft, 'chosen thing'], [p.ink, p.accentSoft, 'text on a chosen thing'], [p.onGood, p.good, 'heal'], [p.onBad, p.bad, 'damage']]) expect(contrast(a, b), `${name} ${what}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(p.line, p.panel), `${name} lines`).toBeGreaterThanOrEqual(3);
-      expect(contrast(p.icon, p.panel), `${name} icon`).toBeGreaterThanOrEqual(3);
-      if (!strong) for (const h of [p.ink, p.page, p.panel, p.field, p.main, p.onMain, p.accent, p.onAccent]) expect(['#000000', '#ffffff'], `${name} has no pure black or white`).not.toContain(h);
+      expect(contrast(p.accentLine, p.panel), `${name} bars`).toBeGreaterThanOrEqual(3);
+      if (!strong) for (const h of [p.ink, p.page, p.panel, p.field, p.accent, p.onAccent, p.accentInk, p.accentSoft]) expect(['#000000', '#ffffff'], `${name} has no pure black or white`).not.toContain(h);
     }
   });
+});
+describe('colours', () => {
+  const part = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), spread = (h: string) => Math.max(...part(h)) - Math.min(...part(h));
+  it.each(['light', 'dark'] as const)('one highlight belongs to each class, and all its subclasses share it, in %s mode', (tone) => {
+    const own = CLASSES.map((c) => { const p = palette(c.id, undefined, tone); for (const s of c.subclasses) { const q = palette(c.id, s.id, tone); expect([q.accent, q.accentInk, q.accentLine, q.accentSoft], `${c.id}/${s.id}`).toEqual([p.accent, p.accentInk, p.accentLine, p.accentSoft]); expect(signSvg(q)).toContain(p.accentInk); } return p.accent; });
+    expect(new Set(own).size).toBe(CLASSES.length);
+  });
+  it.each(['light', 'dark'] as const)('the areas of the sheet stay neutral in %s mode', (tone) => {
+    for (const [c, s] of styles) { const p = palette(c, s, tone); for (const h of [p.page, p.panel, p.field, p.hair, p.line, p.ink, p.soft]) expect(spread(h), `${c}/${s ?? ''} ${h}`).toBeLessThanOrEqual(22); expect(spread(p.accent), c).toBeGreaterThan(30); }
+    expect(palette('mage', undefined, 'light').page).toBe('#f7f7f7');
+  });
+});
+it('loads every font that the styles use', () => {
+  const css = readFileSync('src/styles.css', 'utf8'), used = [...readFileSync('src/theme/index.ts', 'utf8').matchAll(/: '([A-Z][A-Za-z ]+)'/g)].map((m) => m[1]);
+  expect(used.length).toBe(12);
+  for (const f of [...used, 'Atkinson Hyperlegible']) expect(css, f).toContain(`@font-face { font-family: '${f}'`);
 });
 describe('borders', () => {
   const xs = (d: string) => parse(d).flatMap(([, ...v]) => v.filter((_, i) => i % 2 === 0));

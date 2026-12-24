@@ -11,7 +11,7 @@ import { CLASSES } from '../rules/classes';
 import { damageTypes } from '../rules/equipment';
 import { ABILITIES } from '../rules/types';
 import { ABILITY_NAMES, SKILLS, skillName } from '../rules/skills';
-import { Btn, Field, Fold, Icon, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
+import { Btn, Field, Fold, Foot, Icon, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
 import { x } from '../ui/explain';
 import { themeFor } from '../theme';
 import { Portrait } from './Story';
@@ -52,7 +52,7 @@ export function NewNpc() {
         {set === 'help' && <><p>Some heroes call an animal, a demon, an elemental or an undead servant. Choose the level of that hero, and the app works out the numbers.</p><Stepper label="Level of the hero" k="level" value={level} set={setLevel} min={1} max={20} by={[1, 5]} /></>}
         <Field label="Find by name" value={find} set={fresh(setFind)} />
         <p className="soft" role="status">{list.length === 1 ? '1 result' : `${list.length} results`}</p>
-        <ul className="add-list">{list.slice(0, show).map((t) => <li key={t.name}><div><b>{t.name}</b><span>{t.role}</span><span className="soft">{t.cr ? `Challenge ${t.cr}. ` : ''}Armour Class {t.ac}. Hit points {t.hp}.{t.page ? ` Page ${t.page}.` : ''}</span></div><Btn onClick={() => start(t)} aria-label={`Use ${t.name}`}>Use</Btn></li>)}</ul>
+        <ul className="add-list">{list.slice(0, show).map((t) => <li key={t.name}><div><b>{t.name}</b><span>{t.role}</span><span className="soft">{t.cr ? `Challenge ${t.cr}. ` : ''}Armour Class {t.ac}. Hit points {t.hp}.{t.page ? ` Page ${t.page}.` : ''}</span></div><Btn look="act" onClick={() => start(t)} aria-label={`Use ${t.name}`}>Use</Btn></li>)}</ul>
         {list.length > show && <Btn onClick={() => setShow(show + MORE)}>Show {Math.min(MORE, list.length - show)} more</Btn>}
         {!list.length && <p>Nothing matches. Try a shorter name, or choose “All” and “Any”.</p>}
       </Panel>
@@ -70,7 +70,7 @@ export function NpcEdit({ n }: { n: Npc }) {
   const cls = n.style.split('/')[0];
   return (
     <>
-      <div className="hero-strip"><h1>Edit {n.name || 'NPC'}</h1><Btn look="main" onClick={() => go(`npc/${n.id}`)}>Open the sheet</Btn></div>
+      <h1>Edit {n.name || 'NPC'}</h1>
       <p className="lead">Your changes are saved as you go. You need only a name, Armour Class and hit points. Everything else can wait.</p>
       <Panel title="Who is it?">
         <div className="grid two">{text('Name', 'name')}{text('Role', 'role', 'For example: A nervous innkeeper')}{text('Kind of creature', 'type', 'For example: Humanoid, beast or undead')}{text('Faction', 'faction')}</div>
@@ -79,7 +79,7 @@ export function NpcEdit({ n }: { n: Npc }) {
       </Panel>
       <Panel title="Basic numbers" tip="Use the plus and minus buttons. You do not need to type.">
         <Stepper label="Armour Class" k="ac" value={n.ac} set={(ac) => put({ ac }, 'ac')} min={1} max={30} />
-        <Stepper label="Hit points" k="hp" value={n.hp} set={(hp) => put({ hp, hpNow: n.hpNow === n.hp ? hp : Math.min(n.hpNow, hp), hpDice: '' }, 'hp')} min={1} max={999} by={[1, 5, 10]} />
+        <Stepper label="Hit points" k="hp" value={n.hp} set={(hp) => put({ hp, hpNow: n.hpNow === n.hp ? hp : Math.min(n.hpNow, hp), hpDice: '' }, 'hp')} min={1} max={999} by={[1, 10]} />
         <div className="grid two">{text('Speed', 'speed', 'For example: 30 ft, fly 60 ft')}<Select label="Challenge rating" k="cr" value={n.cr} set={(cr) => put({ cr })} options={[{ value: '', label: 'None' }, ...CRS.map((c) => ({ value: c, label: `${c} (${XP_BY_CR[c]} XP)` }))]} /></div>
       </Panel>
       <Panel title="Abilities and saving throws" k="check" tip="A score of 10 is average. Turn on “Good save” if the NPC is trained to resist danger with this ability.">
@@ -113,7 +113,7 @@ export function NpcEdit({ n }: { n: Npc }) {
         <div className="picks small" role="group" aria-label="Style">{CLASSES.map((c) => <button key={c.id} type="button" className={`pick cls-${c.id}`} style={themeFor(c.id, undefined, look).style} aria-pressed={cls === c.id} onClick={() => put({ style: c.id })}><Icon cls={c.id} size={40} /><b>{c.name}</b></button>)}</div>
         {cls && <Select label="Variation" value={n.style} set={(style) => put({ style })} options={[{ value: cls, label: 'Plain' }, ...(CLASSES.find((c) => c.id === cls)?.subclasses ?? []).map((s) => ({ value: `${cls}/${s.id}`, label: s.name }))]} />}
       </Panel>
-      <div className="row end"><Btn look="main" onClick={() => go(`npc/${n.id}`)}>Open the sheet</Btn></div>
+      <Foot><p>Your changes are saved.</p><Btn look="main" onClick={() => go(`npc/${n.id}`)}>Open the sheet</Btn></Foot>
     </>
   );
 }

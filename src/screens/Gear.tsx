@@ -7,6 +7,7 @@ import { ABILITY_NAMES } from '../rules/skills';
 import { Btn, Dialog, Field, Fold, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
 import { Rich, x } from '../ui/explain';
 import type { Edit } from './Builder';
+import { Columns } from './Sheet';
 
 interface Props { c: Character; d: Derived; edit: Edit }
 const COINS: [keyof Coins, string][] = [['gp', 'Gold'], ['sp', 'Silver'], ['cp', 'Copper'], ['ep', 'Electrum'], ['pp', 'Platinum']];
@@ -39,18 +40,19 @@ export function Gear({ c, d, edit }: Props) {
   };
   return (
     <>
+      <Columns side="left"><>
       <Panel title="Weapons and armour" k="ac" tip="Turn on “Ready” for each weapon that you want in your list of attacks. Turn on “Worn” or “Held” for armour and shields, because they change your Armour Class." action={<Btn glyph="add" onClick={() => setAdding(true)}>Add an item</Btn>}>
         {fight.length ? fight.map(row) : <p>You have no weapons or armour yet.</p>}
       </Panel>
       <Panel title="Other things" tip="Choose an item to change the number or to read what it does.">
         {gear.length ? gear.map(row) : <p>Your pack is empty.</p>}
         <p className="soft" {...x('carry', { title: 'What you can carry', what: 'You can carry your Strength score times 15 in pounds.', how: 'The sheet adds the weight of your items. Many groups ignore this rule in a one-shot game.' })}>You carry {d.weight} of {d.capacity} pounds.</p>
-      </Panel>
+      </Panel></><>
+      <Panel title="Coins"><div className="coins">{COINS.map(([k, name]) => <Stepper key={k} label={name} value={c.coins[k]} set={(n) => edit({ coins: { ...c.coins, [k]: n } }, `coin-${k}`)} min={0} max={9999999} purse />)}</div>
+        <p className="soft">Choose an amount to add coins or to take them away. 1 gold is worth 10 silver. 1 silver is worth 10 copper. 1 electrum is worth 5 silver. 1 platinum is worth 10 gold.</p></Panel>
       <Panel title="Extra bonuses" className="screen-only" tip="Use these when a spell, a magic item or your GM gives you a bonus. Put the number back to 0 when the effect ends.">
         <div className="coins">{BONUSES.map(([k, name]) => { const v = c.bonus[k] ?? 0; return <Stepper key={k} label={name} value={v} show={v ? signed(v) : '0'} set={(n) => { const { [k]: _old, ...rest } = c.bonus; edit({ bonus: n ? { ...rest, [k]: n } : rest }, `plus-${k}`); }} min={-50} max={k === 'speed' ? 200 : 50} by={k === 'speed' ? [5] : [1]} />; })}</div>
-      </Panel>
-      <Panel title="Coins"><div className="coins">{COINS.map(([k, name]) => <Stepper key={k} label={name} value={c.coins[k]} set={(n) => edit({ coins: { ...c.coins, [k]: n } }, `coin-${k}`)} min={0} max={9999999} by={[1, 10]} />)}</div>
-        <p className="soft">1 gold is worth 10 silver. 1 silver is worth 10 copper. 1 electrum is worth 5 silver. 1 platinum is worth 10 gold.</p></Panel>
+      </Panel></></Columns>
       {adding && <AddItem close={() => setAdding(false)} add={(i) => { edit({ items: addItem(c.items, i) }); say(`${i.name || 'Your item'} is in your pack.`); }} />}
     </>
   );
