@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import { go } from '../app/route';
+import { save, useStore } from '../app/store';
+import { blankNpc, npcTemplates, type Npc } from '../rules/character';
+import type { NpcAction, Statblock } from '../rules/creatures';
+import { modOf, signed } from '../rules/engine';
+import { XP_BY_CR } from '../rules/creatures';
+import { CLASSES } from '../rules/classes';
+import { damageTypes } from '../rules/equipment';
+import { ABILITIES } from '../rules/types';
+import { ABILITY_NAMES, SKILLS, skillName } from '../rules/skills';
+import { Btn, Field, Fold, Icon, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
+import { x } from '../ui/explain';
+import { themeFor } from '../theme';
+import { Portrait } from './Story';
+
+const STYLE: Record<string, string> = { People: 'priest', Fighters: 'warrior', 'Magic users': 'mage', Beasts: 'hunter', Undead: 'deathknight', Monsters: 'shaman', Companions: 'warlock' };
+export function NewNpc() {
+  const [group, setGroup] = useState('all'), [find, setFind] = useState('');
+  const groups = [...new Set(npcTemplates.map((t) => t.group))];
+  const start = (t?: Statblock) => { const n = blankNpc(t); n.style = STYLE[t?.group ?? ''] ?? 'warrior'; if (!t) n.name = 'New NPC'; save(n); go(t ? `npc/${n.id}` : `npc/${n.id}/edit`, true); if (t) say(`${t.name} is saved. Choose Edit to give it a name of its own.`); };
+  const list = npcTemplates.filter((t) => (group === 'all' || t.group === group) && `${t.name} ${t.role}`.toLowerCase().includes(find.trim().toLowerCase()));
+  return (
+    <>
+      <h1>New NPC</h1>
+      <p className="lead">An NPC (non-player character) is any person or creature that the Game Master controls. Choose a ready-made one and change it, or start with an empty page.</p>
+      <Panel title="Start with an empty page" action={<Btn look="main" onClick={() => start()}>Make an empty NPC</Btn>}><p>The app fills in average numbers. You can change every one of them.</p></Panel>
+      <Panel title="Choose a ready-made NPC" k="npc" tip="The challenge rating shows how dangerous it is. A group of four characters of the same level can usually fight one of these.">
+        <Pick label="Kind" value={group} set={setGroup} options={[{ value: 'all', label: 'All' }, ...groups.map((g) => ({ value: g, label: g }))]} />
+        <Field label="Find by name" value={find} set={setFind} />
+        <ul className="add-list">{list.map((t) => <li key={t.name}><div><b>{t.name}</b><span>{t.role}</span><span className="soft">Challenge {t.cr}. Armour Class {t.ac}. Hit points {t.hp}.</span></div><Btn onClick={() => start(t)} aria-label={`Use ${t.name}`}>Use</Btn></li>)}</ul>
+        {!list.length && <p>Nothing matches.</p>}
+      </Panel>
+    </>
+  );
+}
+
+const CRS = Object.keys(XP_BY_CR);
+export function NpcEdit({ n }: { n: Npc }) {
+  const look = useStore((s) => s.settings);
+  const put = (p: Partial<Npc>, tag?: string) => save({ ...n, ...p }, tag);
+  const text = (label: string, k: 'name' | 'role' | 'type' | 'faction' | 'speed' | 'senses' | 'languages' | 'resist' | 'immune' | 'vulnerable', hint?: string) => <Field label={label} value={n[k]} set={(v) => put({ [k]: v }, k)} hint={hint} />;
+  const setAct = (i: number, p: Partial<NpcAction>) => put({ actions: n.actions.map((a, j) => (j === i ? { ...a, ...p } : a)) }, `act-${i}`);
+  const setTrait = (i: number, p: Partial<Npc['traits'][number]>) => put({ traits: n.traits.map((a, j) => (j === i ? { ...a, ...p } : a)) }, `trait-${i}`);
+  const cls = n.style.split('/')[0];
+  return (
+    <>
+      <div className="hero-strip"><h1>Edit {n.name || 'NPC'}</h1><Btn look="main" onClick={() => go(`npc/${n.id}`)}>Open the sheet</Btn></div>
+      <p className="lead">Your changes are saved as you go. You need only a name, Armour Class and hit points. Everything else can wait.</p>
+      <Panel title="Who is it?">
+        <div className="grid two">{text('Name', 'name')}{text('Role', 'role', 'For example: A nervous innkeeper')}{text('Kind of creature', 'type', 'For example: Humanoid, beast or undead')}{text('Faction', 'faction')}</div>
+        <Pick label="Size" k="size" value={n.size} set={(size) => put({ size })} options={['Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan'].map((s) => ({ value: s, label: s }))} />
+        <Portrait value={n.portrait} set={(portrait) => put({ portrait })} name={n.name} />
+      </Panel>
+      <Panel title="Basic numbers" tip="Use the plus and minus buttons. You do not need to type.">
+        <Stepper label="Armour Class" k="ac" value={n.ac} set={(ac) => put({ ac }, 'ac')} min={1} max={30} />
+        <Stepper label="Hit points" k="hp" value={n.hp} set={(hp) => put({ hp, hpNow: n.hpNow === n.hp ? hp : Math.min(n.hpNow, hp), hpDice: '' }, 'hp')} min={1} max={999} by={[1, 5, 10]} />
+        <div className="grid two">{text('Speed', 'speed', 'For example: 30 ft, fly 60 ft')}<Select label="Challenge rating" k="cr" value={n.cr} set={(cr) => put({ cr })} options={[{ value: '', label: 'None' }, ...CRS.map((c) => ({ value: c, label: `${c} (${XP_BY_CR[c]} XP)` }))]} /></div>
+      </Panel>
+      <Panel title="Abilities and saving throws" k="check" tip="A score of 10 is average. Turn on “Good save” if the NPC is trained to resist danger with this ability.">
+        <div className="abil-edit">{ABILITIES.map((a) => { const m = modOf(n.scores[a]), good = n.saves[a] !== undefined; return (
+          <div className="abil-row" key={a}><div><b>{ABILITY_NAMES[a]}</b><span className="soft">bonus {signed(m)}</span></div>
+            <Stepper hide label={ABILITY_NAMES[a]} value={n.scores[a]} set={(v) => { const diff = modOf(v) - m; put({ scores: { ...n.scores, [a]: v }, saves: good ? { ...n.saves, [a]: n.saves[a]! + diff } : n.saves }, `s-${a}`); }} min={1} max={30} />
+            <div className="row tight"><Toggle on={good} k="save" set={(on) => { const { [a]: _old, ...rest } = n.saves; put({ saves: on ? { ...rest, [a]: m + 2 } : rest }); }}><span className="sr">{ABILITY_NAMES[a]}: </span>Good save</Toggle>{good && <Stepper hide label={`${ABILITY_NAMES[a]} save`} value={n.saves[a]!} show={signed(n.saves[a]!)} set={(v) => put({ saves: { ...n.saves, [a]: v } }, `sv-${a}`)} min={-5} max={20} />}</div></div>); })}</div>
+      </Panel>
+      <Panel title="Skills" k="proficient" tip="Add only the skills in which the NPC is better than usual.">
+        {Object.entries(n.skills).map(([k, v]) => <div className="row" key={k}><Stepper label={skillName(k)} value={v} show={signed(v)} set={(s) => put({ skills: { ...n.skills, [k]: s } }, `sk-${k}`)} min={-5} max={20} /><Btn onClick={() => { const { [k]: _old, ...rest } = n.skills; put({ skills: rest }); }} aria-label={`Remove ${skillName(k)}`}>Remove</Btn></div>)}
+        <Select label="Add a skill" value="" set={(k) => { const s = SKILLS.find((q) => q.id === k); if (s) put({ skills: { ...n.skills, [k]: modOf(n.scores[s.ability]) + 2 } }); }} options={[{ value: '', label: 'Choose a skill' }, ...SKILLS.filter((s) => n.skills[s.id] === undefined).map((s) => ({ value: s.id, label: s.name }))]} />
+      </Panel>
+      <Panel title="Actions and attacks" k="action" action={<Btn glyph="add" onClick={() => put({ actions: [...n.actions, { name: 'New attack', kind: 'action', hit: 3, dice: '1d6+1', type: 'slashing', text: 'Melee attack. Reach 5 feet, one target.' }] })}>Add an attack</Btn>}>
+        {n.actions.map((a, i) => <Fold key={i} title={<b>{a.name || 'No name yet'}</b>} side={<Btn onClick={() => { put({ actions: n.actions.filter((_, j) => j !== i) }); say(`${a.name} is removed. Choose Undo at the top to get it back.`); }} aria-label={`Remove ${a.name}`}>Remove</Btn>}>
+          <Field label="Name" value={a.name} set={(name) => setAct(i, { name })} />
+          <Pick label="When is it used?" value={a.kind} set={(kind) => setAct(i, { kind })} options={[{ value: 'action', label: 'Action' }, { value: 'bonus', label: 'Bonus action' }, { value: 'reaction', label: 'Reaction' }, { value: 'special', label: 'Special' }]} />
+          <Toggle on={a.hit !== undefined} set={(on) => setAct(i, { hit: on ? 3 : undefined })}>It needs an attack roll</Toggle>
+          {a.hit !== undefined && <Stepper label="Attack bonus" value={a.hit} show={signed(a.hit)} set={(hit) => setAct(i, { hit })} min={-5} max={20} />}
+          <DiceEdit value={a.dice} set={(dice) => setAct(i, { dice })} />
+          {a.dice && <Select label="Damage type" value={(a.type ?? '').toLowerCase()} set={(type) => setAct(i, { type })} options={[{ value: '', label: 'None' }, ...damageTypes.map((t) => ({ value: t.toLowerCase(), label: t }))]} />}
+          <Field area label="What it does" value={a.text} set={(t) => setAct(i, { text: t })} />
+        </Fold>)}
+        {!n.actions.length && <p>This NPC has no actions yet.</p>}
+      </Panel>
+      <Panel title="Traits" tip="A trait is something that is always true for this NPC, for example “It can see in the dark”." action={<Btn glyph="add" onClick={() => put({ traits: [...n.traits, { name: 'New trait', text: '' }] })}>Add a trait</Btn>}>
+        {n.traits.map((t, i) => <Fold key={i} title={<b>{t.name || 'No name yet'}</b>} side={<Btn onClick={() => { put({ traits: n.traits.filter((_, j) => j !== i) }); say(`${t.name} is removed. Choose Undo at the top to get it back.`); }} aria-label={`Remove ${t.name}`}>Remove</Btn>}><Field label="Name" value={t.name} set={(name) => setTrait(i, { name })} /><Field area label="What it does" value={t.text} set={(v) => setTrait(i, { text: v })} /></Fold>)}
+        {!n.traits.length && <p>This NPC has no traits yet.</p>}
+      </Panel>
+      <Panel title="More details"><div className="grid two">{text('Senses', 'senses', 'For example: Darkvision 60 ft')}{text('Languages', 'languages')}{text('Half damage from', 'resist')}{text('No damage from', 'immune')}{text('Double damage from', 'vulnerable')}</div></Panel>
+      <Panel title="Look of the sheet" tip="Choose the border and colours for this NPC.">
+        <div className="picks small" role="group" aria-label="Style">{CLASSES.map((c) => <button key={c.id} type="button" className={`pick cls-${c.id}`} style={themeFor(c.id, undefined, look).style} aria-pressed={cls === c.id} onClick={() => put({ style: c.id })}><Icon cls={c.id} size={40} /><b>{c.name}</b></button>)}</div>
+        {cls && <Select label="Variation" value={n.style} set={(style) => put({ style })} options={[{ value: cls, label: 'Plain' }, ...(CLASSES.find((c) => c.id === cls)?.subclasses ?? []).map((s) => ({ value: `${cls}/${s.id}`, label: s.name }))]} />}
+      </Panel>
+      <div className="row end"><Btn look="main" onClick={() => go(`npc/${n.id}`)}>Open the sheet</Btn></div>
+    </>
+  );
+}
+function DiceEdit({ value, set }: { value?: string; set: (d?: string) => void }) {
+  const m = value?.match(/^(\d*)d(\d+)([+-]\d+)?$/);
+  const n = Number(m?.[1] || 1), s = m?.[2] ?? '6', b = Number(m?.[3] ?? 0);
+  const make = (n1: number, s1: string, b1: number) => set(`${n1}d${s1}${b1 ? (b1 > 0 ? `+${b1}` : b1) : ''}`);
+  return (
+    <div {...x('dice')}><Toggle on={!!value} set={(on) => set(on ? '1d6' : undefined)}>It rolls dice for damage or healing</Toggle>
+      {value && !m && <p>It always deals {value}. Choose the dice below to change this.</p>}
+      {value && <div className="grid three"><Stepper label="Number of dice" value={n} set={(v) => make(v, s, b)} min={1} max={30} /><Select label="Size of the dice" value={s} set={(v) => make(n, v, b)} options={['4', '6', '8', '10', '12', '20'].map((v) => ({ value: v, label: `d${v}` }))} /><Stepper label="Add to the total" value={b} show={signed(b)} set={(v) => make(n, s, v)} min={-10} max={50} /></div>}</div>
+  );
+}

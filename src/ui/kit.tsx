@@ -9,9 +9,10 @@ function cell<T>(value: T) {
   const ls = new Set<() => void>();
   return { get: () => value, set: (v: T) => { value = v; ls.forEach((l) => l()); }, use: () => useSyncExternalStore((l) => { ls.add(l); return () => void ls.delete(l); }, () => value) };
 }
-const message = cell<{ text: string; n: number; undo?: () => void } | null>(null);
+interface Act { label: string; run: () => void }
+const message = cell<{ text: string; n: number; undo?: () => void; acts?: Act[] } | null>(null);
 let count = 0;
-export const say = (text: string, undo?: () => void) => message.set({ text, n: ++count, undo });
+export const say = (text: string, undo?: () => void, acts?: Act[]) => message.set({ text, n: ++count, undo, acts });
 export const hush = () => message.set(null);
 
 export interface RollNote { roll: Roll; bonus: number; damage?: { text: string; label: string }[]; next?: { label: string; run: () => void } }
@@ -186,7 +187,7 @@ export function MessageLine() {
   const m = message.use();
   return (
     <div className="message-wrap" data-tool role="status">{m && (
-      <div className="message" key={m.n}><p>{m.text}</p><div className="row">{m.undo && <Btn glyph="undo" onClick={() => { const u = m.undo!; hush(); u(); }}>Undo</Btn>}<Btn onClick={hush}>OK</Btn></div></div>
+      <div className="message" key={m.n}><p>{m.text}</p><div className="row">{m.acts?.map((a) => <Btn key={a.label} look="main" glyph="dice" onClick={() => { hush(); a.run(); }}>{a.label}</Btn>)}{m.undo && <Btn glyph="undo" onClick={() => { const u = m.undo!; hush(); u(); }}>Undo</Btn>}<Btn onClick={hush}>OK</Btn></div></div>
     )}</div>
   );
 }

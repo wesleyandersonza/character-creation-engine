@@ -1,0 +1,23 @@
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { viteSingleFile } from 'vite-plugin-singlefile';
+
+export default defineConfig(({ mode }) => ({
+  // Relative addresses, so that the app works in any folder and on GitHub Pages.
+  base: './',
+  plugins: [
+    react(),
+    ...(mode === 'single' ? [viteSingleFile()] : [VitePWA({
+      registerType: 'autoUpdate', injectRegister: false,
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,svg,png,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      manifest: {
+        name: 'Azeroth Character Sheets', short_name: 'Azeroth Sheets', description: 'Character sheets and NPCs for one-shot games.', lang: 'en-GB',
+        start_url: './', scope: './', display: 'standalone', background_color: '#dfe5ea', theme_color: '#dfe5ea',
+        icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
+      },
+    })]),
+  ],
+  build: { outDir: mode === 'single' ? 'dist-single' : 'dist', assetsInlineLimit: mode === 'single' ? 100_000_000 : 0, chunkSizeWarningLimit: 1500 },
+  test: { include: ['tests/**/*.test.ts'] },
+}));

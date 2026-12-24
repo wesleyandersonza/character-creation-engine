@@ -1,0 +1,40 @@
+import { GLOSSARY } from '../rules/glossary';
+import { Btn, Fold, Panel } from '../ui/kit';
+import { Rich } from '../ui/explain';
+import { go } from '../app/route';
+
+const terms = Object.entries(GLOSSARY).sort((a, b) => a[1].title.localeCompare(b[1].title));
+export function Help() {
+  return (
+    <>
+      <h1>Help</h1>
+      <p className="lead">This page shows you how to use the app. You can read it from top to bottom, or choose the part that you need.</p>
+      <Panel title="The “?” button">
+        <p>The <b>?</b> button is always at the bottom of the screen. Choose it when you do not know what something means.</p>
+        <ol><li>Choose <b>?</b>. Everything that the app can explain now has a dotted outline.</li><li>Choose a number, a word or a button. A box opens and explains it. The button does not do its normal job while explanations are on.</li><li>Choose as many things as you like. Then choose <b>?</b> again to turn explanations off.</li></ol>
+        <p>With a keyboard, press the ? key.</p>
+      </Panel>
+      <Panel title="For players">
+        <ol><li>Choose “New character”. Choose a class and a level.</li><li>Choose “Make a complete character” for a quick start, or “Guide me through every choice”.</li><li>At the table, stay in the Play tab. Use “To hit” and “Damage” to attack. Choose the hit point box when you take damage or heal.</li><li>If you make a mistake, choose “Undo” at the top.</li></ol>
+        <p>You can roll your own dice at any time. The app does not need its own dice to work.</p>
+      </Panel>
+      <Panel title="For the Game Master">
+        <ol><li>Choose “New NPC”. Use a ready-made NPC or an empty page.</li><li>On its sheet, choose “Make another one” to add a second copy, for example Guard 2 and Guard 3. Each one has its own hit points.</li><li>Ask your players to share a file or a link, so that you can read their sheets.</li></ol>
+      </Panel>
+      <Panel title="Where your characters are saved">
+        <p>Characters are saved in this browser, on this device. They are not sent to a server, and nobody else can see them. If you clear the browser data, or use a private window, they are lost.</p>
+        <p>Choose “Save a backup of everything” on the first page. This makes a file that you can keep. To use a character on another device, open that file there.</p>
+        <p>After the first visit, the app also works without an internet connection.</p>
+      </Panel>
+      <Panel title="Changing numbers"><p>The sheet works out every number for you. If your GM gives you a different number, turn on <b>?</b> and choose the number. Then use “Change this number”. A pencil mark shows that the number is yours. Choose “Use the worked-out number” to go back.</p></Panel>
+      <Panel title="Word list" tip="These are the same explanations that you see with the “?” button."><div>{terms.map(([k, t]) => <Fold key={k} title={<b>{t.title}</b>}><p><Rich text={t.what} /></p>{t.how && <p>{t.how}</p>}</Fold>)}</div></Panel>
+      <Panel title="Credits">
+        <p>This is an unofficial aid for personal use. It is not for sale. It is not made, approved or sponsored by Wizards of the Coast or Blizzard Entertainment. All borders, icons and patterns were drawn for this app.</p>
+        <p>The classes, races and other rules for Azeroth are short summaries of the fan-made Warcraft Heroes Handbook. The page numbers help you to find the full text in your copy.</p>
+        <p>This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">creativecommons.org/licenses/by/4.0/legalcode</a>. The app shortens and rewrites this material in plain English.</p>
+        <p>The fonts have the SIL Open Font License. The text font is Atkinson Hyperlegible, made by the Braille Institute for people who find reading difficult.</p>
+      </Panel>
+      <Btn look="main" onClick={() => go('')}>Go to all characters</Btn>
+    </>
+  );
+}

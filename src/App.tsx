@@ -1,0 +1,91 @@
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { useRoute, go } from './app/route';
+import { canUndo, clearProblem, undo, useStore } from './app/store';
+import { themeFor, splitStyle } from './theme';
+import { ExplainPanel, InspectLayer, openExplanation, setInspect, useInspect } from './ui/explain';
+import { Btn, clearRolls, hush, MessageLine, RollBox, say } from './ui/kit';
+import { download } from './app/files';
+import { Library } from './screens/Library';
+import { NewHero } from './screens/NewHero';
+import { Builder } from './screens/Builder';
+import { Sheet } from './screens/Sheet';
+import { NpcSheet } from './screens/NpcSheet';
+import { NpcEdit, NewNpc } from './screens/NpcEdit';
+import { SettingsScreen } from './screens/Settings';
+import { Help } from './screens/Help';
+import { ImportLink } from './screens/ImportLink';
+
+export function App() {
+  const route = useRoute();
+  const entries = useStore((s) => s.entries), look = useStore((s) => s.settings), problem = useStore((s) => s.problem);
+  const inspect = useInspect();
+  const main = useRef<HTMLElement>(null);
+  const [page, id, part] = route;
+  const entry = entries.find((e) => e.id === id);
+  let cls = 'app', sub: string | undefined;
+  if (entry?.kind === 'hero') { cls = entry.classes[0].id; sub = entry.classes[0].sub; }
+  else if (entry?.kind === 'npc') [cls, sub] = splitStyle(entry.style);
+  const theme = themeFor(cls, sub, look);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('font-size', `${look.text}%`);
+    document.documentElement.style.background = theme.pal.page;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.pal.page);
+  }, [look.text, theme]);
+  // A new page starts at the top, closes old messages and tells a screen reader where it is.
+  const place = [page, id, page === 'npc' ? part : ''].join('/');
+  const first = useRef(true);
+  useEffect(() => {
+    clearRolls(); openExplanation(null);
+    if (first.current) { first.current = false; return; }
+    window.scrollTo(0, 0); main.current?.focus({ preventScroll: true });
+  }, [place]);
+  useEffect(() => { document.title = `${entry?.name || (page ? 'Page' : 'All characters')} | Azeroth Character Sheets`; }, [entry?.name, page]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      const typing = (e.target as Element).closest?.('input,textarea,select');
+      if (e.key === '?' && !typing) { e.preventDefault(); setInspect(!inspect); }
+    };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [inspect]);
+
+  const missing = <main className="page" ref={main} tabIndex={-1}><h1>This character is not on this device</h1><p>It may have been saved in another browser, or removed. Ask the owner for a file or a link.</p><Btn look="main" onClick={() => go('')}>Go to all characters</Btn></main>;
+  const screen = () => {
+    switch (page) {
+      case 'new': return <NewHero />;
+      case 'new-npc': return <NewNpc />;
+      case 'edit': return entry?.kind === 'hero' ? <Builder c={entry} step={part} /> : null;
+      case 'hero': return entry?.kind === 'hero' ? <Sheet c={entry} tab={part} /> : null;
+      case 'npc': return entry?.kind === 'npc' ? (part === 'edit' ? <NpcEdit n={entry} /> : <NpcSheet n={entry} />) : null;
+      case 'settings': return <SettingsScreen />;
+      case 'help': return <Help />;
+      case 'import': return <ImportLink code={id ?? ''} />;
+      default: return <Library />;
+    }
+  };
+  const body = screen();
+  const undoable = !!entry && canUndo(entry.id);
+  return (
+    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tips ? '' : 'no-tips', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
+      <header className="topbar" data-tool>
+        <Btn glyph="home" onClick={() => go('')} aria-label="All characters"><span className="wide-only">All characters</span></Btn>
+        <div className="row tight">
+          {entry && <Btn glyph="undo" disabled={!undoable} onClick={() => { if (undo(entry.id)) say('The last change is undone.'); }} aria-label="Undo"><span className="wide-only">Undo</span></Btn>}
+          <Btn glyph="settings" onClick={() => go('settings')} aria-label="Settings"><span className="wide-only">Settings</span></Btn>
+          <Btn glyph="help" onClick={() => go('help')} aria-label="Help"><span className="wide-only">Help</span></Btn>
+        </div>
+      </header>
+      {inspect && <div className="inspect-bar" data-tool role="status"><p><b>Explanations are on.</b> Choose anything with a dotted outline to read what it means.</p><Btn look="main" onClick={() => setInspect(false)}>Turn off</Btn></div>}
+      {problem && <div className="problem" data-tool role="alert"><p>{problem}</p><div className="row"><Btn look="main" onClick={() => download(entries)}>Save a backup file</Btn><Btn onClick={clearProblem}>Close</Btn></div></div>}
+      {body ? <main className="page" id="main" ref={main} tabIndex={-1} key={place}>{body}</main> : missing}
+      <div className="dock" data-tool>
+        <div className="dock-info"><MessageLine /><RollBox /><ExplainPanel /></div>
+        {look.scroll && <div className="scrollers"><Btn glyph="up" aria-label="Move up the page" onClick={() => window.scrollBy({ top: -innerHeight * 0.7 })} /><Btn glyph="down" aria-label="Move down the page" onClick={() => window.scrollBy({ top: innerHeight * 0.7 })} /></div>}
+        <button type="button" className="ask" aria-pressed={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span className="ask-mark" aria-hidden="true">?</span><span className="ask-word">{inspect ? 'Stop explaining' : 'Explain'}</span></button>
+      </div>
+      <InspectLayer />
+    </div>
+  );
+}
