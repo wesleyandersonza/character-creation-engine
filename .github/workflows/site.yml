@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,16 +24,31 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e -- --trace off
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
 
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [phone, desktop]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --trace off --project=${{ matrix.size }}
+
   # Publishes the app after GitHub Pages is switched on in the repository settings (Source: GitHub Actions).
   publish:
-    needs: test
+    needs: [rules, browser]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.repository.has_pages)
     runs-on: ubuntu-latest
     permissions:
