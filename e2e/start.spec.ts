@@ -95,6 +95,7 @@ test.describe('for a GM', () => {
   test.use({ storageState: known('gm') });
   test('exports an NPC as a PDF', async ({ page }) => {
     await page.goto('/#/new-npc');
+    await page.getByRole('button', { name: 'Townspeople and guards' }).click();
     await page.getByRole('button', { name: 'Use Guard', exact: true }).click();
     await page.getByRole('button', { name: 'Export PDF' }).click();
     const save = page.getByRole('button', { name: 'Save the PDF' });
@@ -127,6 +128,22 @@ test.describe('with movement on', () => {
     await tent.click(); await expect(orc).toBeVisible(); await expect(owl).toHaveCount(0);
     const line = await orc.textContent();
     await tent.click(); await expect(orc).toBeVisible(); await expect(orc).not.toHaveText(line!);
+  });
+  for (const [tent, who] of [['GM, Game Master', /^New NPC/], ['PC, Player Character', /^New character/]] as const) test(`the camp is packed before the page of the ${tent.slice(0, 2)} opens`, async ({ page }) => {
+    const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.goto('/'); await page.getByRole('button', { name: tent }).click(); await page.getByLabel('What is your real name?').fill('Thandi');
+    const forth = page.getByRole('button', { name: 'Venture forth' });
+    await forth.click(); await expect(page.locator('.pack .bit')).toHaveCount(10); await expect(page.locator('.say')).toHaveCount(0); await expect(forth).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible({ timeout: 9000 }); await expect(page.getByRole('button', { name: who })).toBeVisible();
+    await expect(page.locator('.pack')).toHaveCount(0); expect(errors).toEqual([]);
+  });
+  test('a key ends the packing at once', async ({ page }) => {
+    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.goto('/'); await page.getByRole('button', { name: 'PC, Player Character' }).click(); await page.getByLabel('What is your real name?').fill('Thandi');
+    // The clock stands still, so only the key can open the next page.
+    await page.clock.install(); await page.getByRole('button', { name: 'Venture forth' }).click(); await expect(page.locator('.pack')).toHaveCount(1);
+    await page.keyboard.press('Space'); await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
   });
   test('the clouds pass over the camp', async ({ page }) => {
     await page.goto('/#/welcome');

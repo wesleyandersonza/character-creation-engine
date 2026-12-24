@@ -31,6 +31,16 @@ export interface Fx {
   speedNoArmor?: Num;
   unarmoredAC?: { calc: (c: Ctx) => number; text: string; shield: boolean };
   init?: Num;
+  /** Extra Armour Class while armour is worn. */
+  armorAC?: number;
+  /** Extra Armour Class at all times. */
+  ac?: Num;
+  /** This ability can replace Dexterity in the Armour Class. */
+  acFrom?: Ability;
+  /** The best of these is added to the Armour Class, if it is not already in it. */
+  acPlus?: Ability[];
+  /** Raises spell attacks and the spell save DC. */
+  dc?: number;
   skills?: string[];
   expertise?: string[];
   saves?: Ability[];
@@ -65,6 +75,9 @@ export interface Option {
   kind?: Kind;
   cost?: string;
   minLevel?: number;
+  /** Only for these subclasses. */
+  only?: string[];
+  uses?: Uses;
   fx?: Fx;
 }
 
@@ -85,6 +98,8 @@ export interface Resource {
   text: string;
   max: Num;
   reset: Reset;
+  /** This tracker is empty after a rest and fills up in play. */
+  start?: 'empty';
 }
 
 export interface Column {
@@ -95,6 +110,8 @@ export interface Column {
 
 export interface Casting {
   ability: Ability;
+  /** The id of a choice that lets the player use another ability. */
+  pick?: string;
   progress: 'full' | 'half' | 'pact';
   list: string;
   page: number;

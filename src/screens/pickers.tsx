@@ -12,8 +12,8 @@ export function ClassPicker({ value, set, exclude = [] }: { value?: string; set:
     <div className="picks" role="group" aria-label="Class">
       {CLASSES.filter((c) => !exclude.includes(c.id)).map((c) => (
         <button key={c.id} type="button" className={`pick cls-${c.id}`} aria-pressed={value === c.id} onClick={() => set(c.id)} style={themeFor(c.id, undefined, look).style}
-          {...x(`class:${c.id}`, { title: c.name, what: `${c.blurb} ${c.playstyle}`, how: c.prestige ? `This is a prestige class. The handbook asks for ${c.requires.text} first. Ask your GM if you may start with it.` : 'Choose this button to select the class.', page: c.page, see: ['class', ...(c.prestige ? ['prestige'] : [])] })}>
-          <Icon cls={c.id} size={56} /><b>{c.name}</b><span>{c.blurb}</span>{c.prestige && <span className="tag">Prestige class</span>}
+          {...x(`class:${c.id}`, { title: c.name, what: `${c.blurb} ${c.playstyle}`, how: c.prestige ? 'This is a hero class. Ask your GM before you choose it.' : 'Choose this button to select the class.', page: c.page, see: ['class', ...(c.prestige ? ['prestige'] : [])] })}>
+          <Icon cls={c.id} size={56} /><b>{c.name}</b><span>{c.blurb}</span>{c.prestige && <span className="tag">Hero class</span>}
         </button>
       ))}
     </div>

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { go } from '../app/route';
 import { save, useStore } from '../app/store';
-import { blankNpc, npcTemplates, type Npc } from '../rules/character';
+import { blankNpc, type Npc } from '../rules/character';
+import { companions } from '../rules/companions';
+import { MONSTER_BOOK } from '../rules/source';
 import type { NpcAction, Statblock } from '../rules/creatures';
 import { modOf, signed } from '../rules/engine';
-import { XP_BY_CR } from '../rules/creatures';
+import { MONSTERS, PEOPLE, XP_BY_CR } from '../rules/creatures';
 import { CLASSES } from '../rules/classes';
 import { damageTypes } from '../rules/equipment';
 import { ABILITIES } from '../rules/types';
@@ -14,22 +16,45 @@ import { x } from '../ui/explain';
 import { themeFor } from '../theme';
 import { Portrait } from './Story';
 
-const STYLE: Record<string, string> = { People: 'priest', Fighters: 'warrior', 'Magic users': 'mage', Beasts: 'hunter', Undead: 'deathknight', Monsters: 'shaman', Companions: 'warlock' };
+const STYLE: Record<string, string> = {
+  Beasts: 'hunter', 'People and tribes': 'warrior', Monsters: 'shaman', Undead: 'deathknight', Elementals: 'mage', Plants: 'druid', 'Machines and golems': 'rogue',
+  People: 'priest', Fighters: 'warrior', 'Magic users': 'mage', Companions: 'warlock',
+};
+const KINDS = ['Beasts', 'People and tribes', 'Monsters', 'Undead', 'Elementals', 'Plants', 'Machines and golems'];
+/** Ranges of challenge ratings, so that a GM needs one choice and no typing. */
+const RANGES = [{ value: 'all', label: 'Any', from: 0, to: 99 }, { value: 'low', label: '0 to 1/2', from: 0, to: 0.5 }, { value: 'one', label: '1 and 2', from: 1, to: 2 }, { value: 'three', label: '3 and 4', from: 3, to: 4 }, { value: 'five', label: '5 to 7', from: 5, to: 7 }, { value: 'eight', label: '8 or more', from: 8, to: 99 }];
+const rating = (cr: string) => { const [a, b] = cr.split('/').map(Number); return b ? a / b : a; };
+const SETS = { fight: 'Creatures', story: 'Townspeople and guards', help: 'Companions and demons' };
+type SetId = keyof typeof SETS;
+const MORE = 20;
 export function NewNpc() {
-  const [group, setGroup] = useState('all'), [find, setFind] = useState('');
-  const groups = [...new Set(npcTemplates.map((t) => t.group))];
+  const [set, setSet] = useState<SetId>('fight'), [group, setGroup] = useState('all'), [range, setRange] = useState('all'), [find, setFind] = useState(''), [level, setLevel] = useState(1), [show, setShow] = useState(MORE);
+  const fresh = <T,>(put: (v: T) => void) => (v: T) => { put(v); setShow(MORE); };
   const start = (t?: Statblock) => { const n = blankNpc(t); n.style = STYLE[t?.group ?? ''] ?? 'warrior'; if (!t) n.name = 'New NPC'; save(n); go(t ? `npc/${n.id}` : `npc/${n.id}/edit`, true); if (t) say(`${t.name} is saved. Choose Edit to give it a name of its own.`); };
-  const list = npcTemplates.filter((t) => (group === 'all' || t.group === group) && `${t.name} ${t.role}`.toLowerCase().includes(find.trim().toLowerCase()));
+  const r = RANGES.find((q) => q.value === range)!;
+  const from = set === 'fight' ? MONSTERS : set === 'story' ? PEOPLE : companions(level);
+  const list = from.filter((t) => (set !== 'fight' || ((group === 'all' || t.group === group) && rating(t.cr) >= r.from && rating(t.cr) <= r.to)) && `${t.name} ${t.role} ${t.type}`.toLowerCase().includes(find.trim().toLowerCase()));
+  if (set === 'fight') list.sort((a, b) => a.name.localeCompare(b.name));
   return (
     <>
       <h1>New NPC</h1>
       <p className="lead">An NPC (non-player character) is any person or creature that the Game Master controls. Choose a ready-made one and change it, or start with an empty page.</p>
       <Panel title="Start with an empty page" action={<Btn look="main" onClick={() => start()}>Make an empty NPC</Btn>}><p>The app fills in average numbers. You can change every one of them.</p></Panel>
-      <Panel title="Choose a ready-made NPC" k="npc" tip="The challenge rating shows how dangerous it is. A group of four characters of the same level can usually fight one of these.">
-        <Pick label="Kind" value={group} set={setGroup} options={[{ value: 'all', label: 'All' }, ...groups.map((g) => ({ value: g, label: g }))]} />
-        <Field label="Find by name" value={find} set={setFind} />
-        <ul className="add-list">{list.map((t) => <li key={t.name}><div><b>{t.name}</b><span>{t.role}</span><span className="soft">Challenge {t.cr}. Armour Class {t.ac}. Hit points {t.hp}.</span></div><Btn onClick={() => start(t)} aria-label={`Use ${t.name}`}>Use</Btn></li>)}</ul>
-        {!list.length && <p>Nothing matches.</p>}
+      <Panel title="Choose a ready-made NPC" k="npc">
+        <Pick label="What do you need?" value={set} set={fresh(setSet)} options={(Object.keys(SETS) as SetId[]).map((k) => ({ value: k, label: SETS[k] }))} />
+        {set === 'fight' && <>
+          <p>These {MONSTERS.length} creatures come from the {MONSTER_BOOK}. They are balanced for fights.</p>
+          <Pick label="Kind" value={group} set={fresh(setGroup)} options={[{ value: 'all', label: 'All' }, ...KINDS.map((g) => ({ value: g, label: g }))]} />
+          <Pick label="Challenge rating" k="cr" value={range} set={fresh(setRange)} options={RANGES.map(({ value, label }) => ({ value, label }))} />
+          <p className="soft">A group of four characters can usually fight one creature with a challenge rating equal to their level.</p>
+        </>}
+        {set === 'story' && <p>Use these people for the story, or for a fight in a town. They come from the open rules.</p>}
+        {set === 'help' && <><p>Some heroes call an animal, a demon, an elemental or an undead servant. Choose the level of that hero, and the app works out the numbers.</p><Stepper label="Level of the hero" k="level" value={level} set={setLevel} min={1} max={20} by={[1, 5]} /></>}
+        <Field label="Find by name" value={find} set={fresh(setFind)} />
+        <p className="soft" role="status">{list.length === 1 ? '1 result' : `${list.length} results`}</p>
+        <ul className="add-list">{list.slice(0, show).map((t) => <li key={t.name}><div><b>{t.name}</b><span>{t.role}</span><span className="soft">{t.cr ? `Challenge ${t.cr}. ` : ''}Armour Class {t.ac}. Hit points {t.hp}.{t.page ? ` Page ${t.page}.` : ''}</span></div><Btn onClick={() => start(t)} aria-label={`Use ${t.name}`}>Use</Btn></li>)}</ul>
+        {list.length > show && <Btn onClick={() => setShow(show + MORE)}>Show {Math.min(MORE, list.length - show)} more</Btn>}
+        {!list.length && <p>Nothing matches. Try a shorter name, or choose “All” and “Any”.</p>}
       </Panel>
     </>
   );

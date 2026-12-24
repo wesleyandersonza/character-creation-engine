@@ -4,11 +4,13 @@ This is an unofficial aid for personal use. It is not made, approved or sponsore
 
 ## Rules
 
-- **Warcraft Heroes Handbook.** The classes, races, feats, backgrounds, equipment and new spells for Azeroth come from this fan-made book. The app holds names, numbers and short summaries that were written for the app. Page numbers point to the full text.
+- **Dungeons & Dragonflights.** The classes, races, feats, backgrounds, equipment, companions and new spells for Azeroth come from this fan-made book. The app holds names, numbers and short summaries that were written for the app. Page numbers point to the full text.
+- **Manual of Monsters.** The creatures for the Game Master come from this fan-made book, in the same short form.
+- **Warcraft Heroes Handbook.** The first version of the app used this fan-made book. A few items and spells from it stay in the app, so that older characters still work.
 - **System Reference Document 5.1.** This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at <https://dnd.wizards.com/resources/systems-reference-document>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <https://creativecommons.org/licenses/by/4.0/legalcode>. The app shortens and rewrites much of this material in plain English.
 - **5e-database.** The SRD spell data in `data/srd` comes from the [5e-database](https://github.com/5e-bits/5e-database) project, which has the MIT licence. Copyright (c) 2018-2020 Adrian Padua, Christopher Ward.
 
-A few spells in the handbook's lists are not in the open rules. For these spells, the app has only a one-line or two-line summary and asks the player to check the Player's Handbook.
+A few spells in the book's lists are not in the open rules. For these spells, the app has only a one-line or two-line summary and asks the player to check the Player's Handbook.
 
 ## Artwork
 

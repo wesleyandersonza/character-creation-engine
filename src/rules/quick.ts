@@ -1,7 +1,7 @@
 import type { Ability } from './types';
 import { ABILITIES } from './types';
 import { getClass, getSubclass } from './classes';
-import { RACES, getRace, getSubrace } from './races';
+import { RACES, getRace, getSubrace, raiseOptions, raisesOf } from './races';
 import { BACKGROUNDS } from './backgrounds';
 import { addItem, blankCharacter, itemFrom, STANDARD, uid, type Character, type Item } from './character';
 import { derive } from './engine';
@@ -10,13 +10,13 @@ import { getSpell, SPELL_LISTS } from './spells';
 
 /** Useful spells that a new player can understand quickly, best first. */
 const GOOD: Record<string, string[]> = {
-  druid: ['solar-wrath', 'produce-flame', 'guidance', 'shillelagh', 'healing-word', 'starfire', 'entangle', 'cure-wounds', 'faerie-fire', 'goodberry', 'cyclone', 'moonbeam', 'pass-without-trace', 'lesser-restoration', 'barkskin', 'starsurge', 'call-lightning', 'conjure-animals', 'dispel-magic', 'ice-storm', 'polymorph', 'freedom-of-movement', 'mass-cure-wounds', 'insect-plague', 'greater-restoration', 'starfall', 'heal', 'sunbeam', 'fire-storm', 'regenerate', 'sunburst', 'storm-of-vengeance'],
-  mage: ['flurry', 'fire-bolt', 'light', 'mage-hand', 'prestidigitation', 'ray-of-frost', 'frostfire-bolt', 'shield', 'mage-armor', 'magic-missile', 'sleep', 'detect-magic', 'misty-step', 'mirror-image', 'scorching-ray', 'invisibility', 'web', 'blizzard', 'fireball', 'counterspell', 'fly', 'haste', 'arcane-barrage', 'ice-block', 'arcane-explosion', 'dimension-door', 'cone-of-cold', 'wall-of-force', 'telekinesis', 'disintegrate', 'chain-lightning', 'pyroblast', 'glacial-spike', 'teleport', 'ice-nova', 'blast-wave', 'meteor-swarm', 'time-stop'],
-  paladin: ['bless', 'cure-wounds', 'shield-of-faith', 'divine-favor', 'command', 'repentance', 'lesser-restoration', 'branding-smite', 'find-steed', 'aid', 'holy-wrath', 'revivify', 'aura-of-vitality', 'dispel-magic', 'divine-shield', 'death-ward', 'banishment', 'flame-strike', 'holy-weapon', 'raise-dead'],
-  priest: ['sacred-flame', 'light', 'guidance', 'thaumaturgy', 'spare-the-dying', 'cure-wounds', 'healing-word', 'bless', 'guiding-bolt', 'dark-void', 'sanctuary', 'divine-star', 'mind-blast', 'prayer-of-healing', 'shining-force', 'hold-person', 'lesser-restoration', 'revivify', 'mass-healing-word', 'spirit-guardians', 'dispel-magic', 'shadow-crash', 'void-shift', 'death-ward', 'banishment', 'mass-cure-wounds', 'greater-restoration', 'flame-strike', 'raise-dead', 'heal', 'sunbeam', 'divine-word', 'resurrection', 'holy-aura', 'mass-heal'],
-  shaman: ['lightning-blast', 'invoke-elements', 'guidance', 'thorn-whip', 'shocking-grasp', 'elemental-shock', 'healing-word', 'cure-wounds', 'thunderwave', 'faerie-fire', 'bless', 'chain-heal', 'lava-burst', 'gust-of-wind', 'heat-metal', 'lesser-restoration', 'lesser-chain-lightning', 'earthen-spike', 'call-lightning', 'fly', 'dispel-magic', 'ice-storm', 'stoneskin', 'wall-of-fire', 'healing-rain', 'mass-cure-wounds', 'conjure-elemental', 'chain-lightning', 'heal', 'fire-storm', 'earthquake', 'storm-of-vengeance'],
-  warlock: ['shadow-bolt', 'fel-flame', 'mage-hand', 'eldritch-blast', 'poison-spray', 'minor-illusion', 'hellish-rebuke', 'charm-person', 'burning-hands', 'demon-skin', 'soulwell', 'misty-step', 'hold-person', 'darkness', 'invisibility', 'counterspell', 'fear', 'fireball', 'vampiric-touch', 'demonfire', 'banishment', 'blight', 'dimension-door', 'ritual-of-summoning', 'hold-monster', 'cloudkill', 'shadowfury', 'circle-of-death', 'finger-of-death', 'cataclysm', 'power-word-kill'],
-  deathknight: ['icy-touch', 'command', 'false-life', 'inflict-wounds', 'chains-of-ice', 'death-grip', 'frost-strike', 'hold-person', 'mind-freeze', 'asphyxiate', 'vampiric-touch', 'animate-dead', 'blight', 'death-ward', 'death-chain', 'cloudkill'],
+  druid: ['solar-wrath', 'lunar-strike', 'guidance', 'thorn-whip', 'mending', 'druidcraft', 'healing-word', 'moonfire-sunfire', 'entangle', 'rejuvenation', 'cure-wounds', 'faerie-fire', 'goodberry', 'cyclone', 'moonbeam', 'lesser-restoration', 'starsurge', 'wild-charge', 'barkskin', 'conjure-animals', 'solar-beam', 'new-moon', 'nourish', 'revivify', 'mass-healing-word', 'freedom-of-movement', 'starfall', 'blight', 'greater-restoration', 'wild-growth', 'heal', 'sunbeam', 'regenerate', 'sunburst', 'foresight'],
+  mage: ['fire-bolt', 'arcane-blast', 'mage-hand', 'ray-of-frost', 'prestidigitation', 'shield', 'mage-armor', 'magic-missile', 'frost-nova', 'frostfire-bolt', 'detect-magic', 'misty-step', 'mirror-image', 'scorching-ray', 'fire-blast', 'deep-freeze', 'invisibility', 'living-bomb', 'fireball', 'counterspell', 'blizzard', 'haste', 'arcane-barrage', 'ice-block', 'dimension-door', 'polymorph', 'cone-of-cold', 'wall-of-force', 'pyroblast', 'disintegrate', 'glacial-spike', 'comet-storm', 'teleport', 'ice-nova', 'blast-wave', 'meteor-swarm', 'time-stop'],
+  paladin: ['cure-wounds', 'blessing-of-protection', 'divine-favor', 'blessing-of-might', 'command', 'repentance', 'hammer-of-justice', 'bestow-faith', 'branding-smite', 'lesser-restoration', 'find-steed', 'aid', 'sacred-shield', 'holy-wrath', 'divine-shield', 'revivify', 'dispel-magic', 'mass-healing-word', 'death-ward', 'guardian-of-faith', 'mass-cure-wounds', 'raise-dead', 'seal-of-fury'],
+  priest: ['sacred-flame', 'mind-flay', 'light', 'guidance', 'thaumaturgy', 'spare-the-dying', 'cure-wounds', 'healing-word', 'bless', 'guiding-bolt', 'dark-void', 'sanctuary', 'inner-fire', 'angelic-feather', 'holy-fire', 'mind-blast', 'prayer-of-healing', 'hold-person', 'lesser-restoration', 'aid', 'divine-star', 'revivify', 'mass-healing-word', 'mind-sear', 'shining-force', 'dispel-magic', 'void-shift', 'death-ward', 'guardian-of-faith', 'freedom-of-movement', 'mass-cure-wounds', 'shadow-crash', 'greater-restoration', 'raise-dead', 'heal', 'true-seeing', 'divine-word', 'resurrection', 'holy-aura', 'mass-heal'],
+  shaman: ['lightning-blast', 'flametongue', 'earthliving', 'shocking-grasp', 'frostbrand', 'rockbiter', 'healing-word', 'lightning-shield', 'cure-wounds', 'elemental-shock', 'thunderwave', 'lava-burst', 'earth-shield', 'gust-of-wind', 'heat-metal', 'wellspring', 'lesser-restoration', 'chain-heal', 'lesser-chain-lightning', 'lightning-bolt', 'earthen-spike', 'call-lightning', 'haste', 'stormkeeper', 'stoneskin', 'polymorph', 'healing-rain', 'sundering', 'conjure-elemental', 'chain-lightning', 'elemental-blast', 'regenerate', 'earthquake', 'cataclysm', 'storm-of-vengeance', 'foresight'],
+  warlock: ['shadow-bolt', 'incinerate', 'chill-touch', 'diabolism', 'mage-hand', 'corruption', 'hellish-rebuke', 'demonbolt', 'fel-armor', 'burning-hands', 'drain-life', 'immolate', 'hold-person', 'darkness', 'scorching-ray', 'fear', 'conflagrate', 'drain-soul', 'mortal-coil', 'dispel-magic', 'banishment', 'shadowfury', 'netherward', 'rain-of-fire', 'hold-monster', 'cloudkill', 'ritual-of-summoning', 'channel-demonfire', 'circle-of-death', 'finger-of-death', 'phantom-singularity', 'cataclysm', 'demiplane', 'rain-of-chaos', 'weird'],
+  deathknight: ['icy-touch', 'chains-of-ice', 'death-grip', 'dread-favor', 'command', 'corpse-explosion', 'howling-blast', 'anti-magic-shell', 'hold-person', 'freezing-touch', 'asphyxiate', 'soul-reaper', 'animate-dead', 'vampiric-touch', 'death-and-decay', 'summon-undead', 'blight', 'death-ward', 'army-of-the-dead', 'unholy-weapon', 'hold-monster', 'frost-strike', 'heart-strike'],
 };
 
 /** Chooses spells until every number on the sheet is used. */
@@ -70,10 +70,10 @@ export function suggestedScores(classId: string): Record<Ability, number> {
 }
 export function fillRaceBonus(c: Character): Character {
   const race = getRace(c.race), sub = getSubrace(race, c.subrace);
-  const slots = [...(race.abilityChoice ?? []), ...(sub?.abilityChoice ?? [])];
   const order = getClass(c.classes[0].id).quick;
-  const picks: (Ability | '')[] = [];
-  slots.forEach((_, i) => picks.push(c.raceBonus[i] || (order.find((a) => !picks.includes(a) && !c.raceBonus.includes(a)) ?? 'con')));
+  const raises = raisesOf(race, sub);
+  const picks: (Ability | '')[] = raises.map((_, i) => c.raceBonus[i] ?? '');
+  raises.forEach((_, i) => { picks[i] ||= raiseOptions(race, sub, i, picks, order).sort((x, y) => Number(picks.includes(x)) - Number(picks.includes(y)))[0] ?? ''; });
   return { ...c, raceBonus: picks };
 }
 export function fillSkills(c: Character): Character {
@@ -111,10 +111,10 @@ export function startingItems(classId: string, backgroundId: string): Item[] {
 const FITS: Record<string, [string, string][]> = {
   druid: [['night-elf', ''], ['tauren', ''], ['troll', '']], hunter: [['night-elf', ''], ['orc', ''], ['troll', '']], mage: [['gnome', ''], ['blood-elf', ''], ['human', '']],
   monk: [['pandaren', ''], ['human', ''], ['troll', '']], paladin: [['human', ''], ['draenei', ''], ['blood-elf', '']], priest: [['draenei', ''], ['human', ''], ['forsaken', '']],
-  rogue: [['goblin', ''], ['night-elf', ''], ['forsaken', '']], shaman: [['orc', ''], ['tauren', ''], ['draenei', '']], warlock: [['gnome', ''], ['forsaken', ''], ['orc', '']],
+  rogue: [['vulpera', ''], ['goblin', ''], ['night-elf', ''], ['forsaken', '']], shaman: [['orc', ''], ['tauren', ''], ['draenei', '']], warlock: [['gnome', ''], ['forsaken', ''], ['orc', '']],
   warrior: [['orc', ''], ['dwarf', ''], ['human', '']], deathknight: [['human', ''], ['orc', ''], ['forsaken', '']], demonhunter: [['night-elf', ''], ['blood-elf', '']],
 };
-const STORY: Record<string, string> = { druid: 'village-healer', hunter: 'tribal-member', mage: 'kirin-tor', monk: 'caravan-guide', paladin: 'acolyte', priest: 'acolyte', rogue: 'harbor-smuggler', shaman: 'tribal-member', warlock: 'double-agent', warrior: 'war-veteran', deathknight: 'war-veteran', demonhunter: 'war-veteran' };
+const STORY: Record<string, string> = { druid: 'cenarion-protector', hunter: 'tribal-member', mage: 'kirin-tor', monk: 'lorewalker', paladin: 'argent-crusader', priest: 'acolyte', rogue: 'ravenholdt', shaman: 'earthen-ring', warlock: 'double-agent', warrior: 'battleground-veteran', deathknight: 'argent-crusader', demonhunter: 'renegade-defector' };
 const any = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 
 /** Makes a complete character that is ready to play. */

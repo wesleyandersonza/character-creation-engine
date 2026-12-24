@@ -1,8 +1,8 @@
 import type { Ability } from './types';
 import { ABILITIES } from './types';
 import { CLASSES, getClass } from './classes';
-import { RACES, getRace } from './races';
-import { BACKGROUNDS } from './backgrounds';
+import { OLD_SUBRACES, RACES, getRace } from './races';
+import { BACKGROUNDS, OLD_BACKGROUNDS } from './backgrounds';
 import { SKILLS } from './skills';
 import { ARMOR, GEAR, WEAPONS } from './equipment';
 import { STATBLOCKS, type NpcAction, type NpcTrait, type Statblock } from './creatures';
@@ -82,7 +82,7 @@ const blankStory = () => Object.fromEntries(STORY_KEYS.map((k) => [k, ''])) as R
 export function blankCharacter(): Character {
   return {
     v: 1, kind: 'hero', id: uid(), updated: Date.now(), backedUp: 0,
-    name: '', player: '', race: 'human', raceBonus: ['', ''], raceSkills: [], background: 'custom', backgroundSkills: [],
+    name: '', player: '', race: 'human', raceBonus: [], raceSkills: [], background: 'custom', backgroundSkills: [],
     alignment: '', faction: 'Alliance', xp: 0,
     classes: [{ id: 'warrior', level: 1 }], method: 'array',
     base: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
@@ -134,9 +134,9 @@ function readCharacter(r: Raw): Character {
     ...b,
     id: str(r.id, 80) || b.id, updated: int(r.updated, b.updated, 0, 1e14), backedUp: int(r.backedUp, 0, 0, 1e14),
     name: str(r.name, 120), player: str(r.player, 120), portrait: picture(r.portrait),
-    race, subrace: getRace(race).subraces.some((s) => s.id === r.subrace) ? (r.subrace as string) : undefined,
+    race, subrace: getRace(race).subraces.find((s) => s.id === (OLD_SUBRACES[r.subrace as string] ?? r.subrace))?.id,
     raceBonus: arr(r.raceBonus).slice(0, 4).map(ability), raceSkills: skills(r.raceSkills),
-    background: BACKGROUNDS.some((x) => x.id === r.background) ? (r.background as string) : 'custom', backgroundSkills: skills(r.backgroundSkills),
+    background: BACKGROUNDS.some((x) => x.id === r.background) ? (r.background as string) : OLD_BACKGROUNDS[r.background as string] ?? 'custom', backgroundSkills: skills(r.backgroundSkills),
     alignment: str(r.alignment, 60), faction: str(r.faction, 60) || b.faction, xp: int(r.xp, 0, 0),
     classes: classes.length ? classes : b.classes,
     method: one(r.method, ['array', 'buy', 'manual'] as const, 'manual'), base: scores(r.base),
@@ -173,7 +173,7 @@ function readNpc(r: Raw): Npc {
     ...b, id: text('id', 80) || b.id, updated: int(r.updated, b.updated, 0, 1e14), backedUp: int(r.backedUp, 0, 0, 1e14),
     name: text('name', 120), role: text('role'), group: text('group', 40), source: text('source'), size: text('size', 30) || b.size, type: text('type', 60) || b.type, faction: text('faction', 60),
     ac: int(r.ac, b.ac, 0, 99), hp: int(r.hp, b.hp, 1, 9999), hpDice: text('hpDice', 20), hpNow: int(r.hpNow, int(r.hp, b.hp, 1, 9999), 0, 9999), tempHp: int(r.tempHp, 0, 0, 9999),
-    speed: text('speed', 120), scores: scores(r.scores), cr: text('cr', 10), senses: text('senses'), languages: text('languages'),
+    speed: text('speed', 120), scores: scores(r.scores), cr: text('cr', 10), page: int(r.page, 0, 0, 999) || undefined, senses: text('senses'), languages: text('languages'),
     saves: Object.fromEntries(Object.entries(obj(r.saves)).filter(([k, v]) => ability(k) && typeof v === 'number').map(([k, v]) => [k, int(v, 0, -20, 40)])),
     skills: Object.fromEntries(Object.entries(obj(r.skills)).filter(([k, v]) => skillIds.includes(k) && typeof v === 'number').map(([k, v]) => [k, int(v, 0, -20, 40)])),
     resist: text('resist'), immune: text('immune'), vulnerable: text('vulnerable'),

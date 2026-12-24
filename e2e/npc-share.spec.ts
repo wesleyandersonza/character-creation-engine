@@ -5,10 +5,31 @@ import { check, quick } from './helpers';
 
 test.describe('for a GM', () => {
 test.use({ storageState: known('gm') });
+test('a GM finds a creature by kind, challenge rating and name', async ({ page }) => {
+  await page.goto('/#/new-npc');
+  const list = page.locator('.add-list li'), group = (n: string) => page.getByRole('group', { name: n });
+  await expect(page.getByText('179 results')).toBeVisible(); await expect(list).toHaveCount(20);
+  await page.getByRole('button', { name: 'Show 20 more' }).click(); await expect(list).toHaveCount(40);
+  await group('Kind').getByRole('button', { name: 'Undead', exact: true }).click(); await expect(page.getByText('16 results')).toBeVisible();
+  await group('Challenge rating').getByRole('button', { name: '8 or more' }).click(); for (const t of await list.allTextContents()) expect(t).toMatch(/Challenge (8|9|1\d)\./);
+  await group('Challenge rating').getByRole('button', { name: 'Any', exact: true }).click(); await group('Kind').getByRole('button', { name: 'All', exact: true }).click();
+  await page.getByLabel('Find by name').fill('dire wolf'); await expect(list).toHaveCount(1); await check(page, 'creature list');
+  await page.getByRole('button', { name: 'Use Dire wolf' }).click(); await expect(page.getByRole('heading', { level: 1, name: 'Dire wolf' })).toBeVisible();
+  await expect(page.getByText('Manual of Monsters, page')).toBeVisible();
+});
+test('a companion gets numbers for the level of its hero', async ({ page }) => {
+  await page.goto('/#/new-npc');
+  await page.getByRole('button', { name: 'Companions and demons' }).click();
+  await page.getByRole('button', { name: 'Level of the hero: 5 more' }).click();
+  await check(page, 'companion list');
+  // Level 6: proficiency bonus +3, so 11 + 1 + 3 = 15 Armour Class and 6 + 6 x 6 = 42 hit points
+  await expect(page.locator('.add-list li').filter({ hasText: 'Beast of the land' })).toContainText('Armour Class 15. Hit points 42.');
+});
 test('a GM makes, changes, copies and keeps NPCs', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^New NPC/ }).click();
   await check(page, 'new NPC');
+  await page.getByRole('button', { name: 'Townspeople and guards' }).click();
   await page.getByRole('button', { name: 'Use Guard', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Guard' })).toBeVisible();
   await check(page, 'NPC sheet');

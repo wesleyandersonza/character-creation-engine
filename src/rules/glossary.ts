@@ -26,7 +26,7 @@ export const GLOSSARY: Record<string, Term> = {
   'death-saves': t('Death saving throws', 'At 0 hit points you roll a d20 at the start of each of your turns. A result of 10 or higher is a success. Three successes mean that you are stable. Three failures mean that you die.', 'Choose “Roll death save” and the sheet marks the result. A 20 gives you 1 hit point. A 1 counts as two failures.', ['hp', 'stable']),
   stable: t('Stable', 'A stable creature has 0 hit points but is no longer dying. It is unconscious and does not make death saving throws.'),
   inspiration: t('Inspiration', 'Your GM can give you inspiration when you play your character well. You either have it or you do not.', 'Spend it to gain advantage on one attack roll, ability check or saving throw. Then turn the marker off.', ['advantage']),
-  'hero-point': t('Hero Point', 'The Heroes Handbook has an optional rule (page 143) that uses Hero Points in place of inspiration. Your GM gives you one for a very brave action. You can hold only one.', 'Spend it to turn one attack roll, spell attack, saving throw or physical skill check into a success. You can also act next out of turn, or become stable after a failed death saving throw. Agree with your GM that you use this rule.', ['inspiration']),
+  'hero-point': t('Hero Point', 'Some groups use Hero Points in place of inspiration. Your GM gives you one for a very brave action. You can hold only one.', 'Spend it to turn one attack roll, spell attack, saving throw or physical skill check into a success. You can also act next out of turn, or become stable after a failed death saving throw. Agree with your GM that you use this rule.', ['inspiration']),
   xp: t('Experience points', 'Experience points (XP) measure progress towards the next level. Many one-shot games do not use them.', 'Write the number here if your GM gives you experience points.'),
   level: t('Level', 'Your level shows how powerful your character is, from 1 to 20. A new level gives you more hit points and new features.', 'Your GM will tell you the level for a one-shot game. Choose “Change level” to move up or down.'),
   // Rolls
@@ -58,6 +58,8 @@ export const GLOSSARY: Record<string, Term> = {
   'short-rest': t('Short rest', 'A short rest is at least 1 hour of quiet time. You can spend Hit Dice to heal, and some features return.', 'Choose “Short rest” in the Play tab. The sheet restores the correct features.', ['hit-dice']),
   'long-rest': t('Long rest', 'A long rest is at least 8 hours, mostly sleep. You regain all hit points, spell slots and most features. You also regain half of your Hit Dice.', 'Choose “Long rest” in the Play tab.', ['hit-dice']),
   exhaustion: t('Exhaustion', 'Exhaustion has six levels. Level 1 gives disadvantage on ability checks. Level 2 halves your speed. Level 3 gives disadvantage on attacks and saves. Level 4 halves your hit point maximum. Level 5 reduces your speed to 0. Level 6 is death.', 'Use plus and minus to change the level. A long rest with food and water removes one level.'),
+  bloodied: t('Bloodied', 'A creature is bloodied when it has fewer than half of its hit points. Your GM can use this word to show how badly an enemy is hurt.'),
+  consequences: t('Roll with consequences', 'This is an optional rule for a very risky moment. Roll two d20s and use the one that is further from 10. The result is then very good or very bad.', 'Your GM tells you when to use it.'),
   // Magic
   spell: t('Spell', 'A spell is a magic effect. To cast one, you usually use an action and a spell slot. Cantrips do not use slots.', 'Choose a spell to read what it does. Then choose “Cast”.', ['slot', 'cantrip']),
   cantrip: t('Cantrip', 'A cantrip is a simple spell that you can cast as often as you like. It does not use a spell slot. Many cantrips become stronger at levels 5, 11 and 17.'),
@@ -69,7 +71,7 @@ export const GLOSSARY: Record<string, Term> = {
   ritual: t('Ritual', 'You can cast a ritual spell without a spell slot if you take 10 minutes longer. Your class must have the ritual casting feature.'),
   components: t('Components', 'V means that you must speak. S means that you must move your hands. M means that you need a material. A focus or a component pouch replaces any material that has no price.'),
   'shadow-magic': t('Shadow magic slots', 'Warlocks and death knights have few spell slots, but the slots are always the highest level that they can use. The slots return after a short rest or a long rest.'),
-  mana: t('Mana', 'The Heroes Handbook has an optional rule (page 144) that replaces spell slots with mana points. Each spell costs mana. A higher spell costs more.', 'Turn this on in “Character options”. The sheet then shows a mana counter in place of slots.', ['slot']),
+  mana: t('Mana', 'The player book has an optional rule (page 205) that replaces spell slots with mana points. Each spell costs mana. A higher spell costs more.', 'Turn this on in “Character options”. The sheet then shows a mana counter in place of slots.', ['slot']),
   // Building
   race: t('Race', 'Your race is the people that your character belongs to. It gives you ability score increases and special traits.'),
   class: t('Class', 'Your class is what your character does. It decides your hit points, your weapons and armour, and your most important features.'),
@@ -79,7 +81,7 @@ export const GLOSSARY: Record<string, Term> = {
   feat: t('Feat', 'A feat is a special talent. If your GM allows it, you can take a feat in place of an ability score improvement.'),
   asi: t('Ability score improvement', 'At some levels you can raise one ability score by 2, or two scores by 1 each. A score cannot go above 20 this way.', 'Choose where to put the points in the Edit screen.', ['feat']),
   multiclass: t('Multiclassing', 'A multiclass character has levels in two or more classes. Each class asks for minimum ability scores.', 'Add a second class in the Edit screen. The sheet warns you if a requirement is missing, but it never stops you.'),
-  prestige: t('Prestige class', 'Death knight and demon hunter are prestige classes in the handbook. A character usually needs levels in other classes first. Many GMs allow them from level 1 in a one-shot.', 'The sheet shows the usual requirements as a note. Ask your GM.'),
+  prestige: t('Hero class', 'Death knight and demon hunter are hero classes. Their stories are unusual, and a demon hunter is always a night elf or a blood elf.', 'You can start with one at level 1, but ask your GM first.'),
   'point-buy': t('Point buy', 'You have 27 points to spend on ability scores from 8 to 15. Higher scores cost more points.', 'Use plus and minus. The sheet shows how many points are left.'),
   'standard-array': t('Standard array', 'You place the numbers 15, 14, 13, 12, 10 and 8 on your six abilities. Every character then has the same total power.'),
   override: t('Your own value', 'The sheet works out this number for you. If your GM gives you a different number, you can write it in.', 'Choose “Change this number”. The sheet marks it with a pencil. Choose “Use the worked-out number” to go back.'),
@@ -107,5 +109,6 @@ export const CONDITIONS: Condition[] = [
   { id: 'prone', name: 'Prone', text: 'You are lying on the ground. Your attacks have disadvantage. Attacks from within 5 feet have advantage, and attacks from further away have disadvantage. Standing up costs half of your speed.' },
   { id: 'restrained', name: 'Restrained', text: 'Your speed is 0. Your attacks have disadvantage, attacks against you have advantage, and you have disadvantage on Dexterity saves.' },
   { id: 'stunned', name: 'Stunned', text: 'You cannot move or act, and you can hardly speak. You fail Strength and Dexterity saves. Attacks against you have advantage.' },
+  { id: 'taunted', name: 'Taunted', text: 'An enemy makes you angry, so you concentrate on it. Your attacks against anyone else have disadvantage. Your spells must include that enemy as a target. You can move straight to it without opportunity attacks. This condition comes from the player book, page 204.' },
   { id: 'unconscious', name: 'Unconscious', text: 'You are asleep or knocked out. You drop what you hold and fall prone. You fail Strength and Dexterity saves. Attacks have advantage, and a hit from within 5 feet is a critical hit.' },
 ];

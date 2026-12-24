@@ -13,7 +13,7 @@ test('guided character: every step works and passes the checks', async ({ page }
   const next = async (n: string) => { await page.getByRole('button', { name: `Next: ${n}` }).click(); await expect(page.getByRole('heading', { level: 2, name: n, exact: true })).toBeVisible(); };
   await expect(page.getByRole('heading', { level: 2, name: 'Race', exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Draenei/ }).click();
-  await page.getByRole('button', { name: /^Broken/ }).click();
+  await page.getByRole('button', { name: /^Lightforged/ }).click();
   await check(page, 'race');
   await next('Abilities'); await check(page, 'abilities');
   await page.getByRole('button', { name: 'Spend points' }).click();

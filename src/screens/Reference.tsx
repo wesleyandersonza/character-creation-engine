@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { BOOK } from '../rules/source';
 import { go } from '../app/route';
 import { useStore } from '../app/store';
 import { BACKGROUNDS } from '../rules/backgrounds';
@@ -9,7 +10,7 @@ import { FEATS } from '../rules/feats';
 import { CONDITIONS, GLOSSARY } from '../rules/glossary';
 import { GUIDES, RULE_GROUPS } from '../rules/guide';
 import { lookup, lookupList, TOPICS, type Found, type TopicId } from '../rules/lookup';
-import { RACES, type Race } from '../rules/races';
+import { RACES, raiseText, type Race, type Raise } from '../rules/races';
 import { ABILITY_NAMES, SKILLS, skillName } from '../rules/skills';
 import { SPELL_LISTS, SPELLS } from '../rules/spells';
 import { ABILITIES, type Ability, type Choice, type ClassDef, type Feature } from '../rules/types';
@@ -22,7 +23,7 @@ import { SpellDetails } from './Spells';
 
 const list = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 const Facts = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="facts">{rows.filter(([, v]) => v).map(([t, v]) => <div key={t}><dt>{t}</dt><dd>{v}</dd></div>)}</dl>;
-const Page = ({ n, from = 'Heroes Handbook' }: { n?: number; from?: string }) => (n ? <p className="soft">{from}, page {n}</p> : null);
+const Page = ({ n, from = BOOK }: { n?: number; from?: string }) => (n ? <p className="soft">{from}, page {n}</p> : null);
 const See = ({ keys }: { keys: string[] }) => (keys.length ? <div className="row">{keys.filter((k) => GLOSSARY[k]).map((k) => <Btn key={k} onClick={() => openExplanation(k)}>{GLOSSARY[k].title}</Btn>)}</div> : null);
 
 /** The text for one thing. It is the same in a topic and in the search results. */
@@ -74,7 +75,7 @@ function ClassPage({ c }: { c: ClassDef }) {
     </Themed>
   );
 }
-const increases = (l: { ability: Partial<Record<Ability, number>>; abilityChoice?: number[] }) => [...ABILITIES.filter((a) => l.ability[a]).map((a) => `${ABILITY_NAMES[a]} ${signed(l.ability[a]!)}`), ...(l.abilityChoice ?? []).map((n) => `+${n} to an ability of your choice`)].join(', ');
+const increases = (l: { ability: Partial<Record<Ability, number>>; abilityChoice?: Raise[] }) => [...ABILITIES.filter((a) => l.ability[a]).map((a) => `${ABILITY_NAMES[a]} ${signed(l.ability[a]!)}`), ...(l.abilityChoice ?? []).map(raiseText)].join(', ');
 function RacePage({ r }: { r: Race }) {
   const traits = (rows: Feature[]) => rows.map((t, i) => <p key={t.name + i}><b>{t.name}.</b> <Rich text={t.text} /></p>);
   return (
@@ -104,7 +105,7 @@ function Topic({ id, item }: { id: TopicId; item?: string }) {
     case 'conditions': return <Panel title="Conditions" tip="The GM tells you when you have one of these, and when it ends.">{CONDITIONS.map((c) => <p key={c.id}><b>{c.name}.</b> <Rich text={c.text} /></p>)}<p><b>Exhaustion.</b> <Rich text={GLOSSARY.exhaustion.what} /></p></Panel>;
     case 'skills': return <>{ABILITIES.map((a) => { const f = of('skills', 'ability', (q) => q.id === a)[0], under = SKILLS.filter((s) => s.ability === a); return <Panel key={a} title={f.title}><p>{f.text}</p>{under.length > 0 && <><h3>Skills that use {f.title}</h3>{under.map((s) => <p key={s.id}><b>{s.name}.</b> {s.text}</p>)}</>}</Panel>; })}</>;
     case 'items': return <>
-      {(['Simple', 'Martial', 'Racial', 'Firearm'] as const).map((g) => <Panel key={g} title={g === 'Firearm' ? 'Firearms' : `${g} weapons`}>{of('items', 'weapon', (f) => WEAPONS.find((w) => w.id === f.id)!.group === g).map((f) => <Entry key={f.id} f={f} />)}</Panel>)}
+      {(['Simple', 'Martial', 'Racial', 'Exotic', 'Firearm'] as const).map((g) => <Panel key={g} title={g === 'Firearm' ? 'Firearms' : `${g} weapons`}>{of('items', 'weapon', (f) => WEAPONS.find((w) => w.id === f.id)!.group === g).map((f) => <Entry key={f.id} f={f} />)}</Panel>)}
       <Panel title="Armour and shields">{of('items', 'armor').map((f) => <Entry key={f.id} f={f} />)}</Panel>
       <Panel title="Weapon properties">{Object.entries(PROPERTIES).map(([k, t]) => <p key={k}><b>{k}.</b> {t}</p>)}</Panel>
       <Panel title="Equipment"><Long items={of('items', 'gear')} /></Panel></>;

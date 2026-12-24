@@ -78,7 +78,7 @@ function AddItem({ close, add }: { close: () => void; add: (i: Item) => void }) 
   const [find, setFind] = useState('');
   const has = (n: string) => !find.trim() || n.toLowerCase().includes(find.trim().toLowerCase());
   const own = (k: Item['kind'], name: string): Item => ({ uid: uid(), kind: k, name, qty: 1, weight: 0, note: '', on: k !== 'gear', bonus: 0, ...(k === 'weapon' ? { dice: '1d6', type: 'Bludgeoning' } : {}) });
-  const list = kind === 'weapon' ? WEAPONS.map((w) => ({ id: w.id, name: w.name, group: { Simple: 'Simple weapons', Martial: 'Martial weapons', Racial: 'Racial weapons', Firearm: 'Firearms' }[w.group], line: weaponLine(w.id) }))
+  const list = kind === 'weapon' ? WEAPONS.map((w) => ({ id: w.id, name: w.name, group: { Simple: 'Simple weapons', Martial: 'Martial weapons', Racial: 'Racial weapons', Exotic: 'Exotic weapons', Firearm: 'Firearms' }[w.group], line: weaponLine(w.id) }))
     : kind === 'armor' ? ARMOR.map((a) => ({ id: a.id, name: a.name, group: a.type === 'Shield' ? 'Shields' : `${a.type} armour`, line: armorLine(a.id) }))
       : GEAR.map((g) => ({ id: g.id, name: g.name, group: g.contains ? 'Packs' : 'Gear', line: g.text ?? '' }));
   const shown = list.filter((i) => has(i.name));

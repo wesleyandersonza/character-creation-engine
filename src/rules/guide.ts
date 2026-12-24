@@ -16,9 +16,9 @@ export const GUIDES: Guide[] = [
   { id: 'money', title: 'Money and carrying', text: 'Most prices are in gold pieces (gp). There are also silver pieces (sp) and copper pieces (cp).', steps: ['1 gold piece is 10 silver pieces or 100 copper pieces.', '1 platinum piece (pp) is 10 gold pieces.', 'You can carry 15 pounds for each point of Strength. For example, a Strength of 10 lets you carry 150 pounds.'], end: 'The Gear tab adds up the weight for you.', see: [] },
 ];
 export const RULE_GROUPS: { title: string; keys: string[] }[] = [
-  { title: 'Dice and checks', keys: ['d20', 'dice', 'check', 'dc', 'save', 'advantage', 'modifier', 'proficient', 'prof', 'inspiration', 'hero-point'] },
+  { title: 'Dice and checks', keys: ['d20', 'dice', 'check', 'dc', 'save', 'advantage', 'modifier', 'proficient', 'prof', 'inspiration', 'hero-point', 'consequences'] },
   { title: 'Fighting', keys: ['initiative', 'attack', 'ac', 'damage', 'critical', 'action', 'bonus-action', 'reaction', 'opportunity', 'dash', 'disengage', 'dodge', 'help', 'hide', 'ready', 'speed', 'resistance', 'passive', 'special'] },
-  { title: 'Health and rest', keys: ['hp', 'temp-hp', 'hit-dice', 'death-saves', 'stable', 'short-rest', 'long-rest', 'exhaustion'] },
+  { title: 'Health and rest', keys: ['hp', 'temp-hp', 'hit-dice', 'death-saves', 'stable', 'bloodied', 'short-rest', 'long-rest', 'exhaustion'] },
   { title: 'Magic', keys: ['spell', 'cantrip', 'slot', 'concentration', 'spell-dc', 'spell-attack', 'prepared', 'known', 'ritual', 'components', 'shadow-magic', 'mana', 'attunement'] },
   { title: 'Your character', keys: ['race', 'class', 'subclass', 'background', 'alignment', 'level', 'xp', 'asi', 'feat', 'passive-perception', 'size', 'multiclass', 'prestige', 'standard-array', 'point-buy', 'override'] },
   { title: 'For the Game Master', keys: ['gm', 'npc', 'cr'] },

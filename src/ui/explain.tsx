@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { BOOK } from '../rules/source';
 import { GLOSSARY } from '../rules/glossary';
 import type { Part, Stat } from '../rules/engine';
 import { signed } from '../rules/engine';
@@ -119,7 +120,7 @@ export function ExplainPanel() {
         )}
         {edit && <EditNumber {...edit} />}
         {e.see && e.see.filter((k) => GLOSSARY[k]).length > 0 && <><h3>Read more</h3><div className="row">{e.see.filter((k) => GLOSSARY[k]).map((k) => <button key={k} className="btn" onClick={() => openExplanation(k)}>{GLOSSARY[k].title}</button>)}</div></>}
-        {(e.page || e.source) && <p className="soft">{[e.source, e.page ? `Heroes Handbook, page ${e.page}` : ''].filter(Boolean).join('. ')}</p>}
+        {(e.page || e.source) && <p className="soft">{[e.source, e.page ? `${BOOK}, page ${e.page}` : ''].filter(Boolean).join('. ')}</p>}
       </div>
     </section>
   );

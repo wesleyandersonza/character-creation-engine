@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Profile } from '../app/store';
-import { ART, CAMP, LINES, PLACE } from './camp-art';
+import { ART, CAMP, LINES, PACKING, PLACE } from './camp-art';
 
 type Role = Profile['role'];
 export const ROLES: Record<Role, string> = { gm: 'Game Master', pc: 'Player Character' };
@@ -25,7 +25,7 @@ const SKY: [number, number, number, number][] = [[1, 4, 95, 0.62], [0, 17, 70, 0
 const Bubble = ({ who, text }: { who: Role; text: string }) => (
   <div className={`say ${who}`}><p key={text}>{text}</p><svg viewBox="0 0 7 5" focusable="false"><path fill="#6b5b73" d="M0 0h7v2h-1v1h-1v1h-1v1h-2v-2h-1v-1h-1z" /><path fill="#fffdf6" d="M1 0h5v1h-1v1h-1v1h-1v1h-1v-2h-1z" /></svg></div>
 );
-const STILL = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const STILL = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * The conversation at the fire. At first the two characters speak in turns. After a choice, only the character at the open tent speaks.
  * "poke" starts the next line at once. Without movement, the lines do not change.
@@ -49,12 +49,40 @@ function Chatter({ role, poke }: { role: Role | ''; poke: number }) {
   return <>{list.map((who) => <Bubble key={who} who={who} text={LINES[who][at.current[who]]} />)}</>;
 }
 
+/** How long it takes to pack up and set off, in milliseconds. The styles use the same times. */
+export const PACK_TIME = 3400;
+const sec = (n: number) => `${n}s`;
+/** The character packs the camp: a cloud of dust, things that fly out of it, and a walk to the hills with a full pack. */
+function Packing({ role }: { role: Role }) {
+  const own = PACKING[role], side = (x: number, w: number) => (role === 'gm' ? x : CAMP.w - x - w), way = role === 'gm' ? 1 : -1;
+  const { dust, hero, feet } = PACKING.at, { w } = PACKING.size;
+  return (
+    <svg className="layer kit pack" viewBox={`0 0 ${CAMP.w} ${CAMP.h}`} focusable="false">
+      <g transform={move([side(hero[0], 40), hero[1]])}>
+        <g className="hike" style={{ '--way': way } as React.CSSProperties}><g className="hop">
+          {feet.map(([x, y], i) => <g key={i} transform={move([x, y])}><g className="foot"><Shapes of={own.foot} /></g></g>)}
+          <g className="face"><Shapes of={own.ready} /></g><g className="back"><Shapes of={own.behind} /></g>
+        </g></g>
+      </g>
+      <g transform={move([side(dust[0], w), dust[1]])}><g className="dust">{PACKING.dust.map((d, i) => <g key={i} className="flame"><Shapes of={d} /></g>)}</g></g>
+      {PACKING.puffs.flatMap((p, k) => [0, 1, 2].map((i) => { const n = k * 3 + i; return <g key={n} transform={move([side(18 + n * 11, p.w), dust[1] + 24 + ((n * 17) % 34)])}><g className="puff" style={{ '--dx': (n - 2.5) * 9 * way } as React.CSSProperties}><Shapes of={p.shapes} /></g></g>; }))}
+      {own.bits.map((b, i) => (
+        <g key={i} transform={move([side(b.x, b.w), b.y])}>
+          <g className={`bit ${b.soft ? 'soft' : ''}`} style={{ '--dx': b.dx * way, '--up': b.up, '--down': b.down, '--turn': `${b.turn * way}deg`, '--at': sec(b.at), '--time': sec(b.time) } as React.CSSProperties}>
+            <g className="rise"><g className="turn"><rect width={b.w} height={b.h} fill="none" /><Shapes of={b.of} /></g></g>
+          </g>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 /**
  * A camp in pixel art. The two tents are buttons. When somebody chooses a tent, the view moves closer to it: everything becomes larger,
  * the tent opens in the centre, and the other tent turns grey at the side. The picture is in layers, and far layers move less.
  * "full" is for the opening page. There the scene fills the screen, and "px" is the size of one drawn pixel. In the app, the camp is a small picture.
  */
-export function Camp({ role, choose, controls, full, px }: { role: Role | ''; choose: (r: Role) => void; controls?: string; full?: boolean; px?: number }) {
+export function Camp({ role, choose, controls, full, px, packing }: { role: Role | ''; choose: (r: Role) => void; controls?: string; full?: boolean; px?: number; packing?: boolean }) {
   const [poke, setPoke] = useState(0);
   return (
     <div className={`camp ${full ? 'full' : 'small'} ${role ? `near-${role}` : ''}`} style={px ? { '--px': `${px}px` } as React.CSSProperties : undefined}>
@@ -74,7 +102,8 @@ export function Camp({ role, choose, controls, full, px }: { role: Role | ''; ch
           <g transform={move(PLACE.flame)}>{ART.flames.map((f, i) => <g key={i} className="flame"><Shapes of={f} /></g>)}</g>
           <g transform={move(PLACE.fireplace)}><Shapes of={ART.fireplace} /></g>
         </svg>
-        {full && <Chatter role={role} poke={poke} />}
+        {packing && role && <Packing role={role} />}
+        {full && !packing && <Chatter role={role} poke={poke} />}
       </div>
       {(['gm', 'pc'] as const).map((r) => {
         const on = role === r;

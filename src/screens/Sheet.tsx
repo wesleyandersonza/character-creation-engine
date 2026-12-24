@@ -4,6 +4,8 @@ import { undo, useStore } from '../app/store';
 import type { Character } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { getBackground } from '../rules/backgrounds';
+import { companionsOf } from '../rules/companions';
+import { BOOK } from '../rules/source';
 import { derive, describeClasses, describeRace, signed, type AttackRow, type Derived, type FeatureRow, type ResourceRow, type Stat } from '../rules/engine';
 import { damage, deathSave, giveTemp, heal, longRest, shortRest, type Outcome } from '../rules/play';
 import { die, rollDice } from '../rules/dice';
@@ -130,7 +132,7 @@ export function FeatureCard({ f, d, spend, tag }: { f: FeatureRow; d: Derived; s
       <p><Rich text={f.text} /></p>
       {u && <><Stepper label="Left" value={left} show={`${left} of ${u.max}`} set={(n) => spend(f.key, left - n)} min={0} max={u.max} by={u.max > 9 ? [1, 5] : [1]} /><p className="soft">{back(u.reset)}</p></>}
       {f.cost?.open && pay && <p>You may spend more than the lowest cost. Change the number in “Class powers”.</p>}
-      <p className="soft">{f.source}{f.level > 1 ? `, level ${f.level}` : ''}{f.page ? `. Heroes Handbook, page ${f.page}` : ''}</p>
+      <p className="soft">{f.source}{f.level > 1 ? `, level ${f.level}` : ''}{f.page ? `. ${BOOK}, page ${f.page}` : ''}</p>
     </Fold>
   );
 }
@@ -179,9 +181,25 @@ function Forms({ d }: P) {
   if (!d.forms.length) return null;
   return (
     <Panel title="Animal forms" tip="When you change shape, use these numbers. Your hit points stay the same.">
-      {d.forms.map((f) => <Fold key={f.id} title={<b>{f.name}</b>}><p>{f.size}. Armour Class <b>{f.ac}</b>. Speed {f.speed}. Save DC {f.dc}.</p><p><Rich text={f.text} /></p>
-        <ul className="attacks">{f.attacks.map((a) => <Attack key={a.name} a={{ key: f.id + a.name, name: `${f.name}: ${a.name.toLowerCase()}`, hit: a.hit, hitParts: [], dice: a.dice, type: a.type, range: '5 ft', props: [], proficient: true, from: f.name, note: a.when }} />)}</ul></Fold>)}
-      <p className="soft">Heroes Handbook, page 146</p>
+      {d.forms.map((f) => <Fold key={f.id} title={<b>{f.name}</b>}><p>{f.size}. Armour Class <b>{f.ac}</b>. Speed {f.speed}.{f.dc ? ` Save DC ${f.dc}.` : ''}</p><p><Rich text={f.text} /></p>
+        <ul className="attacks">{f.attacks.map((a) => <Attack key={a.name} a={{ key: f.id + a.name, name: `${f.name}: ${a.name.toLowerCase()}`, hit: a.hit, hitParts: [], dice: a.dice, type: a.type, range: '5 ft', props: [], proficient: true, from: f.name }} />)}</ul></Fold>)}
+      <p className="soft">{BOOK}, pages 207 and 208</p>
+    </Panel>
+  );
+}
+
+function Companions({ c, d }: P) {
+  const list = companionsOf(c, d);
+  if (!list.length) return null;
+  return (
+    <Panel title="Your companions" tip="These helpers fight beside you. Their numbers grow with your level. Write their hit points in your notes when they take damage.">
+      {list.map((s) => <Fold key={s.name} title={<b>{s.name}</b>}>
+        <p>{s.role}. Armour Class <b>{s.ac}</b>. Hit points <b>{s.hp}</b>. Speed {s.speed}.</p>
+        <p>{ABILITIES.map((a) => `${ABILITY_NAMES[a]} ${signed(s.saves[a] ?? Math.floor((s.scores[a] - 10) / 2))}`).join(', ')} on saving throws.{s.resist && ` It takes half damage from: ${s.resist.toLowerCase()}.`}{s.immune && ` It takes no damage from: ${s.immune.replace(/\.$/, '').replace(/^./, (q) => q.toLowerCase())}.`}</p>
+        <ul className="attacks">{s.actions.filter((a) => a.dice).map((a) => <Attack key={a.name} a={{ key: s.name + a.name, name: `${s.name}: ${a.name.toLowerCase()}`, hit: a.hit ?? 0, hitParts: [], dice: a.dice!, type: a.type ?? '', range: a.text.match(/(\d+) feet/)?.[1] + ' ft', props: [], proficient: true, from: s.name, note: a.text }} />)}</ul>
+        {[...s.actions.filter((a) => !a.dice), ...s.traits].map((t) => <p key={t.name}><b>{t.name}.</b> <Rich text={t.text} /></p>)}
+        <p className="soft">{BOOK}, page {s.page}</p>
+      </Fold>)}
     </Panel>
   );
 }
@@ -277,7 +295,7 @@ function Features(p: P) {
         {!list.length && <p>You have no features of this kind yet.</p>}
         {c.extraFeatures && <><h3>Added by you</h3><p className="pre">{c.extraFeatures}</p></>}
       </Panel>
-      <Forms {...p} />
+      <Forms {...p} /><Companions {...p} />
       <Training {...p} />
     </>
   );
@@ -323,7 +341,7 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
   const main = c.classes[0];
   const good = d.warnings.length > 0 && <Panel title="Good to know"><ul className="plain-list">{d.warnings.map((w) => <li key={w}>{w}</li>)}</ul></Panel>;
   const parts: Record<string, ReactNode> = {
-    play: <><div className="columns"><div>{d.hp === 0 && <DeathSaves {...p} />}<Attacks {...p} /><Trackers {...p} /><State {...p} /><Rest {...p} />{good}</div><div><Turn {...p} /><Forms {...p} /></div></div></>,
+    play: <><div className="columns"><div>{d.hp === 0 && <DeathSaves {...p} />}<Attacks {...p} /><Trackers {...p} /><State {...p} /><Rest {...p} />{good}</div><div><Turn {...p} /><Forms {...p} /><Companions {...p} /></div></div></>,
     skills: <Skills {...p} />, features: <Features {...p} />, spells: <Spells {...p} />, gear: <Gear {...p} />, story: <Story {...p} />,
   };
   // On a phone, only the Play tab shows every number. The other tabs start with one short line.

@@ -150,7 +150,7 @@ export async function heroPdf(c: Character, assets: Assets, long = true): Promis
   // ---- Explanations ----
   if (long) {
     const uses = (f: FeatureRow) => [KIND[f.kind], f.source, f.cost?.text, f.uses ? `${f.uses.max} ${f.uses.max === 1 ? 'use' : 'uses'}, ${f.uses.reset === 'short' ? 'short or long rest' : 'long rest'}` : ''].filter(Boolean).join('. ');
-    s.flow('Features', [...d.features.map((f) => ({ head: f.name, text: `${uses(f)}.\n${f.text}` })), ...d.forms.map((f) => ({ head: f.name, text: `${f.size}. Armour Class ${f.ac}. Speed ${f.speed}. Save DC ${f.dc}.\n${f.text}\n${f.attacks.map((a) => `${a.name}: ${signed(a.hit)} to hit, ${nice(a.dice)} ${a.type.toLowerCase()}. ${a.when ?? ''}`).join('\n')}` })), ...(c.extraFeatures ? [{ head: 'Added by you', text: c.extraFeatures }] : [])]);
+    s.flow('Features', [...d.features.map((f) => ({ head: f.name, text: `${uses(f)}.\n${f.text}` })), ...d.forms.map((f) => ({ head: f.name, text: `${f.size}. Armour Class ${f.ac}. Speed ${f.speed}.${f.dc ? ` Save DC ${f.dc}.` : ''}\n${f.text}\n${f.attacks.map((a) => `${a.name}: ${signed(a.hit)} to hit, ${nice(a.dice)} ${a.type.toLowerCase()}.`).join('\n')}` })), ...(c.extraFeatures ? [{ head: 'Added by you', text: c.extraFeatures }] : [])]);
     if (spells.length || c.customSpells.length) s.flow('What your spells do', [...spells.map((r) => ({ head: r.s.name, text: `${levelName(r.s.level)}. ${r.s.time}. Range: ${r.s.range}. ${r.s.duration}.${r.s.conc ? ' Concentration.' : ''}\n${r.s.text}` })), ...c.customSpells.map((q) => ({ head: q.name, text: q.text }))]);
   } else if (c.extraFeatures) s.more.push({ head: 'Added by you', text: c.extraFeatures });
   return s.bytes();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSES, getClass } from '../src/rules/classes';
-import { warlockExpanded } from '../src/rules/classes/warlock';
+
 import { RACES } from '../src/rules/races';
 import { BACKGROUNDS } from '../src/rules/backgrounds';
 import { FEATS } from '../src/rules/feats';
@@ -13,7 +13,9 @@ import { blankCharacter, blankNpc, itemFrom, pointsSpent, readEntry, type Charac
 import { finishFor, quickHero } from '../src/rules/quick';
 import { damage, deathSave, heal, longRest, shortRest, slotChoices, spendSlot } from '../src/rules/play';
 import { rollD20, rollDice } from '../src/rules/dice';
-import { STATBLOCKS } from '../src/rules/creatures';
+import { MONSTERS, STATBLOCKS, XP_BY_CR } from '../src/rules/creatures';
+import { companions, companionsOf } from '../src/rules/companions';
+import { getFeat } from '../src/rules/feats';
 import { GLOSSARY } from '../src/rules/glossary';
 
 const skillIds = new Set(SKILLS.map((s) => s.id));
@@ -22,9 +24,9 @@ const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
 const base = (str: number, dex: number, con: number, int: number, wis: number, cha: number) => ({ str, dex, con, int, wis, cha });
 
 describe('rules data', () => {
-  it('has the 12 classes and 37 subclasses of the handbook', () => {
+  it('has the 12 classes and 36 subclasses of the player book', () => {
     expect(CLASSES).toHaveLength(12);
-    expect(CLASSES.flatMap((c) => c.subclasses)).toHaveLength(37);
+    expect(CLASSES.flatMap((c) => c.subclasses)).toHaveLength(36);
   });
   it('points only to skills, items and spells that exist', () => {
     for (const c of CLASSES) {
@@ -41,7 +43,6 @@ describe('rules data', () => {
     for (const r of RACES) for (const t of [...r.traits, ...r.subraces.flatMap((s) => s.traits)]) { for (const n of t.fx?.spells ?? []) expect(getSpell(n), `${r.id}: ${n}`).toBeTruthy(); for (const s of t.fx?.skills ?? []) expect(skillIds).toContain(s); }
     for (const b of BACKGROUNDS) for (const s of b.skills) expect(skillIds).toContain(s);
     for (const f of FEATS) for (const n of f.fx?.spells ?? []) expect(getSpell(n), f.id).toBeTruthy();
-    for (const list of Object.values(warlockExpanded)) for (const n of Object.values(list).flat()) expect(getSpell(n as string), String(n)).toBeTruthy();
   });
   it('has a clear summary for every spell and dice that can be read', () => {
     expect(SPELLS.length).toBeGreaterThan(480);
@@ -90,7 +91,7 @@ describe('numbers on the sheet', () => {
   it('limits Dexterity in medium armour and uses Strength with a tower shield', () => {
     const c = make({ race: 'human', base: base(16, 18, 10, 10, 10, 10), items: [itemFrom('half-plate', true)] });
     expect(derive(c).ac.value).toBe(17);
-    expect(derive({ ...c, items: [itemFrom('tower-shield', true)] }).ac.value).toBe(10 + 3 + 2);
+    expect(derive({ ...c, items: [{ ...itemFrom('shield', true), ref: 'tower-shield', name: 'Tower shield' }] }).ac.value).toBe(10 + 3 + 2);
   });
   it('stops ability score improvements at 20', () => {
     const c = make({ race: 'orc', base: base(18, 10, 10, 10, 10, 10), classes: [{ id: 'warrior', sub: 'arms', level: 8 }], asi: { 'warrior:4': { kind: 'asi', a: 'str', b: 'str' }, 'warrior:8': { kind: 'asi', a: 'str', b: 'str' } } });
@@ -125,7 +126,7 @@ describe('numbers on the sheet', () => {
       expect(d.hpMax.value, at).toBeGreaterThanOrEqual(level);
       expect(d.ac.value, at).toBeGreaterThanOrEqual(9);
       expect(d.ac.value, at).toBeLessThanOrEqual(22);
-      expect(d.warnings.filter((w) => !/prestige|Stealth|needs Strength/.test(w)), at).toEqual([]);
+      expect(d.warnings.filter((w) => !/hero class|Stealth|needs Strength/.test(w)), at).toEqual([]);
       for (const x of d.choices) expect(x.picked.length, `${at} ${x.choice.id}`).toBe(Math.min(x.count, x.choice.options.length));
       expect(c.classSkills, at).toHaveLength(def.skills.choose);
       for (const k of d.casters) {
@@ -149,6 +150,51 @@ describe('numbers on the sheet', () => {
     expect(done.classSkills).toHaveLength(getClass('priest').skills.choose);
   });
   it('counts point buy', () => { expect(pointsSpent(base(15, 15, 15, 8, 8, 8))).toBe(27); expect(pointsSpent(base(15, 14, 13, 12, 10, 8))).toBe(27); });
+});
+
+describe('the two source books', () => {
+  it('has complete creatures with a page number', () => {
+    expect(MONSTERS).toHaveLength(179); expect(new Set(MONSTERS.map((m) => m.name)).size).toBe(179);
+    for (const m of MONSTERS) {
+      expect(m.page, m.name).toBeGreaterThan(0); expect(XP_BY_CR[m.cr], m.name).toBeTruthy(); expect(m.ac, m.name).toBeGreaterThan(4); expect(m.hp, m.name).toBeGreaterThan(0);
+      for (const a of m.actions) { expect(a.text, `${m.name} ${a.name}`).toBeTruthy(); if (a.dice) expect(a.dice, `${m.name} ${a.name}`).toMatch(/^\d*d\d+([+-]\d+)?$|^\d+$/); }
+    }
+  });
+  it('works out companions for each level', () => {
+    const at = (level: number, name: string) => companions(level).find((s) => s.name === name)!;
+    expect([at(1, 'Imp').hp, at(20, 'Imp').hp]).toEqual([6, 63]);
+    expect(at(9, 'Undead minion')).toMatchObject({ ac: 16, hp: 60 });
+    expect(at(9, 'Felguard').actions[0]).toMatchObject({ hit: 7, dice: '1d6+4' });
+    for (const s of [1, 10, 20].flatMap(companions)) { const n = blankNpc(s); expect(plain(readEntry(plain(n)))).toEqual(plain(n)); }
+  });
+  it('shows a hero only their own companions, with their own bonuses', () => {
+    const w = quickHero('warlock', 'demonology', 9, 'human'), d = derive(w), own = companionsOf(w, d);
+    expect(own.map((s) => s.name).sort()).toEqual([...w.choices.demons, ...w.choices['greater-demons']].sort());
+    const imp = own.find((s) => s.name === 'Imp')!; expect(w.choices.grimoire).toEqual(['Grimoire of Servitude']);
+    expect(imp).toMatchObject({ ac: 10 + d.prof, hp: 3 + 27 + 9 * d.mod.con }); expect(imp.actions[0].hit).toBe(d.casters[0].attack.value);
+    const names = (cls: string, sub: string, level: number) => { const c = quickHero(cls, sub, level); return companionsOf(c, derive(c)).map((s) => s.name); };
+    expect(names('mage', 'frost', 10)).toEqual(['Water elemental (mage)']); expect(names('mage', 'frost', 11)).toEqual(['Greater water elemental']); expect(names('mage', 'fire', 11)).toEqual([]);
+    expect(names('deathknight', 'unholy', 15)).toHaveLength(2); expect(names('hunter', 'survival', 3)).toHaveLength(2); expect(names('priest', 'holy', 9)).toEqual([]);
+  });
+  it('gives a druid the animal forms with the right numbers', () => {
+    const c = make({ race: 'human', base: base(10, 16, 14, 10, 16, 10), classes: [{ id: 'druid', sub: 'feral', level: 5 }] }), d = derive(c), cat = d.forms.find((f) => f.id === 'cat')!, bear = d.forms.find((f) => f.id === 'bear')!;
+    expect(d.forms.map((f) => f.id)).toEqual(['cat', 'bear', 'moonkin']);
+    expect(cat.ac).toBe(12 + d.mod.dex); expect(bear.ac).toBe(12 + d.mod.dex + d.mod.con);
+    expect(cat.attacks[0]).toMatchObject({ hit: d.mod.dex + 3, dice: `1d8+${d.mod.dex}` }); expect(cat.attacks[1]).toMatchObject({ hit: d.mod.dex, dice: `1d10+${d.mod.dex + 6}` });
+  });
+  it('lets a warlock choose the ability for spells and saves', () => {
+    const c = make({ race: 'human', base: base(8, 12, 14, 12, 10, 16), classes: [{ id: 'warlock', level: 3 }], choices: { 'warlock-ability': ['Charisma'] } }), d = derive(c);
+    expect(d.casters[0].casting.ability).toBe('cha'); expect([d.saves.cha.proficient, d.saves.int.proficient, d.saves.wis.proficient]).toEqual([true, false, true]);
+    expect(d.pact).toEqual({ count: 2, level: 2 });
+    expect(derive({ ...c, choices: {} }).casters[0].casting.ability).toBe('int');
+  });
+  it('opens a character from the first version and asks for what is missing', () => {
+    const old = { ...plain(quickHero('demonhunter', 'havoc', 8, 'night-elf', 'Old Hero')), classes: [{ id: 'demonhunter', sub: 'wrath', level: 8 }], subrace: 'gone', background: 'gone', asi: { 'demonhunter:4': { kind: 'feat', feat: 'battlemage' } }, spells: [{ id: 'demon-skin', cls: 'warlock', prepared: true }] };
+    const c = readEntry(old) as Character, d = derive(c), say = todo(c, d).map((t) => t.text).join(' ');
+    expect(c.name).toBe('Old Hero'); expect(c.classes[0]).toEqual({ id: 'demonhunter', sub: undefined, level: 8 }); expect(getFeat('battlemage')).toBeUndefined();
+    expect(say).toMatch(/Choose a .* for your demon hunter/); expect(say).toMatch(/Finish your ability score improvement for demon hunter level 4/);
+    expect(getSpell('demon-skin')?.name).toBe('Demon Skin');
+  });
 });
 
 describe('play', () => {

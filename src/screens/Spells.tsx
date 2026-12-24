@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BOOK } from '../rules/source';
 import type { Character, SpellPick } from '../rules/character';
 import { uid } from '../rules/character';
 import type { Derived } from '../rules/engine';
@@ -32,7 +33,8 @@ export function SpellDetails({ s }: { s: Spell }) {
         <div><dt>Time</dt><dd>{s.time}</dd></div><div><dt>Range</dt><dd>{s.range}</dd></div><div><dt>Lasts</dt><dd>{s.duration}</dd></div><div {...x('components')}><dt>Needs</dt><dd>{s.comps || 'Nothing'}</dd></div>
       </dl>
       <p><Rich text={s.text} /></p>
-      <p className="soft">{levelName(s.level)}, {s.school.toLowerCase()}.{s.alias ? ` The handbook calls this spell “${s.alias}”.` : ''} {s.src === 'hb' ? `Heroes Handbook, page ${s.page}.` : s.src === 'other' ? 'This spell is not in the open rules. Check your Player’s Handbook for the full text.' : ''}</p>
+      {s.note && <p>{s.note}</p>}
+      <p className="soft">{levelName(s.level)}, {s.school.toLowerCase()}.{s.alias ? ` The player book calls this spell “${s.alias}”.` : ''} {s.src === 'hb' ? `${BOOK}, page ${s.page}.` : s.src === 'other' ? 'This spell is not in the open rules. Check your Player’s Handbook for the full text.' : ''}</p>
       {s.src === 'srd' && <Fold title="Read the full rules text"><FullText id={s.id} /></Fold>}
     </>
   );

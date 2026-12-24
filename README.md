@@ -1,6 +1,6 @@
 # Azeroth Character Sheets
 
-This is a free, unofficial character sheet app for one-shot games set in Azeroth. It uses the 5th edition rules and the fan-made Warcraft Heroes Handbook. It was made as an accessibility aid for personal use, and it is not for sale.
+This is a free, unofficial character sheet app for one-shot games set in Azeroth. It uses the 5th edition rules and two fan-made books, Dungeons & Dragonflights and the Manual of Monsters. It was made as an accessibility aid for personal use, and it is not for sale.
 
 ## What the app does
 
@@ -9,7 +9,7 @@ When you open the app for the first time, you see two tents. Choose the tent of 
 **For players**
 
 - Make a complete character in a few choices, or follow a guide through every choice.
-- Use all 12 classes and 37 subclasses of the handbook, from level 1 to level 20.
+- Use all 12 classes and 36 subclasses of the player book, from level 1 to level 20.
 - Attack, cast spells, take damage, heal and rest with large buttons.
 - Save characters on your own device. Share them with a file or a link.
 - Export a character sheet as a PDF with boxes that you can type in. You can also print it and write by hand.
@@ -77,6 +77,6 @@ These commands check the app:
 | `src/pdf` | The code that makes the PDF files. The browser loads it only when somebody asks for a PDF |
 | `src/screens` | The pages of the app |
 | `src/ui` | The shared buttons, the **?** explanations and the pixel art of the camp |
-| `docs` | Notes about unclear parts of the handbook |
+| `docs` | Notes about unclear parts of the two books |
 
-Read [docs/HANDBOOK-NOTES.md](docs/HANDBOOK-NOTES.md) to see how the app handles places where the handbook disagrees with itself. Read [CREDITS.md](CREDITS.md) for the sources and licences.
+Read [docs/HANDBOOK-NOTES.md](docs/HANDBOOK-NOTES.md) to see how the app handles places where a book disagrees with itself. Read [CREDITS.md](CREDITS.md) for the sources and licences.

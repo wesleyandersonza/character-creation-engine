@@ -1,7 +1,7 @@
 import type { Character, SpellPick } from './character';
 import type { Caster, Derived } from './engine';
 import { getClass } from './classes';
-import { getRace, getSubrace } from './races';
+import { getRace, getSubrace, raisesOf } from './races';
 import { getFeat } from './feats';
 import { getSpell, type Spell } from './spells';
 
@@ -31,7 +31,7 @@ export function todo(c: Character, d: Derived): { step: string; text: string }[]
   const add = (step: string, text: string) => out.push({ step, text });
   const race = getRace(c.race), sub = getSubrace(race, c.subrace);
   if (race.subraces.length && !sub) add('race', `Choose a subrace for your ${race.name.toLowerCase()}.`);
-  const slots = [...(race.abilityChoice ?? []), ...(sub?.abilityChoice ?? [])].length;
+  const slots = raisesOf(race, sub).length;
   if (c.raceBonus.slice(0, slots).filter(Boolean).length < slots) add('race', 'Choose which abilities your race raises.');
   const rs = (race.skillChoice?.count ?? 0) + (sub?.skillChoice?.count ?? 0);
   if (c.raceSkills.length < rs) add('race', `Choose ${rs - c.raceSkills.length} more skill${rs - c.raceSkills.length > 1 ? 's' : ''} from your race.`);
@@ -39,7 +39,7 @@ export function todo(c: Character, d: Derived): { step: string; text: string }[]
   const need = getClass(c.classes[0].id).skills.choose - c.classSkills.length;
   if (need > 0) add('skills', `Choose ${need} more skill${need > 1 ? 's' : ''} from your class.`);
   if (c.background === 'custom' && c.backgroundSkills.length < 2) add('skills', 'Choose two skills for your custom background.');
-  for (const a of d.asiLevels) { const p = c.asi[a.key]; if (!p || (p.kind === 'asi' ? !p.a || !p.b : !p.feat || (getFeat(p.feat)?.ability && !p.featAbility))) add('options', `Finish your ability score improvement for ${a.name.toLowerCase()} level ${a.level}.`); }
+  for (const a of d.asiLevels) { const p = c.asi[a.key]; if (!p || (p.kind === 'asi' ? !p.a || !p.b : !p.feat || !getFeat(p.feat) || (getFeat(p.feat)?.ability && !p.featAbility))) add('options', `Finish your ability score improvement for ${a.name.toLowerCase()} level ${a.level}.`); }
   for (const o of d.choices) if (o.picked.length < o.count) add('options', `Choose ${o.count - o.picked.length} more ${o.choice.noun}${o.count - o.picked.length > 1 ? 's' : ''} (${o.choice.name}).`);
   for (const t of spellTodo(c, d)) add('spells', t);
   if (!c.items.length) add('gear', 'Take the starting equipment, or add your own.');

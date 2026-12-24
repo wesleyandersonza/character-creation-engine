@@ -10,6 +10,9 @@ const still = () => document.documentElement.classList.contains('calm') || match
 /** The camp fills the opening page and is a small picture on the menu. The styles need to know which of the two is on the screen. */
 const camp = () => (document.querySelector('.stage') ? 'full' : document.querySelector('.camp') ? 'small' : 'none');
 let latest: ViewTransition | undefined;
+let packed = false;
+/** After the character has packed the camp, the next page fades in without the movement of the scene. */
+export const fadeNext = () => { packed = true; };
 /** Measures how far the scene of the opening page reaches past the camp, so that the movement can start or end exactly at the edges of the screen. */
 function measure() {
   const r = document.querySelector('.stage .view')?.getBoundingClientRect(), part = (n: number, of: number) => `${(-100 * Math.max(0, n)) / of}%`;
@@ -20,9 +23,10 @@ function measure() {
 export function softly(change: () => void) {
   const apply = () => flushSync(change);
   if (!document.startViewTransition || document.hidden || still()) return apply();
-  const root = document.documentElement, before = camp();
+  const root = document.documentElement, before = packed ? '' : camp();
+  packed = false;
   measure();
-  const t = latest = document.startViewTransition(() => { apply(); measure(); root.dataset.camp = `${before}-${camp()}`; });
+  const t = latest = document.startViewTransition(() => { apply(); measure(); root.dataset.camp = before ? `${before}-${camp()}` : 'packed'; });
   // A second change can stop the first fade. That is fine, because the screen has already changed.
   t.ready.catch(() => undefined);
   t.finished.catch(() => undefined).then(() => { if (latest === t) delete root.dataset.camp; });

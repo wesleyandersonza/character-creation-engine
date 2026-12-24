@@ -1,25 +1,50 @@
-# Notes about the Heroes Handbook
+# Notes about the two source books
 
-The handbook sometimes gives two different answers to the same question. This page shows which answer the app uses. If your GM prefers the other one, turn on **?**, choose the number and use "Change this number".
+The app uses two fan-made books:
 
-| Topic | What the handbook says | What the app does |
+- **Dungeons & Dragonflights** for characters: races, classes, backgrounds, feats, equipment and spells.
+- **Manual of Monsters** for the creatures of the Game Master.
+
+The books sometimes give two different answers to the same question, or leave something out. This page shows which answer the app uses. If your GM prefers another one, turn on **?**, choose the number and use "Change this number".
+
+## Characters
+
+| Topic | What the book says | What the app does |
 | --- | --- | --- |
-| Warlock improvements | The class table gives ability score improvements at levels 4, 8, 12, 16 and 19. The text also names levels 6 and 14. | Uses the table |
-| Shaman Ghost Form | The table gives it at level 5. The text says level 6. | Uses the table |
-| Last improvement of the Death Knight and the Demon Hunter | The table says level 14. The text says level 15. | Uses the table |
-| Death Knight Hit Die | Page 44 says d8. Page 101 says d10. | Uses d10 |
-| Names of the monk's chi abilities | The list and the headings use different names. | Uses the headings |
-| Spell slots for a shaman with a second class | The text counts half of the shaman levels. The class table and the example count all of them. | Counts all shaman levels |
-| Spell slots for a warlock or Death Knight with a second class | The text adds these levels to the normal spell slots. | Keeps their Shadow Magic slots separate, as in the standard rules |
-| Demon Hunter without armour | The sentence about shields is not complete. | Does not add a shield to this Armour Class |
-| Hunter with a second class | The table asks for Dexterity 13 or Strength 13. | Accepts either one |
-| Feral and Guardian druids | The table gives three level 1 slots at druid level 2. | Uses the table |
-| "Binding Smite" and "Pyreblast" | These names appear only in the spell lists. | Uses Blinding Smite and Pyroblast |
-| Blinding Light | It is in the paladin list on page 132, but the book does not describe it. | Shows the name and asks you to agree the effect with your GM |
-| Mind Blast at higher levels | The text says "above 1st", but it is a level 2 spell. | Counts from level 2 |
+| Hunter's Mark | The text gives a 1d4 at level 1. The class table does not show it. | Uses the text |
+| Light points of the priest | The text gives 3 points at level 3. The table gives 2. | Uses the table |
+| Priest words | The table names an extra choice at level 10. The text does not. | Uses the table |
+| Blessed Hands of the paladin | The text says level 4. The table says level 6. | Uses the table |
+| Second saving throw of the monk | The player chooses it freely. | Asks for it in the options |
+| Broken draenei | The book names them but gives no rules. | Does not offer them |
+| Languages of gnomes and vulpera | The book does not list them. | Gives Common and the language of the people |
+| Weapons of a race | The book does not explain who can use them well. | Counts them as martial weapons |
+| Feats | One feat asks for "Engineer, Master", which is not in the book. | Shows the feat with a note |
+| Death Knight and Demon Hunter | They are hero classes. A demon hunter is a night elf or a blood elf. | Lets you start at level 1 and asks you to talk to your GM |
+| Implosion and Decompose | The book names these spells but does not describe them. | Mentions them in the text of the feature |
+| Cold Snap and Holy Prism | They are in the spell lists, but the book does not describe them. | Shows the name and asks you to agree the effect with your GM |
+| Fel Flame and Mind Freeze | They are in the spell lists, but the book does not describe them. | Uses a short text from an earlier handbook, and says so |
+| Cataclysm | Two different spells have this name. | Explains both in one entry |
+| Deep Freeze | It asks for a "Fortitude" save, which is not in 5th edition. | Uses Constitution |
+| Fire Blast | It becomes stronger only with a level 8 slot. | Follows the book |
 
-Some choices apply to the whole app:
+## Creatures and companions
 
+| Topic | What the book says | What the app does |
+| --- | --- | --- |
+| Hit points that do not match the dice | Arcane golem, Mechano-tank, Silithid wasp, Trogg ambusher, Trogg shaman, Trogg chieftain, Yeti and Abominable yeti | Uses the printed number |
+| Naga myrmidon | The halberd has no damage. | Uses 1d10+3 |
+| Naga war lord and Naga brute | Their saving throws have no number. | Uses 15 and 17 |
+| Kick of the Trogg chieftain | The damage is written as "2+4". | Uses 1d6+4 |
+| Lesser feral spirit | The text was not readable in the file. | Leaves this companion out. Use the greater feral spirit from its level, or ask your GM. |
+| Townspeople | The Manual of Monsters has almost no ordinary people. | Offers people from the open rules in a list of their own |
+
+## Choices for the whole app
+
+- The app shows names, numbers and short summaries that were written for it. The page number tells you where to read the full text.
 - A new level gives the average hit points of the Hit Die. This is the usual choice for one-shot games.
-- Prestige classes normally ask for levels in other classes first. The app shows a message, but it does not stop you from starting with one.
 - Some features depend on the situation, such as an extra bonus against one enemy. The app explains these features, but it does not add them to the numbers. You can add them with "Extra bonuses" in the Gear tab.
+
+## Characters from the earlier version
+
+The first version of the app used the Warcraft Heroes Handbook. Characters from that version still open. Their name, story, ability scores, items and notes stay the same. If a subclass, a feat or an option does not exist in the new book, the app asks you to choose again. Weapons and spells that are only in the old book stay on the sheet of the character.

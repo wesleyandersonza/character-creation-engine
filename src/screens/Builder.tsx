@@ -1,9 +1,10 @@
 import { useMemo, type ReactNode } from 'react';
+import { BOOK } from '../rules/source';
 import { go } from '../app/route';
 import { save } from '../app/store';
 import { addItem, pointsSpent, POINT_COST, STANDARD, type AsiPick, type Character } from '../rules/character';
 import { CLASSES, getClass } from '../rules/classes';
-import { getRace, getSubrace, RACES } from '../rules/races';
+import { getRace, getSubrace, raiseOptions, raisesOf, raiseText, RACES } from '../rules/races';
 import { BACKGROUNDS, getBackground } from '../rules/backgrounds';
 import { FEATS, getFeat } from '../rules/feats';
 import { SKILLS, skillName, ABILITY_NAMES, ABILITY_TEXT } from '../rules/skills';
@@ -24,7 +25,7 @@ interface StepProps { c: Character; d: Derived; edit: Edit }
 
 function RaceStep({ c, edit }: StepProps) {
   const race = getRace(c.race), sub = getSubrace(race, c.subrace);
-  const slots = [...(race.abilityChoice ?? []), ...(sub?.abilityChoice ?? [])];
+  const slots = raisesOf(race, sub);
   const from = [...new Set([...(race.skillChoice?.from ?? []), ...(sub?.skillChoice?.from ?? [])])];
   const count = (race.skillChoice?.count ?? 0) + (sub?.skillChoice?.count ?? 0);
   const bonus = (o: Partial<Record<Ability, number>>) => ABILITIES.filter((a) => o[a]).map((a) => `${ABILITY_NAMES[a]} +${o[a]}`).join(', ');
@@ -34,7 +35,7 @@ function RaceStep({ c, edit }: StepProps) {
         {(['Alliance', 'Horde', 'Independent'] as const).map((f) => (
           <div key={f}><h3>{f === 'Independent' ? 'Either faction' : `The ${f}`}</h3><div className="picks small" role="group" aria-label={f}>{RACES.filter((r) => r.faction === f).map((r) => (
             <button key={r.id} type="button" className="pick" aria-pressed={r.id === c.race} onClick={() => edit({ race: r.id, subrace: r.subraces[0]?.id, raceBonus: [], raceSkills: [], faction: r.faction === 'Independent' ? c.faction : r.faction })}
-              {...x(`race:${r.id}`, { title: r.name, what: r.blurb, how: `${bonus(r.ability)}${bonus(r.ability) && r.abilityChoice ? ', and ' : ''}${r.abilityChoice ? `${r.abilityChoice.map((n) => `+${n}`).join(' and ')} to abilities that you choose` : ''}. Speed ${r.speed} feet.`, page: r.page })}><b>{r.name}</b><span>{r.blurb}</span></button>
+              {...x(`race:${r.id}`, { title: r.name, what: r.blurb, how: `${bonus(r.ability)}${bonus(r.ability) && r.abilityChoice ? ', and ' : ''}${r.abilityChoice ? r.abilityChoice.map(raiseText).join(', and ') : ''}. Speed ${r.speed} feet.`, page: r.page })}><b>{r.name}</b><span>{r.blurb}</span></button>
           ))}</div></div>
         ))}
       </Panel>
@@ -45,14 +46,14 @@ function RaceStep({ c, edit }: StepProps) {
       )}
       {(slots.length > 0 || count > 0) && (
         <Panel title="Choices from your race" action={<Btn onClick={() => edit((v) => fillRaceBonus(count ? fillSkills(v) : v))}>Choose for me</Btn>}>
-          {slots.map((n, i) => <Select key={i} label={`Raise one ability by ${n}`} value={c.raceBonus[i] ?? ''} set={(v) => edit({ raceBonus: slots.map((_, j) => (j === i ? (v as Ability) : c.raceBonus[j] ?? '')) })}
-            options={[{ value: '', label: 'Choose an ability' }, ...ABILITIES.filter((a) => a === c.raceBonus[i] || !c.raceBonus.includes(a)).map((a) => ({ value: a, label: ABILITY_NAMES[a] }))]} />)}
+          {slots.map((n, i) => <Select key={i} label={`${raiseText(n)}`} value={c.raceBonus[i] ?? ''} set={(v) => edit({ raceBonus: slots.map((_, j) => (j === i ? (v as Ability) : c.raceBonus[j] ?? '')) })}
+            options={[{ value: '', label: 'Choose an ability' }, ...raiseOptions(race, sub, i, c.raceBonus, [...ABILITIES]).map((a) => ({ value: a, label: ABILITY_NAMES[a] }))]} />)}
           {count > 0 && <SkillPick label={`Choose ${count} skill${count > 1 ? 's' : ''}`} from={from} count={count} value={c.raceSkills} set={(v) => edit({ raceSkills: v })} taken={[...c.classSkills, ...getBackground(c.background).skills]} />}
         </Panel>
       )}
       <Panel title="What your race gives you">
         <ul className="plain-list">{[...race.traits, ...(sub?.traits ?? [])].map((t) => <li key={t.name}><b>{t.name}{t.level > 1 ? ` (level ${t.level})` : ''}.</b> <Rich text={t.text} /></li>)}</ul>
-        <p className="soft">Size: {race.size}. Speed: {race.speed} feet. Languages: {[...race.languages, ...(sub?.languages ?? [])].join(', ')}. Heroes Handbook, page {race.page}.</p>
+        <p className="soft">Size: {race.size}. Speed: {race.speed} feet. Languages: {[...race.languages, ...(sub?.languages ?? [])].join(', ')}. Dungeons & Dragonflights, page {race.page}.</p>
       </Panel>
     </>
   );
@@ -142,7 +143,7 @@ function SkillStep({ c, d, edit }: StepProps) {
   return (
     <>
       <Panel title="Background" k="background" tip="Your background is what you did before your adventures began. It gives you two skills and some equipment.">
-        <Select label="Background" value={c.background} set={(v) => edit({ background: v, backgroundSkills: [] })} options={BACKGROUNDS.map((b) => ({ value: b.id, label: b.name, group: b.source === 'Heroes Handbook' ? 'Heroes Handbook' : 'Made for this app' }))} />
+        <Select label="Background" value={c.background} set={(v) => edit({ background: v, backgroundSkills: [] })} options={BACKGROUNDS.map((b) => ({ value: b.id, label: b.name, group: b.source === BOOK ? BOOK : 'Made for this app' }))} />
         <p>{bg.blurb}</p>
         <p><b>{bg.feature.name}.</b> <Rich text={bg.feature.text} /></p>
         {bg.id === 'custom' ? <SkillPick label="Choose two skills" from={SKILLS.map((s) => s.id)} count={2} value={c.backgroundSkills} set={(v) => edit({ backgroundSkills: v })} taken={[...c.classSkills, ...c.raceSkills, ...traitSkills]} /> : <p>Skills: <b>{bg.skills.map(skillName).join(' and ')}</b>.{bg.tools.length ? ` Tools: ${bg.tools.join(', ')}.` : ''}</p>}
@@ -177,7 +178,8 @@ function OptionStep({ c, d, edit }: StepProps) {
           <Panel key={a.key} title={`${a.name} level ${a.level}: improvement`} k="asi" tip="Raise one ability by 2, or two abilities by 1 each. For a rise of 2, choose the same ability twice.">
             <Pick label="What do you want to take?" value={p.kind} set={(v) => setAsi(a.key, { kind: v })} options={[{ value: 'asi', label: 'Ability scores' }, { value: 'feat', label: 'A feat' }]} />
             {p.kind === 'asi' ? <div className="grid two"><Select label="First point" value={p.a ?? ''} set={(v) => setAsi(a.key, { a: (v || undefined) as Ability })} options={abil} /><Select label="Second point" value={p.b ?? ''} set={(v) => setAsi(a.key, { b: (v || undefined) as Ability })} options={abil} /></div>
-              : <><Select label="Feat" k="feat" value={p.feat ?? ''} set={(v) => setAsi(a.key, { feat: v || undefined, featAbility: undefined })} options={[{ value: '', label: 'Choose a feat' }, ...FEATS.map((f) => ({ value: f.id, label: f.needs ? `${f.name} (${f.needs})` : f.name }))]} hint="Ask your GM if the game uses feats." />
+              : <><Select label="Feat" k="feat" value={feat?.id ?? ''} set={(v) => setAsi(a.key, { feat: v || undefined, featAbility: undefined })} options={[{ value: '', label: 'Choose a feat' }, ...FEATS.map((f) => ({ value: f.id, label: f.needs ? `${f.name} (${f.needs})` : f.name }))]} hint="Ask your GM if the game uses feats." />
+                {p.feat && !feat && <p>The feat that you chose before is not in the new player book. Choose another one.</p>}
                 {feat && <p>{feat.needs && <b>Needs: {feat.needs}. </b>}<Rich text={feat.text} /></p>}
                 {feat?.ability && <Select label="Ability to raise by 1" value={p.featAbility ?? ''} set={(v) => setAsi(a.key, { featAbility: (v || undefined) as Ability })} options={[abil[0], ...abil.filter((o) => feat.ability!.includes(o.value as Ability))]} />}</>}
           </Panel>
@@ -191,7 +193,7 @@ function OptionStep({ c, d, edit }: StepProps) {
               const on = picked.includes(o.name), early = (o.minLevel ?? 0) > level;
               return <div key={o.name} className="option"><Toggle on={on} disabled={!on && (picked.length >= count || early)} set={(v) => edit({ choices: { ...c.choices, [choice.id]: v ? [...picked, o.name] : picked.filter((n) => n !== o.name) } })}>{o.name}{early ? ` (level ${o.minLevel})` : ''}</Toggle><p>{o.cost && <b>Costs {o.cost}. </b>}<Rich text={o.text} /></p></div>;
             })}</div>
-            <p className="soft">Heroes Handbook, page {choice.page}</p>
+            <p className="soft">{BOOK}, page {choice.page}</p>
           </Panel>
         );
       })}
@@ -230,10 +232,10 @@ function StoryStep({ c, d, edit }: StepProps) {
         </div>
       </Panel>
       <Story c={c} d={d} edit={edit} />
-      <Panel title="Character options" tip="These are optional rules from the handbook. Ask your GM before you turn them on.">
+      <Panel title="Character options" tip="These are optional rules. Ask your GM before you turn them on.">
         <div className="options">
-          <div className="option"><Toggle on={c.useMana} set={(v) => edit({ useMana: v })} k="mana">Mana in place of spell slots</Toggle><p>Your spells cost mana points. See page 144 of the handbook.</p></div>
-          <div className="option"><Toggle on={c.useHeroPoints} set={(v) => edit({ useHeroPoints: v })} k="hero-point">Hero Points in place of inspiration</Toggle><p>Your GM gives you a point for a brave action. See page 143 of the handbook.</p></div>
+          <div className="option"><Toggle on={c.useMana} set={(v) => edit({ useMana: v })} k="mana">Mana in place of spell slots</Toggle><p>Your spells cost mana points. See page 205 of the player book.</p></div>
+          <div className="option"><Toggle on={c.useHeroPoints} set={(v) => edit({ useHeroPoints: v })} k="hero-point">Hero Points in place of inspiration</Toggle><p>Your GM gives you a point for a brave action.</p></div>
         </div>
       </Panel>
     </>

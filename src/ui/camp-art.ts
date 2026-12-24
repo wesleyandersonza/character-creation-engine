@@ -211,6 +211,77 @@ function flame(step: number): Pixels {
   for (const [x, y] of [[[5, 7], [19, 3]], [[18, 8], [6, 2]], [[4, 3], [17, 5]]][step]) p.set(x, y, '#f9b56b');
   return p;
 }
+/** Packing up. A cloud of dust hides the tent while things fly out of it. Then the character stands there with a full pack, and walks away. */
+const DUST = { w: 108, h: 88 };
+function dust(step: number): Pixels {
+  const p = new Pixels(DUST.w, DUST.h), n = 13, light = '#fffaf0', mid = '#f3e8dc', deep = '#e2d3cf';
+  const lobes = Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + step * 0.21, r = 10 + 6 * odd(i * 3 + step * 17); return [54 + Math.cos(a) * (36 - r * 0.2), 46 + Math.sin(a) * (26 - r * 0.2), r]; });
+  for (const [x, y, r] of lobes) p.oval(x, y, r, r * 0.92, deep);
+  for (const [x, y, r] of lobes) p.oval(x - 1, y - 2, r - 2, r * 0.92 - 2, mid);
+  p.oval(54, 46, 38, 27, mid);
+  for (const [x, y, r] of lobes) p.oval(x - 2, y - 3.5, r * 0.62, r * 0.55, light);
+  p.oval(51, 41, 30, 19, light);
+  // Short curved lines show that a lot happens inside
+  for (let k = 0; k < 7; k++) { const cx = 26 + odd(k + step * 31) * 56, cy = 27 + odd(k + 60 + step * 13) * 36, r = 3 + odd(k + 9) * 4, a = odd(k + step * 7) * 6; for (let t = 0; t < 3.6; t += 0.12) p.set(cx + Math.cos(a + t) * (r + t), cy + Math.sin(a + t) * (r + t) * 0.8, '#cdbbbf'); }
+  return p.outline('#a898a8');
+}
+const peg = made(7, 13, (p) => { p.rect(2, 1, 3, 9, WOOD); p.rect(2, 1, 1, 9, WOOD2); p.rect(1, 1, 5, 2, WOOD2); p.rect(4, 4, 1, 1, LINE); p.rect(3, 10, 1, 2, WOOD3); });
+const feather = (light: string, main: string) => made(20, 13, (p) => p.sprite([
+  '............aaa...', '.........aaaaab...', '.......aaaaaqb....', '.....aaaaaqqbb....', '...aaaaaqqbbb.....', '..aaaaqqbbbb......', '.aaaqqbbb.b.......', '.aqqbbbb..........', '.q.bb.............', 'q.................', 'q.................',
+], { a: light, b: main, q: '#a98567' }, 1, 1));
+const smallScroll = made(15, 8, (p) => { p.rect(2, 2, 11, 4, PAPER); p.rect(2, 5, 11, 1, PAPER2); p.rect(1, 1, 2, 6, PAPER2); p.rect(12, 1, 2, 6, PAPER2); p.rect(6, 2, 3, 4, ROSE); });
+const spoon = made(7, 15, (p) => { p.oval(3, 3.4, 2, 2.6, WOOD2); p.oval(3, 3.8, 1, 1.4, WOOD); p.rect(3, 6, 1, 8, WOOD); });
+const sock = made(12, 12, (p) => { for (let y = 1; y < 11; y++) p.rect(3, y, 4, 1, y % 4 < 2 ? '#fbe49b' : ROSE); p.rect(6, 7, 4, 4, ROSE); p.rect(8, 7, 3, 3, '#fbe49b'); });
+const wool = made(11, 11, (p) => { p.oval(5, 5, 4, 4, '#a9bfe8'); p.line(2, 4, 6, 8, '#8fa8d8'); p.line(3, 2, 8, 7, '#8fa8d8'); p.line(5, 1, 9, 5, '#8fa8d8'); p.line(2, 7, 8, 3, '#768fc2'); });
+const mug = made(11, 10, (p) => { p.rect(1, 2, 6, 7, '#d3cfdb'); p.rect(1, 2, 2, 7, '#eae7ef'); p.rect(1, 1, 6, 1, '#b0abbc'); p.rect(8, 3, 1, 4, '#b0abbc'); p.rect(7, 3, 1, 1, '#b0abbc'); p.rect(7, 6, 1, 1, '#b0abbc'); });
+/** The pack: a big bag with the rolled tent across the top. */
+function pack(k: Cloth, gm: boolean): Pixels {
+  const p = new Pixels(38, 34);
+  if (gm) for (const [x, h, c] of [[8, 9, ROSE], [13, 11, BLUE], [26, 10, GOLD]] as [number, number, string][]) { p.rect(x, 11 - h, 4, h, PAPER); p.rect(x + 3, 11 - h, 1, h, PAPER2); p.rect(x, 14 - h, 4, 2, c); }
+  else { p.oval(29, 7, 5, 5, '#b0abbc'); p.oval(28, 6, 4, 4, '#d3cfdb'); p.rect(22, 6, 4, 2, '#8f8a9c'); p.rect(9, 1, 2, 9, WOOD); p.oval(9.5, 2, 2, 2.4, WOOD2); }
+  p.outline(LINE);
+  const bag = new Pixels(30, 24); for (let y = 1; y < 23; y++) { const w = y < 3 || y > 20 ? 24 : 26; bag.rect(15 - w / 2, y, w, 1, y < 9 ? WOOD2 : WOOD); }
+  bag.rect(2, 9, 26, 1, WOOD3); bag.rect(8, 13, 14, 8, WOOD2); bag.rect(8, 13, 14, 1, '#ecd0ae'); bag.rect(8, 20, 14, 1, WOOD3); bag.rect(14, 7, 2, 4, GOLD); bag.rect(14, 15, 2, 2, GOLD);
+  p.add(bag.outline(LINE), 4, 10);
+  const roll = new Pixels(38, 11); roll.rect(3, 1, 32, 9, k.main); roll.rect(3, 1, 32, 3, k.light); roll.rect(3, 8, 32, 2, k.deep); roll.oval(34, 5, 3, 4.4, k.deep); roll.oval(34, 5, 1.6, 2.6, k.light); roll.rect(1, 3, 2, 5, k.deep);
+  for (const x of [8, 26]) { roll.rect(x, 1, 2, 9, WOOD); roll.rect(x, 1, 1, 9, WOOD2); }
+  if (gm) for (const x of [15, 21]) { roll.set(x, 5, GOLD); roll.set(x - 1, 5, GOLD); roll.set(x + 1, 5, GOLD); roll.set(x, 4, GOLD); roll.set(x, 6, GOLD); } else roll.rect(15, 4, 7, 4, k.trim);
+  return p.add(roll.outline(LINE), 0, 7);
+}
+/** One foot. The other foot is the same picture on the other side, and the two move in turns. */
+const foot = (gm: boolean) => made(11, 7, (p) => { if (gm) { p.rect(4, 1, 2, 2, '#d99648'); p.rect(1, 3, 8, 2, '#f3b566'); p.set(1, 5, '#f3b566'); p.set(4, 5, '#f3b566'); p.set(8, 5, '#f3b566'); } else { p.rect(2, 1, 6, 4, WOOD); p.rect(2, 1, 6, 1, WOOD2); p.rect(1, 5, 8, 1, WOOD3); } });
+/** The two characters with their pack, seen from the front and from behind. The feet are separate. */
+function ready(gm: boolean): Pixels { const p = new Pixels(40, 48); p.add(pack(gm ? GM : PC, gm), 1, gm ? 10 : 8); const q = gm ? owl(false) : orc(false); return p.add(q, gm ? 6 : 4, gm ? 10 : 8); }
+function behind(gm: boolean): Pixels {
+  const p = new Pixels(40, 48);
+  if (gm) {
+    const h = new Pixels(28, 24), [a, b, c] = ['#d9bb9d', '#c4a081', '#a98567'];
+    for (let k = 0; k < 5; k++) { h.rect(5 + Math.floor(k / 2), 1 + k, 2 + k, 1, b); h.rect(20 - Math.ceil(k / 2) - Math.floor(k / 2), 1 + k, 2 + k, 1, c); }
+    h.oval(13.5, 10.5, 9.4, 7.6, (x, y, d) => (d > 0.8 && x > 14 ? c : y < 7 ? a : b)); for (const [x, y] of [[9, 8], [13, 7], [17, 8], [11, 11], [16, 11]]) { h.set(x, y, c); h.set(x + 1, y, c); }
+    p.add(h.outline(LINE), 6, 0);
+    for (const x of [2, 33]) { const w = new Pixels(8, 17); w.oval(3.5, 8, 2.6, 6.6, '#76adb1'); w.oval(3.5, 13, 2, 2.4, b); p.add(w.outline(LINE), x - 1, 22); }
+  } else {
+    const h = new Pixels(32, 24), b = '#94c0ac', c = '#78a692';
+    for (let k = 0; k < 5; k++) { h.rect(3 + k, 12 + Math.floor(k / 2), 2, 4 - Math.floor(k / 2), k ? b : c); h.rect(27 - k, 12 + Math.floor(k / 2), 2, 4 - Math.floor(k / 2), k ? b : c); }
+    h.oval(15.5, 14.5, 8.6, 7.4, b); h.oval(15.5, 8.5, 8.4, 6.2, (x, y) => (y > 10 ? undefined : (x + (y % 2)) % 3 === 0 ? '#dd8f6c' : '#f3ab86')); h.rect(7, 10, 18, 3, '#fbe6cf'); for (let x = 8; x < 25; x += 2) h.rect(x, 10, 1, 3, '#ecccab'); h.oval(15.5, 2.5, 2.6, 2.4, '#fff3df');
+    p.add(h.outline(LINE), 4, 0);
+    for (const x of [1, 33]) { const w = new Pixels(8, 15); w.oval(3.5, 6, 2.6, 5.6, '#8fa8d8'); w.rect(2, 11, 4, 3, b); p.add(w.outline(LINE), x - 1, 23); }
+  }
+  return p.add(pack(gm ? GM : PC, gm), 1, gm ? 11 : 12);
+}
+/** What flies out of the cloud: picture, start, how far to the side, how high, how far down it ends, when it starts, how long it flies, and how much it turns. */
+type Bit = { of: { c: string; d: string }[]; w: number; h: number; x: number; y: number; dx: number; up: number; down: number; at: number; time: number; turn: number; soft?: boolean };
+const bit = (q: Pixels, x: number, y: number, dx: number, up: number, down: number, at: number, time: number, turn: number, soft = false): Bit => ({ of: q.shapes(), w: q.w, h: q.h, x, y, dx, up, down, at, time, turn, soft });
+const brown = feather('#e9d3bb', '#cfae8c'), white = feather('#ffffff', '#ddd6ea');
+const pegs = [bit(peg, 40, 40, -44, 34, 30, 0.25, 0.95, -540), bit(peg, 62, 34, 38, 38, 36, 0.45, 1, 720), bit(peg, 52, 40, -24, 42, 38, 0.8, 0.95, -720), bit(peg, 66, 44, 46, 26, 28, 1.05, 0.9, 540)];
+export const PACKING = {
+  dust: [0, 1, 2].map((s) => dust(s).shapes()), size: DUST,
+  puffs: [puff(26, 14, [[8, 8, 5, 4], [14, 6.5, 5, 5], [19, 8, 4, 3.4]]), puff(20, 12, [[7, 7, 4, 3.4], [12, 6, 4.4, 4]])],
+  /** The place of the cloud and of the character. Everything is drawn for the GM side. The PC side uses the same numbers from the right. */
+  at: { dust: [9, UP + 5], hero: [39, UP + 40], feet: [[11, 41], [20, 41]] },
+  gm: { ready: ready(true).shapes(), behind: behind(true).shapes(), foot: foot(true).shapes(), bits: [...pegs, bit(brown, 34, 40, -30, 34, 44, 0.35, 2, -40, true), bit(white, 58, 32, 22, 38, 52, 0.6, 2.1, 50, true), bit(brown, 70, 40, 34, 22, 40, 0.9, 1.9, -50, true), bit(white, 46, 36, -12, 36, 50, 1.1, 1.9, 40, true), bit(smallScroll, 48, 40, -52, 28, 34, 0.6, 1, -500), bit(compass, 58, 40, 30, 46, 40, 0.75, 1.05, 400)] },
+  pc: { ready: ready(false).shapes(), behind: behind(false).shapes(), foot: foot(false).shapes(), bits: [...pegs, bit(white, 34, 40, -28, 32, 44, 0.35, 2, -40, true), bit(white, 62, 34, 26, 38, 50, 0.95, 2, 45, true), bit(spoon, 48, 40, -50, 30, 34, 0.55, 1, -600), bit(sock, 58, 38, 28, 46, 40, 0.7, 1.05, 420), bit(wool, 44, 40, -34, 40, 38, 0.95, 1.05, -500), bit(mug, 64, 42, 48, 30, 30, 0.4, 0.95, 480)] },
+};
 export const ART = {
   clouds: clouds(), sun: sun().shapes(), stars: stars().shapes(SIDE, 160), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), sides: SIDES, steam: steam().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
   gm: { shut: tent(GM, 'GM', false, false).shapes(), open: tent(GM, 'GM', true, false).shapes() }, pc: { shut: tent(PC, 'PC', false, true).shapes(), open: tent(PC, 'PC', true, true).shapes() },

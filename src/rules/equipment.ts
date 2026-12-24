@@ -1,7 +1,7 @@
 import type { Ability } from './types';
 
 export interface Weapon {
-  id: string; name: string; group: 'Simple' | 'Martial' | 'Racial' | 'Firearm';
+  id: string; name: string; group: 'Simple' | 'Martial' | 'Racial' | 'Exotic' | 'Firearm';
   dice: string; type: string; props: string[]; cost: string; weight: number;
   /** Normal and long range in feet, for ranged and thrown weapons. */
   range?: [number, number]; ranged?: boolean; versatile?: string;
@@ -58,18 +58,23 @@ export const WEAPONS: Weapon[] = [
   w('heavy-crossbow', 'Heavy crossbow', 'Martial', '1d10', P, 'Ammunition, Heavy, Loading, Two-handed', '50 gp', 18, { range: [100, 400], ranged: true }),
   w('longbow', 'Longbow', 'Martial', '1d8', P, 'Ammunition, Heavy, Two-handed', '50 gp', 2, { range: [150, 600], ranged: true }),
   w('net', 'Net', 'Martial', '0', B, 'Special, Thrown', '1 gp', 3, { range: [5, 15], ranged: true, note: 'A Large or smaller creature that you hit is restrained. It can use its action to break free with a DC 10 Strength check.' }),
-  w('moon-sword', 'Kaldorei moon sword', 'Racial', '1d8', S, 'Versatile', '15 gp', 4, { versatile: '2d6', page: 124 }),
-  w('moonglaive', 'Kaldorei moonglaive', 'Racial', '1d6', S, 'Finesse, Light, Thrown', '20 gp', 3, { range: [20, 60], page: 124 }),
-  w('sindorei-warblade', 'Sin’dorei warblade', 'Racial', '1d8', S, 'Special', '25 gp', 5, { page: 124, note: 'This weapon has two blades. After you attack with it, you can use a bonus action to attack again with the second blade.' }),
-  w('tauren-totem', 'Tauren totem', 'Racial', '2d8', B, 'Heavy, Two-handed', '20 gp', 45, { page: 124 }),
-  w('warglaive', 'Warglaive', 'Racial', '1d8', S, 'Light', '30 gp', 3, { page: 124, plural: 'Warglaives' }),
-  w('blunderbuss', 'Blunderbuss', 'Firearm', '2d8', P, 'Ammunition, Reload, Misfire', '300 gp', 10, { range: [15, 60], ranged: true, reload: 1, misfire: 2, page: 124, note: 'Flintlock weapon. It does not work in heavy rain or underwater.' }),
-  w('musket', 'Musket', 'Firearm', '1d12', P, 'Ammunition, Two-handed, Reload, Misfire', '300 gp', 10, { range: [120, 480], ranged: true, reload: 1, misfire: 2, page: 124, note: 'Flintlock weapon. It does not work in heavy rain or underwater.' }),
-  w('pistol', 'Pistol', 'Firearm', '1d10', P, 'Ammunition, Reload, Misfire', '150 gp', 3, { range: [60, 240], ranged: true, reload: 2, misfire: 1, page: 124, note: 'Flintlock weapon. It does not work in heavy rain or underwater.' }),
-  w('pepperbox', 'Pepperbox', 'Firearm', '2d4', P, 'Ammunition, Reload, Misfire', '350 gp', 5, { range: [80, 320], ranged: true, reload: 4, misfire: 2, page: 124 }),
-  w('revolver', 'Revolver', 'Firearm', '1d10', P, 'Ammunition, Reload, Misfire', '525 gp', 6, { range: [120, 380], ranged: true, reload: 6, misfire: 1, page: 124 }),
-  w('rifle', 'Rifle', 'Firearm', '2d6', P, 'Ammunition, Two-handed, Reload, Misfire', '600 gp', 10, { range: [300, 600], ranged: true, reload: 8, misfire: 2, page: 124 }),
-  w('scattergun', 'Scattergun', 'Firearm', '2d10', P, 'Ammunition, Reload, Misfire', '400 gp', 12, { range: [30, 90], ranged: true, reload: 1, misfire: 3, page: 124 }),
+  w('moon-sword', 'Kaldorei moon sword', 'Racial', '1d8', S, 'Versatile', '15 gp', 4, { versatile: '2d6', page: 175 }),
+  w('moonglaive', 'Kaldorei moonglaive', 'Racial', '1d6', S, 'Finesse, Light, Thrown', '20 gp', 3, { range: [20, 60], page: 175 }),
+  w('sindorei-warblade', 'Sin’dorei warblade', 'Racial', '1d10', S, 'Finesse, Two-handed', '25 gp', 5, { page: 175 }),
+  w('tauren-totem', 'Tauren war-totem', 'Racial', '2d8', B, 'Heavy, Two-handed', '20 gp', 45, { page: 175, plural: 'Tauren totems' }),
+  w('orc-warclaw', 'Orc warclaw', 'Racial', '1d6', S, 'Light, Special', '20 gp', 2, { page: 175, note: 'You wear it on your hand. It takes an action to put on or remove, and nobody can disarm you. That hand can still cast spells and use objects, but it cannot hold a weapon or a shield.' }),
+  w('warglaive', 'Warglaive', 'Exotic', '1d8', S, 'Finesse, Special, Thrown', '150 gp', 2, { range: [20, 60], page: 175, plural: 'Warglaives', note: 'After you throw it, it returns to your hand at the end of your turn.' }),
+  w('twinblade', 'Twinblade', 'Exotic', '2d4', S, 'Special, Two-handed', '300 gp', 3, { page: 175, plural: 'Twinblades', note: 'After you attack with it, you can use a bonus action to strike with the other end. This deals 1d4 damage.' }),
+  w('blunderbuss', 'Blunderbuss', 'Firearm', '2d8', P, 'Ammunition, Loading, Two-handed', '300 gp', 10, { range: [15, 60], ranged: true, page: 175 }),
+  w('musket', 'Musket', 'Firearm', '1d12', P, 'Ammunition, Loading, Two-handed', '300 gp', 10, { range: [50, 150], ranged: true, page: 175 }),
+  w('pistol', 'Pistol', 'Firearm', '1d8', P, 'Ammunition, Light, Reload', '150 gp', 3, { range: [30, 90], ranged: true, page: 175, note: 'While it is loaded, you can use it in two-weapon fighting.' }),
+];
+/** Items from an earlier version of this app. Saved characters can keep them, but nobody can add new ones. */
+const OLD_WEAPONS: Weapon[] = [
+  w('pepperbox', 'Pepperbox', 'Firearm', '2d4', P, 'Ammunition, Reload, Misfire', '350 gp', 5, { range: [80, 320], ranged: true, reload: 4, misfire: 2, note: 'This weapon is from an earlier version of this app.' }),
+  w('revolver', 'Revolver', 'Firearm', '1d10', P, 'Ammunition, Reload, Misfire', '525 gp', 6, { range: [120, 380], ranged: true, reload: 6, misfire: 1, note: 'This weapon is from an earlier version of this app.' }),
+  w('rifle', 'Rifle', 'Firearm', '2d6', P, 'Ammunition, Two-handed, Reload, Misfire', '600 gp', 10, { range: [300, 600], ranged: true, reload: 8, misfire: 2, note: 'This weapon is from an earlier version of this app.' }),
+  w('scattergun', 'Scattergun', 'Firearm', '2d10', P, 'Ammunition, Reload, Misfire', '400 gp', 12, { range: [30, 90], ranged: true, reload: 1, misfire: 3, note: 'This weapon is from an earlier version of this app.' }),
 ];
 
 export const PROPERTIES: Record<string, string> = {
@@ -83,8 +88,8 @@ export const PROPERTIES: Record<string, string> = {
   Thrown: 'You can throw this weapon to make a ranged attack. You use the same ability as you would in melee.',
   'Two-handed': 'You need both hands to attack with this weapon.',
   Versatile: 'You can hold this weapon in one or two hands. It deals more damage when you use two hands.',
-  Reload: 'After the shown number of shots, you must use an action or a bonus action to reload.',
-  Misfire: 'If the d20 shows the misfire number or lower, the shot misses and the weapon jams. Use an action and make an Intelligence check, or a check with tinker’s tools, to repair it. The DC is 8 + the misfire number. If you are not proficient with firearms, add 1 to the misfire number.',
+  Reload: 'After a shot, you must use an action or a bonus action to load this weapon again.',
+  Misfire: 'This weapon can jam. Ask your GM how to repair it.',
 };
 
 const a = (id: string, name: string, type: Armor['type'], base: number, maxDex: number, cost: string, weight: number, extra: Partial<Armor> = {}): Armor => ({ id, name, type, base, maxDex, cost, weight, ...extra });
@@ -101,9 +106,11 @@ export const ARMOR: Armor[] = [
   a('chain-mail', 'Chain mail', 'Heavy', 16, 0, '75 gp', 55, { str: 13, stealth: true }),
   a('splint', 'Splint', 'Heavy', 17, 0, '200 gp', 60, { str: 15, stealth: true }),
   a('plate', 'Plate', 'Heavy', 18, 0, '1,500 gp', 65, { str: 15, stealth: true }),
-  a('buckler', 'Buckler', 'Shield', 1, 0, '5 gp', 2, { page: 123, note: 'You can hold an item in the same hand. If you use that hand for an action or bonus action, you lose the +1 until your next turn starts.' }),
   a('shield', 'Shield', 'Shield', 2, 0, '10 gp', 6),
-  a('tower-shield', 'Tower shield', 'Shield', 2, 0, '25 gp', 24, { page: 123, str: 15, stealth: true, note: 'You use your Strength modifier in place of your Dexterity modifier for Armour Class.' }),
+];
+const OLD_ARMOR: Armor[] = [
+  a('buckler', 'Buckler', 'Shield', 1, 0, '5 gp', 2, { note: 'You can hold an item in the same hand. If you use that hand for an action or bonus action, you lose the +1 until your next turn starts.' }),
+  a('tower-shield', 'Tower shield', 'Shield', 2, 0, '25 gp', 24, { str: 15, stealth: true, note: 'You use your Strength modifier in place of your Dexterity modifier for Armour Class.' }),
 ];
 
 const g = (id: string, name: string, cost: string, weight: number, text?: string, contains?: string[]): Gear => ({ id, name, cost, weight, text, contains });
@@ -111,10 +118,11 @@ export const GEAR: Gear[] = [
   g('arrows', 'Arrows (20)', '1 gp', 1, 'Ammunition for bows.'),
   g('bolts', 'Crossbow bolts (20)', '1 gp', 1.5, 'Ammunition for crossbows.'),
   g('sling-bullets', 'Sling bullets (20)', '4 cp', 1.5, 'Ammunition for a sling.'),
-  g('flintlock-bullets', 'Flintlock bullets (10)', '3 gp', 2, 'Ammunition for a musket or pistol.'),
-  g('blunderbuss-shot', 'Blunderbuss shot (5)', '5 gp', 2, 'Ammunition for a blunderbuss.'),
-  g('caplock-bullets', 'Caplock bullets (10)', '5 gp', 3, 'Ammunition for a pepperbox, revolver or rifle.'),
-  g('scattergun-shells', 'Scattergun shells (5)', '8 gp', 3, 'Ammunition for a scattergun.'),
+  g('flintlock-bullets', 'Pistol or musket balls (20)', '4 gp', 2, 'Ammunition for a pistol or a musket.'),
+  g('blunderbuss-shot', 'Blunderbuss shot (20)', '8 gp', 2, 'Ammunition for a blunderbuss.'),
+  g('ammo-pouch', 'Ammo pouch', '1 gp', 0.5, 'A leather bag that holds 60 rounds for firearms.'),
+  g('libram', 'Libram', '10 gp', 5, 'A holy book. With it, a paladin can cast spells while they hold a weapon and a shield.'),
+  g('shamanic-totem', 'Shamanic totem', '5 gp', 3, 'With it, a shaman can cast spells while they hold a weapon and a shield.'),
   g('healing-potion', 'Potion of healing', '50 gp', 0.5, 'Use an action to drink it or give it to someone. The person regains 2d4 + 2 hit points.'),
   g('arcane-focus', 'Arcane focus', '10 gp', 1, 'A crystal, orb, rod, staff or wand. You hold it to cast spells in place of cheap material components.'),
   g('druidic-focus', 'Druidic focus', '1 gp', 0, 'A piece of mistletoe, a totem or a staff from a living tree. You hold it to cast druid spells.'),
@@ -173,8 +181,8 @@ export const GEAR: Gear[] = [
   g('scholars-pack', 'Scholar’s pack', '40 gp', 10, undefined, ['Backpack', 'Book of knowledge', 'Ink and pen', 'Parchment (10 sheets)', 'Small bag of sand', 'Small knife']),
 ];
 
-export const getWeapon = (id: string) => WEAPONS.find((x) => x.id === id);
-export const getArmor = (id: string) => ARMOR.find((x) => x.id === id);
+export const getWeapon = (id: string) => [...WEAPONS, ...OLD_WEAPONS].find((x) => x.id === id);
+export const getArmor = (id: string) => [...ARMOR, ...OLD_ARMOR].find((x) => x.id === id);
 export const getGear = (id: string) => GEAR.find((x) => x.id === id);
 
 export const damageTypes = ['Acid', 'Bludgeoning', 'Cold', 'Fire', 'Force', 'Lightning', 'Necrotic', 'Piercing', 'Poison', 'Psychic', 'Radiant', 'Slashing', 'Thunder'];
@@ -187,7 +195,7 @@ export function weaponProficient(weapon: Weapon, profs: string[]): boolean {
   if (weapon.group === 'Simple') return has('Simple weapons');
   if (weapon.group === 'Martial') return has('Martial weapons');
   if (weapon.group === 'Firearm') return has('Firearms');
-  return has('Racial weapons');
+  return weapon.group === 'Racial' && (has('Racial weapons') || has('Martial weapons'));
 }
 export function armorProficient(armor: Armor, profs: string[]): boolean {
   const has = (x: string) => profs.some((p) => p.toLowerCase() === x);

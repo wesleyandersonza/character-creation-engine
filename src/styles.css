@@ -336,6 +336,24 @@ footer { margin-top: 2.5rem; }
 .say p { margin: 0; padding: var(--px) calc(3 * var(--px)); max-width: 100%; min-width: calc(40 * var(--px)); text-align: center; text-wrap: balance; font-weight: 700; font-size: clamp(13px, calc(5.5 * var(--px)), 26px); line-height: 1.12; color: #4a3f55; background: #fffdf6; box-shadow: 0 calc(-1 * var(--px)) #6b5b73, 0 var(--px) #6b5b73, var(--px) 0 #6b5b73, calc(-1 * var(--px)) 0 #6b5b73; animation: say .25s steps(3) both; }
 .say svg { position: absolute; top: 100%; left: calc((var(--tail) - 3.5) * var(--px) - var(--edge)); width: calc(7 * var(--px)); height: calc(5 * var(--px)); shape-rendering: crispEdges; animation: say .25s steps(3) both; } .say.pc svg { left: auto; right: calc((var(--tail) - 3.5) * var(--px) - var(--edge)); } @keyframes say { from { opacity: 0; transform: translateY(calc(3 * var(--px))); } }
 @keyframes flicker { 0% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
+/* Packing up: the cloud covers the tent (0 to 1.7 s), the character stands with a pack, and then walks to the hills (2.1 to 3.4 s). */
+.packing .choice, .packing .topbar, .at-camp:has(.packing) .topbar { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
+.packing .tent { pointer-events: none; }
+.packing .tent-art.open { opacity: 0; transition: opacity .05s linear .4s; }
+.near-gm .pack { transform: translateX(13.068%) scale(calc(var(--k))); } .near-pc .pack { transform: translateX(-13.068%) scale(calc(var(--k))); }
+.pack g[class] { transform-box: fill-box; transform-origin: 50% 50%; } .pack .flame { animation-duration: .36s; } .pack .flame:nth-child(2) { animation-delay: -.24s; } .pack .flame:nth-child(3) { animation-delay: -.12s; }
+.pack .dust { animation: dust 1.85s both; } @keyframes dust { 0% { transform: scale(.08); opacity: 0; animation-timing-function: steps(5); } 3% { opacity: 1; } 20% { transform: scale(1); animation-timing-function: steps(2); } 34% { transform: scale(1.04, .97); animation-timing-function: steps(2); } 48% { transform: scale(.98, 1.04); animation-timing-function: steps(2); } 62% { transform: scale(1.05, .98); animation-timing-function: steps(2); } 80% { transform: scale(1); opacity: 1; animation-timing-function: steps(5); } 100% { transform: scale(.35); opacity: 0; } }
+.pack .puff { opacity: 0; animation: puff .9s steps(8) 1.45s forwards; } @keyframes puff { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(calc(var(--dx) * 1px), -16px) scale(.6); } }
+.bit { opacity: 0; animation: side var(--time) linear var(--at) forwards; } @keyframes side { 0% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(var(--dx) * 1px)); } }
+.bit .rise { animation: rise var(--time) var(--at) both; } @keyframes rise { 0% { animation-timing-function: cubic-bezier(.2, .7, .5, 1); } 42% { transform: translateY(calc(var(--up) * -1px)); animation-timing-function: cubic-bezier(.5, 0, .85, .5); } 100% { transform: translateY(calc(var(--down) * 1px)); } }
+.bit .turn { animation: turn var(--time) steps(12) var(--at) both; } @keyframes turn { to { transform: rotate(var(--turn)); } }
+/* A feather goes up quickly and then swings slowly to the ground. */
+.bit.soft .rise { animation-name: float; } @keyframes float { 0% { animation-timing-function: cubic-bezier(.1, .8, .4, 1); } 22% { transform: translateY(calc(var(--up) * -1px)); animation-timing-function: linear; } 100% { transform: translateY(calc(var(--down) * 1px)); } }
+.bit.soft .turn { animation: swing .8s ease-in-out var(--at) infinite alternate; } @keyframes swing { from { transform: translateX(-5px) rotate(calc(var(--turn) * -.5)); } to { transform: translateX(5px) rotate(calc(var(--turn) * .5)); } }
+.pack .hike { opacity: 0; transform-origin: 50% 100%; animation: hike 1.75s linear 1.65s both; } @keyframes hike { 0% { opacity: 0; } 4%, 28% { opacity: 1; transform: none; } 100% { opacity: 1; transform: translate(calc(var(--way) * -4px), -18px) scale(.36); } }
+.pack .hop { animation: hop .3s steps(2) 2.1s infinite; } @keyframes hop { 50% { transform: translateY(-2px); } }
+.pack .foot { animation: foot .6s steps(1) 2.1s infinite; } .pack g:nth-child(2) > .foot { animation-delay: 1.8s; } @keyframes foot { 50% { transform: translateY(-3px); } }
+.pack .back { opacity: 0; animation: turned .01s 2.05s both; } .pack .face { animation: turned .01s 2.05s reverse both; } @keyframes turned { from { opacity: 0; } to { opacity: 1; } }
 .btn.go { min-width: min(16rem, 100%); font-size: 1.2rem; }
 
 /* Soft changes. "calm" and the device setting for less movement turn all of them off. */
@@ -350,12 +368,15 @@ footer { margin-top: 2.5rem; }
 .view { view-transition-name: camp; } .choice { view-transition-name: choice; } .topbar { view-transition-name: bar; }
 ::view-transition-group(bar), ::view-transition-group(choice), ::view-transition-group(camp) { animation-duration: .32s; }
 [data-camp='full-small']::view-transition-group(camp), [data-camp='small-full']::view-transition-group(camp) { animation-duration: .9s; animation-timing-function: cubic-bezier(.4, .05, .2, 1); }
-[data-camp*='small']::view-transition-image-pair(camp) { clip-path: inset(0% -25% round 14px); }
+[data-camp*='small']::view-transition-image-pair(camp), [data-camp='packed']::view-transition-image-pair(camp) { clip-path: inset(0% -25% round 14px); }
 [data-camp='full-small']::view-transition-image-pair(camp) { animation: away .9s cubic-bezier(.4, .05, .2, 1) both; } [data-camp='small-full']::view-transition-image-pair(camp) { animation: closer .9s cubic-bezier(.4, .05, .2, 1) both; }
 @keyframes closer { from { clip-path: inset(0% -25% 0% round 14px); } to { clip-path: inset(var(--edges, -300% -80%) round 0px); } } @keyframes away { from { clip-path: inset(var(--edges, -300% -80%) round 0px); } to { clip-path: inset(0% -25% 0% round 14px); } }
 /* On the way back, the menu stays in place until the scene covers it. The panel with the name appears last. */
 [data-camp='small-full']::view-transition-old(root) { animation: none; } [data-camp='small-full']::view-transition-new(root) { animation: none; opacity: 0; } [data-camp='small-full']::view-transition-new(choice) { animation-delay: .5s; animation-fill-mode: both; }
 ::view-transition-new(camp) { image-rendering: pixelated; }
+/* After the character has set off, the scene fades softly into the page for the role. */
+.packing .view, .packing .choice { view-transition-name: none; }
+[data-camp='packed']::view-transition-old(root), [data-camp='packed']::view-transition-new(root), [data-camp='packed']::view-transition-new(camp), [data-camp='packed']::view-transition-new(bar) { animation-duration: .9s; animation-timing-function: ease; }
 @supports not (view-transition-name: none) { .page { animation: fade .3s ease; } }
 .calm *, .calm *::before, .calm *::after, .calm::backdrop { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { transition: none !important; animation: none !important; } }
