@@ -9,7 +9,7 @@ test.describe('the first visit', () => {
   test('shows only the tents, then asks for a name, and remembers the choice', async ({ page }) => {
     await page.goto('/');
     const gm = page.getByRole('button', { name: 'GM, Game Master' }), pc = page.getByRole('button', { name: 'PC, Player Character' });
-    const name = page.getByLabel('What is your real name?'), role = (n: string) => page.getByRole('region', { name: n }), forth = page.getByRole('button', { name: 'Venture forth' });
+    const name = page.getByLabel('What should I call you?'), role = (n: string) => page.getByRole('region', { name: n }), forth = page.getByRole('button', { name: 'Venture forth' });
     await expect(gm).toBeVisible(); await expect(pc).toBeVisible();
     await expect(page.getByRole('button')).toHaveCount(2); await expect(name).toHaveCount(0);
     // Without movement, both characters show one line that stays the same.
@@ -51,7 +51,7 @@ test.describe('the first visit', () => {
   test('the name and the role can be changed in Settings', async ({ page }) => {
     await page.addInitScript(() => { if (!localStorage.getItem('csm5e:profile')) localStorage.setItem('csm5e:profile', JSON.stringify({ name: 'Thandi', role: 'pc' })); });
     await page.goto('/#/settings');
-    const name = page.getByLabel('Your real name');
+    const name = page.getByLabel('What should I call you?');
     await name.fill(''); await expect(page.getByRole('alert')).toContainText('Enter a name');
     await name.fill('Thandi M'); await expect(page.getByRole('alert')).toHaveCount(0);
     await page.getByRole('button', { name: 'Game Master' }).click();
@@ -66,7 +66,7 @@ test.describe('the first visit', () => {
     await check(page, 'opening page, small');
     await page.getByRole('button', { name: 'GM, Game Master' }).click();
     await check(page, 'opening page, small, GM');
-    await page.getByLabel('What is your real name?').fill('Thandi'); await page.getByRole('button', { name: 'Venture forth' }).click();
+    await page.getByLabel('What should I call you?').fill('Thandi'); await page.getByRole('button', { name: 'Venture forth' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
     await check(page, 'menu, small');
   });
@@ -157,7 +157,7 @@ test.describe('with movement on', () => {
   for (const [tent, who] of [['GM, Game Master', /^New NPC/], ['PC, Player Character', /^New character/]] as const) test(`the camp is packed before the page of the ${tent.slice(0, 2)} opens`, async ({ page }) => {
     const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
-    await page.goto('/'); await page.getByRole('button', { name: tent }).click(); await page.getByLabel('What is your real name?').fill('Thandi');
+    await page.goto('/'); await page.getByRole('button', { name: tent }).click(); await page.getByLabel('What should I call you?').fill('Thandi');
     const forth = page.getByRole('button', { name: 'Venture forth' });
     await forth.click(); await expect(page.locator('.pack .bit')).toHaveCount(10); await expect(page.locator('.say')).toHaveCount(0); await expect(forth).toBeHidden();
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible({ timeout: 9000 }); await expect(page.getByRole('button', { name: who })).toBeVisible();
@@ -165,7 +165,7 @@ test.describe('with movement on', () => {
   });
   test('a key ends the packing at once', async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
-    await page.goto('/'); await page.getByRole('button', { name: 'PC, Player Character' }).click(); await page.getByLabel('What is your real name?').fill('Thandi');
+    await page.goto('/'); await page.getByRole('button', { name: 'PC, Player Character' }).click(); await page.getByLabel('What should I call you?').fill('Thandi');
     // The clock stands still, so only the key can open the next page.
     await page.clock.install(); await page.getByRole('button', { name: 'Venture forth' }).click(); await expect(page.locator('.pack')).toHaveCount(1);
     await page.keyboard.press('Space'); await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
@@ -181,12 +181,14 @@ test.describe('with movement on', () => {
     await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
     await page.clock.install(); await page.goto('/');
     const scene = page.locator('.stage.noon');
+    // The scene waits until nobody speaks, so it can come some seconds later.
+    const comes = async () => { for (let i = 0; i < 45 && !(await scene.count()); i++) await page.clock.runFor(1000); await expect(scene).toHaveCount(1); };
     await expect(page.locator('.scroll')).toBeVisible(); await page.clock.runFor(39_000); await expect(scene).toHaveCount(0);
-    await page.clock.runFor(2000); await expect(scene).toHaveCount(1); await expect(page.locator('.hat')).toHaveCount(2);
+    await comes(); await expect(page.locator('.hat')).toHaveCount(2);
     await page.clock.runFor(2400); await expect(page.locator('.say.gm p')).toHaveText('It is high noon...');
     await page.keyboard.press('Shift'); await expect(scene).toHaveCount(0); await expect(page.locator('.hat')).toHaveCount(0);
     // It ends by itself, too, and it does not start after somebody chooses a tent.
-    await page.clock.runFor(41_000); await expect(scene).toHaveCount(1); await page.clock.runFor(14_000); await expect(scene).toHaveCount(0);
+    await page.clock.runFor(39_000); await expect(scene).toHaveCount(0); await comes(); await page.clock.runFor(14_000); await expect(scene).toHaveCount(0);
     await page.getByRole('button', { name: 'GM, Game Master' }).click(); await page.clock.runFor(200_000); await expect(scene).toHaveCount(0);
   });
   test('the clouds pass over the camp', async ({ page }) => {

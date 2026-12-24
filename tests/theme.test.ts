@@ -4,20 +4,32 @@ import { CLASSES } from '../src/rules/classes';
 import { contrast, palette, SUB_TONE } from '../src/theme/palette';
 import { drawFrame, EMBLEMS, frameSvg, PIPS, signSvg } from '../src/theme/frames';
 import { parse } from '../src/theme/draw';
-import { CLASS_ICONS, drawIcon, SUB_ICONS } from '../src/theme/icons';
+import { cornerIcon, crest } from '../src/theme/icons';
+import { CLASS_ART, SUB_ART } from '../src/theme/emblems';
 
 const styles = CLASSES.flatMap((c) => [[c.id, undefined] as const, ...c.subclasses.map((s) => [c.id, s.id] as const)]);
 describe('styles', () => {
   it('has an icon, a colour and a small sign for every class and subclass', () => {
     for (const c of CLASSES) {
-      expect(CLASS_ICONS[c.id], c.id).toBeDefined(); expect(EMBLEMS[c.id], c.id).toBeDefined();
-      for (const s of c.subclasses) { const k = `${c.id}/${s.id}`; expect(SUB_ICONS[k], k).toBeDefined(); expect(SUB_TONE[k], k).toBeDefined(); expect(PIPS[SUB_TONE[k].pip], k).toBeDefined(); }
+      expect(CLASS_ART[c.id], c.id).toBeDefined(); expect(EMBLEMS[c.id], c.id).toBeDefined();
+      for (const s of c.subclasses) { const k = `${c.id}/${s.id}`; expect(SUB_ART[k], k).toBeDefined(); expect(SUB_TONE[k], k).toBeDefined(); expect(PIPS[SUB_TONE[k].pip], k).toBeDefined(); }
     }
   });
   it('gives every subclass a sheet of its own', () => {
     const looks = styles.map(([c, s]) => frameSvg(c, s, palette(c, s, 'light'), 'main', 900, 300, 40, 'x'));
     expect(new Set(looks).size).toBe(styles.length);
-    expect(new Set(styles.map(([c, s]) => drawIcon(c, s, '#000', '#fff'))).size).toBe(styles.length);
+    expect(new Set(styles.map(([c, s]) => cornerIcon(c, s, { cut: '#111111', tint: '#eeeeee' }))).size).toBe(styles.length);
+  });
+  it('prints every icon like a woodcut, with only a fill colour and an outline colour', () => {
+    const pal = { cut: '#112233', tint: '#ddeeff' };
+    for (const [c, s] of styles) for (const detail of ['fine', 'small'] as const) {
+      const svg = crest(c, s, pal, detail), name = `${c}/${s ?? ''} ${detail}`;
+      expect(new Set(svg.match(/#[0-9a-f]{3,6}\b/gi)), name).toEqual(new Set([pal.cut, pal.tint])); expect(svg, name).not.toMatch(/NaN|undefined|Infinity/); expect(crest(c, s, pal, detail), name).toBe(svg);
+      expect(svg.length, name).toBeLessThan(detail === 'fine' ? 130_000 : 45_000);
+    }
+  });
+  it.each(['light', 'dark'] as const)('has clear icons in %s mode', (tone) => {
+    for (const strong of [false, true]) for (const c of CLASSES) { const p = palette(c.id, undefined, tone, strong); expect(contrast(p.cut, p.tint), `${c.id} ${tone} ${strong}`).toBeGreaterThanOrEqual(strong ? 9 : 6); }
   });
   it.each(['light', 'dark'] as const)('is easy to read, but not harsh, in %s mode', (tone) => {
     for (const strong of [false, true]) for (const [c, s] of [...styles, ['app', undefined] as const]) {

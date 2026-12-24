@@ -15,7 +15,7 @@ export function NewHero() {
   const [name, setName] = useState('');
   const def = cls ? getClass(cls) : undefined;
   const lvl = Math.min(level, def?.maxLevel ?? 20);
-  // A player's own characters carry their real name. A GM fills in the name of the player.
+  // A player's own characters carry the name of the player. A GM fills in the name of the player.
   const me = getProfile(), player = me?.role === 'pc' ? me.name : '';
   const quick = () => {
     const c = { ...quickHero(cls, sub, lvl, race || undefined, name), player };

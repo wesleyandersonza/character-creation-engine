@@ -1,11 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { drawIcon } from '../theme/icons';
+import { themeFor } from '../theme';
+import { crestUrl } from '../theme/icons';
 import { x } from './explain';
 import { Frame } from './frame';
 import { rollD20, rollDice, die, type Roll } from '../rules/dice';
 import { getSubclass } from '../rules/classes';
 import { useRoom } from '../app/room';
-import { getSettings } from '../app/store';
+import { getSettings, useStore } from '../app/store';
 import { DiceTray } from '../dice/DiceTray';
 import { looksOf } from '../dice/looks';
 import { nameOf, TOTAL, type Thrown } from '../dice/plan';
@@ -66,7 +67,8 @@ export const showRoll = (roll: Roll, after?: () => void, type = '') => put({ rol
 
 // ---- Pictures ----
 export function Icon({ cls, sub, size = 48, label }: { cls: string; sub?: string; size?: number | string; label?: string }) {
-  return <svg className="icon" viewBox="0 0 64 64" width={size} height={size} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} dangerouslySetInnerHTML={{ __html: drawIcon(cls, getSubclass(cls, sub)?.id, 'var(--accent-ink)', 'var(--second)') }} />;
+  const look = useStore((s) => s.settings), id = getSubclass(cls, sub)?.id;
+  return <img className="icon" src={crestUrl(cls, id, themeFor(cls, id, look).pal, typeof size === 'number' && size >= 84 ? 'fine' : 'small')} width={size} height={size} alt={label ?? ''} draggable={false} decoding="async" />;
 }
 const UI: Record<string, string> = {
   dice: 'M12 1.8L21 7V17L12 22.2L3 17V7ZM12 6.6L7 14.8H17ZM12 6.6V2.4M7 14.8L3.4 16.8M17 14.8L20.6 16.8',

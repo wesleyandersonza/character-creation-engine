@@ -10,7 +10,7 @@ export interface Settings {
 export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style', dice: true };
 
 const ENTRY = 'csm5e:entry:', SETTINGS = 'csm5e:settings', PROFILE = 'csm5e:profile';
-/** The real name of the person who uses this device, and what they do at the table. */
+/** The name of the person who uses this device, and what they do at the table. */
 export interface Profile { name: string; role: 'gm' | 'pc' }
 interface State { entries: Entry[]; settings: Settings; profile: Profile | null; problem: string }
 

@@ -141,7 +141,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .card-open { flex: 1; min-width: 0; display: flex; gap: .9rem; align-items: center; text-align: left; background: transparent; border: 0; padding: .3rem; color: inherit; min-height: 5rem; }
 .card-text { display: grid; min-width: 0; line-height: 1.35; } .card-name { font-size: 1.35rem; } .card > .btn { flex: none; flex-direction: column; gap: 0; font-weight: 400; font-size: .95rem; background: transparent; border-color: var(--hair); padding-inline: .5rem; }
 .card-pic { width: 4.5rem; height: 4.5rem; object-fit: cover; border: 1.5px solid var(--accent-line); border-radius: 6px; flex: none; }
-.icon { flex: none; }
+.icon { flex: none; object-fit: contain; }
 footer { margin-top: 2.5rem; }
 
 /* Pictures to choose from */

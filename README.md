@@ -30,7 +30,7 @@ At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc w
 - **Look up** is at the top of every page. It is a quick reference with guides for new players, rules, classes, races, conditions, skills, items, spells, backgrounds and feats.
 - You never need to drag, hold or type in order to play. Every button is at least 48 pixels wide and high, and you can make the buttons larger in the settings.
 - The Undo button takes back your last changes.
-- Each class has its own border, shapes, colours and heading font. Each subclass has its own icon, colour and small sign in the border. The app draws each border for the exact size of its box, so the pattern has no gaps.
+- Each class has its own border, shapes, colours and heading font. Each subclass has its own icon and small sign in the border. The icons look like old woodcuts: they have one fill colour and one outline colour, and the shadows are made of cut lines. The app draws each border for the exact size of its box, so the pattern has no gaps.
 - The sheets are calm and neutral. Each class has one highlight colour, and it marks the parts that belong together: the border, the lines under the headings, the open tab and the main buttons. The text has enough contrast to read easily, but it is never pure black on white.
 - The pages fit phones, tablets and computers. The layout also follows the size of the text, so a tablet with very large text gets the simple layout of a phone.
 - The settings change the text size, the contrast, the background, the heading font and the side of the tools.

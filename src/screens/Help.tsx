@@ -16,7 +16,7 @@ export function Help() {
       </Panel>
       <Panel title="How to use the app" tip="Choose a line to open it.">
         <Fold title={<b>Your name and your role</b>}>
-          <p>The app asks for your real name and your role once. The role is Game Master (GM) or Player Character (PC). To change them, open Settings and use the part “You”.</p>
+          <p>The app asks for your name and your role once. The role is Game Master (GM) or Player Character (PC). To change them, open Settings and use the part “You”.</p>
           <p>You can also choose “Camp” at the top of the page with all characters, and then choose the other tent. Your characters stay the same.</p>
           <p>At the camp, choose an open tent again to hear the next line of the owl or the orc. When the camp moves, press any key or choose the picture to continue at once.</p>
         </Fold>

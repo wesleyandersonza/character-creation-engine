@@ -4,12 +4,12 @@ import { DEFAULTS, setProfile, setSettings, useStore, type Profile } from '../ap
 import { ROLES } from '../ui/camp';
 import { Btn, Field, Panel, Pick, Stepper, Toggle } from '../ui/kit';
 
-/** The real name and the role of the person. An empty name is not saved, so the app always knows what to call them. */
+/** The name and the role of the person. An empty name is not saved, so the app always knows what to call them. */
 function You({ me }: { me: Profile }) {
   const [name, setName] = useState(me.name);
   return (
     <Panel title="You" tip="The app greets you with this name. Your role decides what the first page shows. Your characters stay the same.">
-      <Field label="Your real name" value={name} set={(v) => { setName(v); if (v.trim()) setProfile({ ...me, name: v.trim().slice(0, 60) }); }} />
+      <Field label="What should I call you?" value={name} set={(v) => { setName(v); if (v.trim()) setProfile({ ...me, name: v.trim().slice(0, 60) }); }} />
       {!name.trim() && <p className="error" role="alert">Enter a name. Until then, the app calls you {me.name}.</p>}
       <Pick label="Your role" value={me.role} set={(role) => setProfile({ ...me, role })} options={(['gm', 'pc'] as const).map((r) => ({ value: r, label: ROLES[r] }))} />
     </Panel>

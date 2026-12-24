@@ -29,7 +29,7 @@ const Scroll = ({ gone }: { gone: boolean }) => (
 const WAIT = 40_000, WAIT_AGAIN = 180_000, NOON_TIME = 13_000;
 
 /**
- * The first screen. It shows only the two tents. After a choice, it says what the role does and asks for the person's real name.
+ * The first screen. It shows only the two tents. After a choice, it says what the role does and asks what to call the person.
  * When a person comes back, their character walks to the empty place at the fire and builds the camp again.
  */
 export function Welcome() {
@@ -91,7 +91,7 @@ export function Welcome() {
               <div className="role-about"><h2><RoleName r={role} /></h2><p>{ABOUT[role].text}</p></div>
               <div className="role-form">
                 <div className="field">
-                  <label htmlFor="me">What is your real name?</label>
+                  <label htmlFor="me">What should I call you?</label>
                   <input id="me" ref={input} value={name} maxLength={60} autoComplete="given-name" aria-describedby={missing ? 'me-e' : undefined} aria-invalid={missing || undefined} onChange={(e) => { setName(e.target.value); setMissing(false); }} />
                   {missing && <p id="me-e" className="error" role="alert">Enter your name first.</p>}
                 </div>

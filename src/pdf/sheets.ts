@@ -14,7 +14,7 @@ const nice = (s: string) => s.replace(/([+-])(\d+)$/, ' $1 $2');
 const conditionNames = (ids: string[]) => ids.map((i) => CONDITIONS.find((c) => c.id === i)?.name ?? i).join(', ');
 
 function header(s: Sheet, x: number, y: number, w: number, label: string, name: string, second: [string, string]) {
-  if (s.icon) s.page.drawImage(s.icon, { x, y: 841.89 - y - 44, width: 44, height: 44 });
+  if (s.icon) s.page.drawImage(s.icon, { x: x - 1, y: 841.89 - y - 46, width: 46, height: 49.68 });
   const left = x + (s.icon ? 54 : 0), room = w - (left - x);
   s.labelled(label, name, left, y, room * 0.62 - 8, 26, { size: 17 });
   s.labelled(second[0], second[1], left + room * 0.62, y, room * 0.38, 26, { size: 13 });

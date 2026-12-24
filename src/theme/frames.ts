@@ -3,7 +3,7 @@
  * A border is not made of tiles. It is drawn for the exact size of its box: every rail, stem and edge is one unbroken line from corner
  * to corner, and the ornaments are spaced so that a whole number of them fits on both sides of the middle.
  */
-import { drawIcon } from './icons';
+import { cornerIcon } from './icons';
 import type { Palette, Ramp } from './palette';
 import { at, box, disc, graph, Pen, star, type Matrix, type Paint, type Shade, type Shape } from './draw';
 
@@ -363,7 +363,7 @@ export function frameSvg(classId: string, sub: string | undefined, pal: Palette,
   };
   const path = (s: Shape) => `<path d="${s.d}" fill="${fill(s.fill)}"${s.even ? ' fill-rule="evenodd"' : ''}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.w}"` : ''}${s.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}${s.o !== undefined ? ` opacity="${s.o}"` : ''}/>`;
   let out = f.groups.map((g) => (g.shapes.length ? `<g transform="matrix(${g.at.join(' ')})">${g.shapes.map(path).join('')}</g>` : '')).join('');
-  const r = f.seatSize, icon = f.seats.length ? drawIcon(classId, sub, pal.accentInk, pal.second) : '';
+  const r = f.seatSize, icon = f.seats.length ? cornerIcon(classId, sub, pal) : '';
   for (const [x, y] of f.seats) out += `<g transform="translate(${x - r} ${y - r}) scale(${(r * 2) / 64})">${icon}</g>`;
   return `<defs>${defs}</defs><g transform="scale(${k})">${out}</g>`;
 }

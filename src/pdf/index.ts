@@ -14,7 +14,7 @@ import germania from '@fontsource/germania-one/files/germania-one-latin-400-norm
 import gotisch from '@fontsource/grenze-gotisch/files/grenze-gotisch-latin-700-normal.woff?url';
 import trade from '@fontsource/trade-winds/files/trade-winds-latin-400-normal.woff?url';
 import type { Entry } from '../rules/character';
-import { drawIcon } from '../theme/icons';
+import { cornerIcon, crest } from '../theme/icons';
 import { palette } from '../theme/palette';
 import type { Assets } from './kit';
 import { heroPdf, npcPdf } from './sheets';
@@ -34,8 +34,8 @@ async function paint(src: string, max: number, type: 'image/png' | 'image/jpeg')
 export async function makePdf(e: Entry, long: boolean, plainHeads: boolean): Promise<Blob> {
   const [cls, sub] = e.kind === 'hero' ? [e.classes[0].id, e.classes[0].sub] : (e.style || 'warrior').split('/');
   const pal = palette(cls, sub, 'light');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 64 64">${drawIcon(cls, sub, pal.accentInk, pal.second)}</svg>`;
-  const [body, bold, head, icon, portrait] = await Promise.all([bytes(bodyUrl), bytes(boldUrl), bytes(plainHeads ? boldUrl : HEADS[cls] ?? germania), paint(`data:image/svg+xml,${encodeURIComponent(svg)}`, 320, 'image/png'), e.portrait ? paint(e.portrait, 420, 'image/jpeg') : undefined]);
-  const assets: Assets = { body, bold, head, icon, portrait };
+  const url = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`, corner = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${cornerIcon(cls, sub, pal)}</svg>`;
+  const [body, bold, head, icon, mark, portrait] = await Promise.all([bytes(bodyUrl), bytes(boldUrl), bytes(plainHeads ? boldUrl : HEADS[cls] ?? germania), paint(url(crest(cls, sub, pal, 'fine')), 720, 'image/png'), paint(url(corner), 220, 'image/png'), e.portrait ? paint(e.portrait, 420, 'image/jpeg') : undefined]);
+  const assets: Assets = { body, bold, head, icon, mark, portrait };
   return new Blob([(e.kind === 'hero' ? await heroPdf(e, assets, long) : await npcPdf(e, assets)) as BlobPart], { type: 'application/pdf' });
 }

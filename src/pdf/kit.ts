@@ -9,7 +9,7 @@ import { drawFrame, PIPS, type FrameKind } from '../theme/frames';
 import type { Palette } from '../theme/palette';
 
 /** Font files (woff) and pictures that the browser prepares. */
-export interface Assets { body: Uint8Array; bold: Uint8Array; head: Uint8Array; icon?: Uint8Array; portrait?: Uint8Array }
+export interface Assets { body: Uint8Array; bold: Uint8Array; head: Uint8Array; icon?: Uint8Array; mark?: Uint8Array; portrait?: Uint8Array }
 export interface Look { pal: Palette; cls: string }
 /** The library paints a white box if these are left out. */
 const CLEAR = { backgroundColor: undefined, borderColor: undefined, borderWidth: 0 };
@@ -45,7 +45,7 @@ export class Sheet {
   private names = new Set<string>();
   private shades = 0; private states = new Map<string, string>();
   private known!: Set<number>;
-  private constructor(readonly doc: PDFDocument, readonly look: Look, readonly body: PDFFont, readonly bold: PDFFont, readonly head: PDFFont, readonly type: PDFFont, readonly icon?: PDFImage, readonly portrait?: PDFImage) { this.known = new Set(type.getCharacterSet()); }
+  private constructor(readonly doc: PDFDocument, readonly look: Look, readonly body: PDFFont, readonly bold: PDFFont, readonly head: PDFFont, readonly type: PDFFont, readonly icon?: PDFImage, readonly mark?: PDFImage, readonly portrait?: PDFImage) { this.known = new Set(type.getCharacterSet()); }
 
   static async open(look: Look, a: Assets, title: string): Promise<Sheet> {
     const doc = await PDFDocument.create();
@@ -53,7 +53,7 @@ export class Sheet {
     doc.setTitle(title, { showInWindowTitleBar: true }); doc.setLanguage('en-GB'); doc.setCreator('Azeroth Character Sheets'); doc.setProducer('Azeroth Character Sheets');
     const [body, bold, head] = await Promise.all([a.body, a.bold, a.head].map(async (f) => doc.embedFont(await unwoff(f))));
     const picture = async (b?: Uint8Array) => { if (!b) return undefined; try { return b[0] === 0x89 ? await doc.embedPng(b) : await doc.embedJpg(b); } catch { return undefined; } };
-    return new Sheet(doc, look, body, bold, head, await doc.embedFont(StandardFonts.Helvetica), await picture(a.icon), await picture(a.portrait));
+    return new Sheet(doc, look, body, bold, head, await doc.embedFont(StandardFonts.Helvetica), await picture(a.icon), await picture(a.mark), await picture(a.portrait));
   }
   /** Starts a new page with a border, and gives back the space inside it. */
   start(kind: FrameKind): { x: number; y: number; w: number; bottom: number } {
@@ -62,7 +62,7 @@ export class Sheet {
     const f = drawFrame(this.look.cls, this.look.pal, kind, (W - 2 * m) / k, (H - 2 * m) / k);
     // The first group is the coloured paper. A printed page stays white.
     for (const g of f.groups.slice(1)) this.shapes(g.shapes, g.at, [k, 0, 0, -k, m, H - m]);
-    if (this.icon) for (const [x, y] of f.seats) { const r = f.seatSize * k; this.page.drawImage(this.icon, { x: m + x * k - r, y: H - m - y * k - r, width: 2 * r, height: 2 * r }); }
+    if (this.mark) for (const [x, y] of f.seats) { const r = f.seatSize * k; this.page.drawImage(this.mark, { x: m + x * k - r, y: H - m - y * k - r, width: 2 * r, height: 2 * r }); }
     const pad = m + band + (kind === 'main' ? 7 : 8);
     return { x: pad, y: pad, w: W - 2 * pad, bottom: H - pad };
   }

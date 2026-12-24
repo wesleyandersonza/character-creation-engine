@@ -32,23 +32,23 @@ function fit(c: Lch, on: string[], ratio: number, dir: 1 | -1): string {
   return dir > 0 ? '#ffffff' : '#000000';
 }
 
-/** "hi" is the highlight of the class. "warm" is the hue of the quiet material of the border, such as pale wood, stone or silver. */
-interface ClassTone { hi: Lch; quiet: number }
+/** "hi" is the highlight of the class. "quiet" is the hue of the quiet material of the border, such as pale wood, stone or silver. "cut" is the hue of the outlines of the icon, where the highlight would make a muddy dark colour. */
+interface ClassTone { hi: Lch; quiet: number; cut?: number }
 export const CLASS_TONE: Record<string, ClassTone> = {
   // The pages that do not belong to a class, such as the list of characters
   app: { hi: [0.85, 0.05, 275], quiet: 275 },
-  druid: { hi: [0.85, 0.08, 148], quiet: 80 },
-  hunter: { hi: [0.86, 0.075, 66], quiet: 75 },
+  druid: { hi: [0.85, 0.08, 148], quiet: 80, cut: 158 },
+  hunter: { hi: [0.86, 0.075, 66], quiet: 75, cut: 48 },
   mage: { hi: [0.83, 0.075, 283], quiet: 275 },
-  monk: { hi: [0.86, 0.068, 178], quiet: 120 },
-  paladin: { hi: [0.88, 0.085, 92], quiet: 90 },
+  monk: { hi: [0.86, 0.068, 178], quiet: 120, cut: 190 },
+  paladin: { hi: [0.88, 0.085, 92], quiet: 90, cut: 58 },
   priest: { hi: [0.86, 0.06, 342], quiet: 60 },
   rogue: { hi: [0.81, 0.065, 8], quiet: 300 },
   shaman: { hi: [0.84, 0.068, 222], quiet: 65 },
   warlock: { hi: [0.82, 0.08, 312], quiet: 320 },
-  warrior: { hi: [0.84, 0.075, 36], quiet: 250 },
+  warrior: { hi: [0.84, 0.075, 36], quiet: 250, cut: 22 },
   deathknight: { hi: [0.82, 0.045, 248], quiet: 240 },
-  demonhunter: { hi: [0.87, 0.095, 124], quiet: 300 },
+  demonhunter: { hi: [0.87, 0.095, 124], quiet: 300, cut: 156 },
 };
 interface SubTone { accent: Lch; hue?: number; pip: string }
 const s = (L: number, C: number, H: number, pip: string, extra: Partial<SubTone> = {}): SubTone => ({ accent: [L, C, H], pip, ...extra });
@@ -76,8 +76,10 @@ export interface Palette {
   /** The highlight: a filled shape and the text on it, a strong step for text and icons, a middle step for bars and edges, and a very light step for chosen things. */
   accent: string; onAccent: string; accentInk: string; accentLine: string; accentSoft: string;
   good: string; onGood: string; goodInk: string; bad: string; onBad: string; badInk: string;
-  /** The second colour of the icon and the small sign belong to the subclass. */
-  second: string; pip: string;
+  /** The two colours of the icon, which looks like a woodcut: the outline colour and the fill colour. */
+  cut: string; tint: string;
+  /** The small sign belongs to the subclass. */
+  pip: string;
   art: { m: Ramp; n: Ramp; a: Ramp; edge: string };
 }
 export const styleKey = (classId: string, sub?: string) => (sub && SUB_TONE[`${classId}/${sub}`] ? `${classId}/${sub}` : classId);
@@ -102,7 +104,7 @@ export function palette(classId: string, sub: string | undefined, tone: Tone, st
     shade: light ? `rgb(${rgbOf(grey(0.45, 0.02))} / .18)` : 'rgb(0 0 0 / .28)', veil: light ? `rgb(${rgbOf(grey(0.42, 0.02))} / .5)` : 'rgb(0 0 0 / .5)',
     accent, onAccent, accentInk, accentLine: fit([light ? 0.72 : 0.7, C * 1.2, H], grounds, strong ? 6 : 3.05, dir), accentSoft: light ? hex([0.965, C * 0.22, H]) : hex([strong ? 0.28 : 0.42, C * 0.45, H]),
     good, onGood, goodInk: fit([light ? 0.54 : 0.84, 0.09, 152], grounds, 4.6, dir), bad, onBad, badInk: fit([light ? 0.55 : 0.82, 0.12, 20], grounds, 4.6, dir),
-    second: fit([light ? 0.62 : 0.8, Math.min(0.12, sc * 0.75), sh], [panel, field], 3.05, dir), pip: st?.pip ?? 'dot',
+    cut: hex([strong ? 0.24 : light ? 0.36 : 0.25, Math.min(light ? 0.065 : 0.05, C * 0.8), c.cut ?? H]), tint: hex(strong ? [0.95, C * 0.45, H] : [c.hi[0] + (light ? 0.035 : 0.01), C * 0.85, H]), pip: st?.pip ?? 'dot',
     art: { m: ramp(0.86, 0.011, c.quiet), n: ramp(c.hi[0] - 0.02, C, H), a: ramp(0.76, Math.min(0.1, sc * 0.65), sh), edge: hex(light ? [0.58, 0.016, c.quiet] : [0.24, 0.015, c.quiet]) },
   };
 }
