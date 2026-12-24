@@ -31,7 +31,7 @@ GitHub can host the app free of charge with GitHub Pages. You need to switch thi
 
 1. Open the repository on GitHub and choose **Settings**.
 2. In the menu, choose **Pages**.
-3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**. Do not use **Deploy from a branch**, because it publishes the source files and the page stays blank.
 4. Open the **Actions** tab, choose **Test and publish**, and then choose **Run workflow**.
 
 After a few minutes, the app is at `https://wesleyandersonza.github.io/character-sheet-manager-5e/`. Every later change to the `main` branch is tested and then published.
