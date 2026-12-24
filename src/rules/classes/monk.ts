@@ -1,0 +1,77 @@
+import type { ClassDef } from '../types';
+import { f, step, steps } from '../helpers';
+
+export const monk: ClassDef = {
+  id: 'monk', name: 'Monk', page: 64, hitDie: 8, maxLevel: 20,
+  blurb: 'A martial artist who turns inner energy, called chi, into speed and power.',
+  playstyle: 'You move quickly and hit often with your hands or simple weapons. You spend chi points for extra attacks, defence or healing.',
+  quick: ['dex', 'wis', 'con', 'str', 'cha', 'int'],
+  saves: ['str', 'dex'], armor: ['Light armour'], weapons: ['Simple weapons', 'Shortswords'], tools: ['One artisan’s tool or musical instrument of your choice'],
+  skills: { choose: 2, from: ['acrobatics', 'athletics', 'history', 'insight', 'religion', 'stealth'] },
+  requires: { all: { dex: 13, wis: 13 }, text: 'Dexterity 13 and Wisdom 13' },
+  multiProfs: ['Light armour', 'Simple weapons', 'Shortswords'],
+  equipment: ['A shortsword, or any simple weapon', 'A dungeoneer’s pack, or an explorer’s pack'],
+  kit: ['shortsword', 'explorers-pack'],
+  subclassLevel: 3, subclassWord: 'Monastic tradition', asi: [4, 8, 12, 16, 19],
+  resources: [{
+    id: 'chi', name: 'Chi points', reset: 'short',
+    text: 'Points that power your monk abilities. You get them all back after a short or long rest, if you meditate for 30 minutes of that rest.',
+    max: (c) => (c.level < 2 ? 0 : c.level),
+  }],
+  columns: [{ name: 'Martial arts die', text: 'You can roll this die for damage with your unarmed strikes and monk weapons.', value: step({ 1: '1d4', 5: '1d6', 11: '1d8', 17: '1d10' }, '') }],
+  choices: [],
+  features: [
+    f(1, 66, 'Unarmored Defense', 'passive', 'While you wear no armour and hold no shield, your Armour Class is 10 + your Dexterity modifier + your Wisdom modifier.', { fx: { unarmoredAC: { calc: (c) => 10 + c.mod.dex + c.mod.wis, text: '10 + Dexterity + Wisdom (Unarmored Defense)', shield: false } } }),
+    f(1, 66, 'Martial Arts', 'bonus', 'You can use Dexterity in place of Strength for unarmed strikes and monk weapons. Monk weapons are shortswords and simple melee weapons that are not heavy or two-handed. When you take the Attack action with one of these, you can make one unarmed strike as a bonus action. This does not work while you hold a shield or wear mail or plate armour.'),
+    f(2, 66, 'Chi', 'special', 'You spend chi points to use special abilities. When an ability asks for a saving throw, the difficulty is 8 + your proficiency bonus + your Wisdom modifier.'),
+    f(2, 66, 'Fists of Fury', 'bonus', 'Straight after you take the Attack action, you make two unarmed strikes.', { cost: '1 chi point' }),
+    f(2, 66, 'Elusive Dance', 'bonus', 'You take the Dodge action as a bonus action. Attacks against you have disadvantage until your next turn.', { cost: '1 chi point' }),
+    f(2, 66, 'Step of the Wind', 'bonus', 'You take the Disengage or Dash action as a bonus action. Your jump distance is doubled for the turn.', { cost: '1 chi point' }),
+    f(2, 66, 'Effuse', 'bonus', 'You touch a creature and it regains 1d4 + 1 hit points for each chi point that you spend. The most you can heal is 4d4 + 4.', { cost: '1 to 4 chi points' }),
+    f(2, 66, 'Unarmored Movement', 'passive', 'You move faster while you wear no armour and hold no shield. The bonus is 10 feet at level 2, and it grows to 30 feet at level 18.', { fx: { speedNoArmor: (c) => steps({ 2: 10, 6: 15, 10: 20, 14: 25, 18: 30 })(c.level) } }),
+    f(3, 66, 'Roll', 'bonus', 'You tumble 10 feet in a straight line without using your movement. Opportunity attacks against you have disadvantage while you do so. You cannot roll again until you spend a turn without moving. You must not be wearing armour or holding a shield.'),
+    f(5, 66, 'Extra Attack', 'passive', 'You attack twice when you take the Attack action.', { fx: { attacks: 2 } }),
+    f(5, 66, 'Stunning Palm', 'special', 'Once each turn, when you hit a creature with a melee weapon attack, it makes a Constitution saving throw. On a failure it is stunned until the end of your next turn.', { cost: '1 chi point' }),
+    f(6, 66, 'Chi-Empowered Strikes', 'passive', 'Your unarmed strikes count as magical. This helps you to hurt creatures that resist ordinary attacks.'),
+    f(7, 66, 'Evasion', 'passive', 'When a Dexterity saving throw would halve damage, you take no damage on a success and half damage on a failure.'),
+    f(7, 67, 'Detox', 'action', 'You end one effect that is making you charmed or frightened.'),
+    f(10, 67, 'Mystic Vitality', 'passive', 'You are immune to disease and poison.', { fx: { resist: ['Immune to poison and disease'] } }),
+    f(13, 67, 'Transcendence', 'action', 'You leave a jade image of yourself in your space for 1 minute. While you are within 60 feet of it, you can teleport to it as a bonus action. From level 18, the image lasts for 1 hour and works from up to 1 mile away.', { cost: '1 chi point' }),
+    f(14, 67, 'Zen Focus', 'passive', 'You are proficient in all saving throws. When you fail a saving throw, you can spend 1 chi point to roll again. You must use the new roll.', { fx: { saves: ['str', 'dex', 'con', 'int', 'wis', 'cha'] } }),
+    f(15, 67, 'Timeless Body', 'passive', 'Old age does not weaken you, and magic cannot age you. You no longer need food or water.'),
+    f(20, 67, 'Inner Self', 'passive', 'When you roll initiative and have no chi points left, you regain 4 chi points.'),
+  ],
+  subclasses: [
+    {
+      id: 'brewmaster', name: 'Brewmaster', page: 67,
+      blurb: 'Sways, staggers and shrugs off blows that should be deadly.',
+      features: [
+        f(3, 67, 'Bonus Proficiency', 'passive', 'You are proficient with brewer’s supplies.', { fx: { profs: ['Brewer’s supplies'] } }),
+        f(3, 67, 'Stagger', 'reaction', 'When you take damage from an attack, you take half of it. This does not work against psychic damage.', { uses: { max: 2, reset: 'short' } }),
+        f(6, 67, 'Elusive Brawler', 'reaction', 'When you are prone, you can stand up with only 5 feet of movement. When a creature misses you with a melee attack, you can spend 1 chi point to make that attack hit another creature that you can see within 5 feet of you.', { cost: '1 chi point to redirect an attack' }),
+        f(11, 68, 'Black Ox Brew', 'special', 'When you have disadvantage on an ability check, attack roll or saving throw, you can cancel the disadvantage for that roll.', { cost: '2 chi points' }),
+        f(17, 68, 'High Tolerance', 'passive', 'When you use Stagger, you take no damage from the attack at all, except psychic damage.'),
+      ],
+    },
+    {
+      id: 'mistweaver', name: 'Mistweaver', page: 68,
+      blurb: 'Heals allies with streams of calming mist.',
+      features: [
+        f(3, 68, 'Soothing Mist', 'action', 'You have a pool of healing equal to 10 times your monk level. Choose a creature within 30 feet and restore any amount from the pool. You can also spend 5 points from the pool to cure one disease or poison. This does not work on constructs.', { uses: { max: (c) => c.level * 10, reset: 'long', pool: true } }),
+        f(6, 68, 'Mistwalk', 'action', 'You teleport up to 60 feet to an empty space that you can see. You can use Soothing Mist from your new position as part of the same action.', { cost: '1 chi point' }),
+        f(11, 68, 'Reawaken', 'action', 'You cast revivify without material components. This spell returns a creature that died in the last minute to life.', { cost: '4 chi points', uses: { max: 1, reset: 'long' } }),
+        f(17, 68, 'Statue of the Jade Serpent', 'action', 'You create a jade statue within 30 feet for 1 minute. It has hit points equal to twice your monk level. When you use Soothing Mist, a second creature within 60 feet of the statue regains half of that amount.', { cost: '3 chi points' }),
+      ],
+    },
+    {
+      id: 'windwalker', name: 'Windwalker', page: 68,
+      blurb: 'Masters quick, graceful attacks that few can follow.',
+      features: [
+        f(3, 68, 'Winds Technique', 'special', 'When you hit a creature with Fists of Fury, choose one effect. It makes a Dexterity saving throw or falls prone. Or it makes a Strength saving throw or is pushed up to 15 feet. Or it cannot take reactions until the end of your next turn.'),
+        f(6, 68, 'Windwalking', 'action', 'You cast haste on yourself without material components. In addition, when you fall, you can use your reaction to reduce the damage by twice your monk level.', { cost: '4 chi points' }),
+        f(11, 68, 'Unpredictable Strikes', 'reaction', 'When you make an opportunity attack, you can use Fists of Fury against the target in place of a single attack.', { cost: '1 chi point' }),
+        f(17, 68, 'Touch of Death', 'special', 'When you hit with an unarmed strike, the target makes a Constitution saving throw. It takes 7d8 + 20 psychic damage on a failure, or half as much on a success.', { cost: '3 chi points', uses: { max: 1, reset: 'long' } }),
+      ],
+    },
+  ],
+};

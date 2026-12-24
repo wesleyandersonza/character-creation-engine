@@ -1,0 +1,127 @@
+Acid Splash|You throw a bubble of acid at one creature, or at two creatures that are within 5 feet of each other. A target that fails its save takes acid damage.
+Chill Touch|A ghostly hand grabs one creature. On a hit it takes necrotic damage and cannot regain hit points until your next turn starts. An undead target also has disadvantage on attacks against you until your next turn ends.
+Dancing Lights|You make up to four floating lights that each shed dim light for 10 feet. You can move them up to 60 feet as a bonus action.
+Druidcraft|You create a small natural effect, such as a sign of tomorrow's weather, an opening flower, a harmless smell or a small flame lit or put out.
+Eldritch Blast|You fire a beam of crackling energy at one creature. You fire more beams at higher levels, and you roll a separate attack for each beam.
+Fire Bolt|You throw a small bolt of fire at a creature or object. On a hit it deals fire damage. It also sets fire to loose objects that can burn.
+Guidance|You touch a willing creature. Once before the spell ends, it can roll a d4 and add the result to one ability check. It can roll before or after the check.
+Light|You touch an object and it sheds bright light for 20 feet and dim light for 20 feet more. An unwilling creature that holds the object can avoid the spell with a Dexterity save.
+Mage Hand|You create a floating, ghostly hand that can move objects, open doors and carry up to 10 pounds. It cannot attack or use magic items.
+Mending|You repair one break or tear in an object, such as a broken chain link or a torn cloak. The damage must be no longer than 1 foot.
+Message|You point at a creature and whisper a message that only it hears. It can whisper a reply that only you hear.
+Minor Illusion|You create a sound or a still image of an object no larger than a 5-foot cube. A creature that uses its action to look closely can find out that it is false with an Investigation check.
+Poison Spray|You send a puff of poison gas at one creature you can see. It takes poison damage if it fails its save.
+Prestidigitation|You perform a small magic trick. You can make a harmless effect, light a candle, clean or dirty an object, change a flavour, mark a surface or make a trinket.
+Produce Flame|A flame appears in your hand and sheds light for 10 feet. It does not burn you. You can throw it at a creature within 30 feet to deal fire damage, which ends the spell.
+Ray of Frost|You fire a cold beam at one creature. On a hit it takes cold damage and its speed drops by 10 feet until your next turn starts.
+Resistance|You touch a willing creature. Once before the spell ends, it can roll a d4 and add the result to one saving throw. It can roll before or after the save.
+Sacred Flame|Radiant fire falls on one creature you can see. It takes radiant damage if it fails its save. Cover does not help the target with this save.
+Shillelagh|Your club or quarterstaff becomes magical. You use your spellcasting ability for its attack and damage rolls, and its damage die becomes a d8.
+Shocking Grasp|You shock a creature with your touch. You have advantage if it wears metal armour. On a hit it takes lightning damage and cannot take reactions until its next turn starts.
+Spare the Dying|You touch a living creature that has 0 hit points. It becomes stable, so it no longer makes death saving throws.
+Thaumaturgy|You create a small sign of supernatural power, such as a louder voice, flickering flames, a harmless tremor or a door that slams open.
+True Strike|You study one creature. On your next turn you have advantage on your first attack roll against it, as long as the spell has not ended.
+Vicious Mockery|You insult a creature that can hear you. If it fails its save, it takes psychic damage and has disadvantage on its next attack roll before the end of its next turn.
+Alarm|You guard a door, a window or an area up to a 20-foot cube. You are warned when a creature enters without your permission. The alarm is a sound or a silent signal in your mind.
+Animal Friendship|You convince a beast that you mean it no harm. If it fails its save, it is charmed for the duration. The spell fails if the beast has an Intelligence of 4 or more, or if you or your companions harm it.
+Bane|Up to three creatures you can see must save. A creature that fails rolls a d4 and subtracts the result from each attack roll and saving throw.
+Bless|You bless up to three creatures. Each of them rolls a d4 and adds the result to its attack rolls and saving throws.
+Burning Hands|Flames shoot from your fingers in a 15-foot cone. Each creature in the cone takes fire damage, or half as much on a successful save.
+Charm Person|You try to charm a humanoid. If it fails its save, it sees you as a friend until the spell ends or you or your companions harm it. It has advantage on the save if you are fighting it. It knows afterwards that you charmed it.
+Color Spray|A flash of bright colours blinds creatures in a 15-foot cone. Roll 6d10. The total is the number of hit points of creatures you can affect, starting with the creature that has the fewest.
+Command|You speak a one-word command to a creature, such as "drop", "flee" or "halt". If it fails its save, it follows the command on its next turn. The spell does not work on undead, or on a creature that does not understand you.
+Comprehend Languages|You understand the meaning of any spoken language you hear, and of any written language when you touch the page. You cannot speak or write the language.
+Create or Destroy Water|You create up to 10 gallons of clean water, or make rain in a 30-foot cube. You can instead destroy the same amount of water or clear fog.
+Cure Wounds|You touch a creature and it regains hit points. The spell does nothing for undead or constructs.
+Detect Evil and Good|You know if there is an aberration, celestial, elemental, fey, fiend or undead within 30 feet, and where it is. You also sense holy or unholy places and objects.
+Detect Magic|You sense magic within 30 feet. You can use your action to see a faint glow around a magical creature or object, and to learn its school of magic.
+Detect Poison and Disease|You sense poisons, poisonous creatures and diseases within 30 feet. You also learn what kind each one is.
+Disguise Self|You change how you look, including your clothes and equipment. You can seem 1 foot taller or shorter. The change is an illusion, so it fails if someone touches you.
+Divine Favor|Your weapon attacks deal an extra 1d4 radiant damage while the spell lasts.
+Entangle|Plants grow in a 20-foot square and make it difficult terrain. A creature in the area that fails its save is restrained. It can use its action to break free with a Strength check.
+Expeditious Retreat|You take the Dash action as part of casting this spell. You can then take the Dash action as a bonus action on each of your turns.
+Faerie Fire|Coloured light outlines creatures in a 20-foot cube that fail their save. Attacks against them have advantage, and they cannot benefit from being invisible.
+False Life|You gain temporary hit points equal to 1d4 + 4 for the duration.
+Feather Fall|Up to five falling creatures slow down to 60 feet each round. They land on their feet and take no damage from the fall.
+Find Familiar|You call a spirit that takes the form of a small animal, such as an owl, a cat or a rat. It obeys you, but it cannot attack. You can see through its eyes and deliver touch spells through it.
+Floating Disk|You create a floating disk that carries up to 500 pounds. It follows you and stays within 20 feet of you.
+Fog Cloud|You create a 20-foot-radius cloud of fog. The area is heavily obscured, so creatures cannot see through it.
+Goodberry|You create up to ten magic berries. Eating a berry takes an action and restores 1 hit point. One berry also gives enough food for a day.
+Grease|You cover a 10-foot square with slippery grease and make it difficult terrain. A creature that is standing in it, enters it or ends its turn there must save or fall prone.
+Guiding Bolt|A flash of light flies at one creature. On a hit it takes radiant damage, and the next attack roll against it before the end of your next turn has advantage.
+Healing Word|One creature you can see regains hit points when you speak a healing word. The spell does nothing for undead or constructs.
+Hellish Rebuke|You cast this when a creature damages you. Flames surround that creature. It takes fire damage, or half as much on a successful save.
+Heroism|You touch a willing creature. It cannot be frightened, and at the start of each of its turns it gains temporary hit points equal to your spellcasting ability modifier.
+Hideous Laughter|A creature that fails its save falls prone, laughs without control and is incapacitated. It repeats the save at the end of each of its turns and each time it takes damage. A creature with an Intelligence of 4 or less is not affected.
+Hunter's Mark|You mark one creature as your prey. Your weapon attacks deal an extra 1d6 damage to it, and you have advantage on Perception and Survival checks to find it. If it drops to 0 hit points, you can mark a new creature as a bonus action on a later turn.
+Identify|You touch a magic item and learn what it does, how to use it and how many charges it has. You can also learn which spells affect an object or creature.
+Illusory Script|You write a message that only the people you choose can read. Everyone else sees unreadable writing or a different message.
+Inflict Wounds|You touch a creature and harm it. On a hit it takes necrotic damage.
+Jump|You touch a creature. Its jump distance is multiplied by three until the spell ends.
+Longstrider|You touch a creature. Its speed increases by 10 feet until the spell ends.
+Mage Armor|You touch a willing creature that wears no armour. Its base Armour Class becomes 13 + its Dexterity modifier. The spell ends if it puts on armour.
+Magic Missile|You create three darts of force that always hit. Each dart deals 1d4 + 1 force damage. You can aim them at one creature or at several.
+Protection from Evil and Good|You touch a willing creature and protect it from aberrations, celestials, elementals, fey, fiends and undead. They have disadvantage on attacks against it and cannot charm, frighten or possess it.
+Purify Food and Drink|You remove poison and disease from all nonmagical food and drink in a 5-foot-radius sphere.
+Sanctuary|You protect a creature. An enemy must make a Wisdom save before it attacks the creature, or it must choose a new target or lose the attack. The spell ends if the protected creature attacks or casts a spell that affects an enemy.
+Shield|A barrier of force protects you. You gain +5 to your Armour Class until your next turn starts, including against the attack that triggered the spell. You also take no damage from magic missile.
+Shield of Faith|A shimmering field protects one creature. It gains +2 to its Armour Class for the duration.
+Silent Image|You create a moving image up to a 15-foot cube. It has no sound or smell. A creature that uses its action to look closely can find out that it is false with an Investigation check.
+Sleep|Roll 5d8. The total is the number of hit points of creatures you can put to sleep within 20 feet of a point. Start with the creature that has the fewest hit points. Damage or a shake wakes a sleeper.
+Speak with Animals|You can understand beasts and talk to them. Many beasts know little, but they can tell you about nearby places and creatures.
+Thunderwave|A wave of thunder bursts from you in a 15-foot cube. A creature that fails its save takes thunder damage and is pushed 10 feet away. On a success it takes half as much and is not pushed.
+Unseen Servant|You create an invisible servant that does simple tasks, such as cleaning, carrying or opening doors. It has 1 hit point and cannot attack.
+Acid Arrow|A green arrow flies at one creature. On a hit it deals 4d4 acid damage at once and 2d4 acid damage at the end of the target's next turn. On a miss it deals half of the first damage only.
+Aid|Choose up to three creatures. Their hit point maximum and current hit points each increase by 5 for the duration.
+Alter Self|You change your body. You can choose to breathe water and swim, change how you look, or grow natural weapons. You can use an action to change your choice.
+Animal Messenger|A Tiny beast carries a message of up to twenty-five words for you. You describe the place and the person, and the beast travels there.
+Arcane Lock|You lock a door, window, gate or chest with magic. You and people you choose can open it as normal. For everyone else, breaking it or picking the lock is harder: the DC rises by 10.
+Arcanist's Magic Aura|You hide the true magic of an object or creature. You can make it seem magical or not magical, or make a creature seem to be a different type to spells that detect such things.
+Augury|You ask a spiritual power about something you plan to do in the next 30 minutes. The DM answers with a sign: good results, bad results, both or neither.
+Barkskin|You touch a willing creature and its skin becomes like bark. Its Armour Class cannot be lower than 16.
+Blindness/Deafness|A creature that fails its save is blinded or deafened, as you choose. It repeats the save at the end of each of its turns.
+Blur|Your body becomes hard to see clearly. Attack rolls against you have disadvantage, unless the attacker does not rely on sight.
+Branding Smite|The next time you hit with a weapon, the attack deals an extra 2d6 radiant damage. The target glows, so it cannot be invisible until the spell ends.
+Calm Emotions|You calm strong feelings in humanoids in a 20-foot-radius sphere. You can stop the charmed and frightened conditions, or make hostile creatures indifferent to creatures you choose.
+Continual Flame|A flame as bright as a torch appears on an object you touch. It gives no heat and never goes out by itself.
+Darkness|Magical darkness fills a 15-foot-radius sphere. Darkvision cannot see through it, and nonmagical light cannot light it. You can cast it on an object that you then carry.
+Darkvision|You touch a willing creature and it can see in the dark for 60 feet.
+Detect Thoughts|You can read the surface thoughts of creatures near you. You can use your action to look deeper into one mind, and that creature makes a Wisdom save to resist.
+Enhance Ability|You touch a creature and choose one ability. It has advantage on checks with that ability. Some choices give more, such as 2d6 temporary hit points with the Constitution choice.
+Enlarge/Reduce|You make a creature or object larger or smaller. A larger creature deals 1d4 extra weapon damage and has advantage on Strength checks and saves. A smaller creature deals 1d4 less and has disadvantage on them.
+Enthrall|You speak in a way that holds attention. Creatures that fail their save have disadvantage on Perception checks to notice anyone other than you.
+Find Steed|You summon a spirit in the form of a loyal mount, such as a warhorse, a pony or an elk. It understands you, and you fight well together.
+Find Traps|You sense if there is a trap within range that you can see. You learn the general danger, but not the exact place.
+Flame Blade|You hold a blade of fire. You can use your action to make a melee spell attack with it that deals 3d6 fire damage. The blade sheds bright light for 10 feet.
+Flaming Sphere|You create a 5-foot ball of fire. A creature that ends its turn within 5 feet of it takes fire damage, or half on a successful save. You can roll the ball up to 30 feet as a bonus action.
+Gentle Repose|You touch a dead body and protect it from decay. It cannot become undead. The time also does not count against spells that return the dead to life.
+Gust of Wind|A strong wind blows from you in a line 60 feet long and 10 feet wide. A creature that starts its turn in the line must save or be pushed 15 feet away. Moving towards you costs double.
+Heat Metal|You make a metal object, such as a weapon or armour, burning hot. A creature that touches it takes 2d8 fire damage. You can repeat the damage as a bonus action. A holder that fails a save must drop the object if it can.
+Hold Person|A humanoid that fails its save is paralysed. It repeats the save at the end of each of its turns.
+Invisibility|You touch a creature and it becomes invisible, with everything it wears and carries. The spell ends if it attacks or casts a spell.
+Knock|You open one locked, stuck or barred object. A loud knock is heard for 300 feet.
+Lesser Restoration|You touch a creature and end one disease or one of these conditions: blinded, deafened, paralysed or poisoned.
+Levitate|One creature or object rises up to 20 feet and stays in the air. An unwilling creature can resist with a save. You can move it up or down by 20 feet as an action.
+Locate Animals or Plants|You name a kind of beast or plant and learn the direction and distance to the nearest one within 5 miles.
+Locate Object|You think of an object you know. You sense its direction if it is within 1,000 feet. Lead blocks the spell.
+Magic Mouth|You place a message of up to twenty-five words in an object. A mouth appears and speaks it when an event you describe takes place.
+Magic Weapon|You touch a nonmagical weapon. It becomes magical and gains +1 to attack and damage rolls.
+Mirror Image|Three copies of you appear. When a creature attacks you, a d20 roll decides if it hits a copy instead. A copy that is hit disappears.
+Misty Step|You teleport up to 30 feet to an empty space that you can see.
+Moonbeam|Pale light shines down in a cylinder with a 5-foot radius. A creature that enters it or starts its turn there takes radiant damage, or half on a successful save. You can move the beam 60 feet as an action.
+Pass Without Trace|You and chosen creatures within 30 feet of you gain +10 to Stealth checks. You leave no tracks.
+Prayer of Healing|Up to six creatures you can see regain hit points. The spell takes 10 minutes to cast, so use it between fights.
+Protection from Poison|You touch a creature and end one poison in it. It then has advantage on saves against poison and resistance to poison damage.
+Ray of Enfeeblement|A black beam weakens one creature. On a hit, it deals only half damage with weapon attacks that use Strength. It repeats a Constitution save at the end of each of its turns.
+Rope Trick|A rope rises into the air and leads to a hidden space that holds up to eight creatures. People outside cannot see or attack those inside.
+Scorching Ray|You create three rays of fire. Make a separate attack roll for each ray. Each hit deals 2d6 fire damage.
+See Invisibility|You can see invisible creatures and objects. You can also see into the Ethereal Plane.
+Shatter|A loud ringing noise bursts in a 10-foot-radius sphere. Creatures take thunder damage, or half on a successful save. Creatures made of stone, crystal or metal have disadvantage on the save.
+Silence|No sound can exist inside a 20-foot-radius sphere. Creatures inside are deafened, immune to thunder damage and unable to cast spells with spoken parts.
+Spider Climb|You touch a willing creature. It can climb on walls and ceilings with its hands free, and its climbing speed equals its walking speed.
+Spike Growth|Sharp thorns fill a 20-foot-radius area. It is difficult terrain. A creature takes 2d4 piercing damage for every 5 feet that it moves there.
+Spiritual Weapon|You create a floating weapon. When you cast the spell, and as a bonus action on later turns, you can move it 20 feet and make a melee spell attack. A hit deals 1d8 force damage plus your spellcasting modifier.
+Suggestion|You suggest a reasonable course of action in one or two sentences. A creature that fails its save follows it. The spell ends if you or your companions harm the creature.
+Warding Bond|You touch a willing creature. While it is within 60 feet of you, it has +1 to its Armour Class and saves, and resistance to all damage. You take the same amount of damage that it takes.
+Web|Sticky webs fill a 20-foot cube and make it difficult terrain. A creature that starts its turn there or enters must save or be restrained. The webs can burn.
+Zone of Truth|Creatures in a 15-foot-radius sphere that fail their save cannot tell a deliberate lie. You know who fails. They can still avoid a question.

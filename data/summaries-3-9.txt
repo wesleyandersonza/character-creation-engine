@@ -1,0 +1,192 @@
+Animate Dead|You turn a body or a pile of bones into a zombie or a skeleton that obeys you. You can command it as a bonus action. To keep control for longer than 24 hours, cast the spell on it again.
+Beacon of Hope|Chosen creatures have advantage on Wisdom saves and death saving throws. They also regain the maximum possible hit points from any healing.
+Bestow Curse|You touch a creature. If it fails its save, you choose a curse: disadvantage with one ability, disadvantage on attacks against you, possible loss of its action each turn, or 1d8 extra necrotic damage from your attacks and spells.
+Blink|At the end of each of your turns, roll a d20. On 11 or higher you vanish to the Ethereal Plane until your next turn starts, so most attacks cannot reach you.
+Call Lightning|A storm cloud appears above you. When you cast the spell, and with your action on later turns, lightning strikes a point under it. Creatures within 5 feet of the point take lightning damage, or half on a successful save.
+Clairvoyance|You create an invisible sensor in a place you know or can describe. You can see or hear through it as if you were there.
+Conjure Animals|You summon fey spirits in the form of beasts. You choose the number and strength, from one stronger beast to eight weak ones. They obey your spoken commands.
+Counterspell|You try to stop a creature that is casting a spell. A spell of 3rd level or lower fails. For a higher spell, make a check with your spellcasting ability against a DC of 10 + the spell's level.
+Create Food and Water|You create enough food and water to support fifteen humanoids or five horses for 24 hours.
+Daylight|A 60-foot-radius sphere of bright light spreads from a point or an object. It ends darkness made by spells of 3rd level or lower.
+Dispel Magic|You end spells of 3rd level or lower on one creature, object or effect. For each higher spell, make a check with your spellcasting ability against a DC of 10 + the spell's level.
+Fear|Creatures in a 30-foot cone that fail their save drop what they hold and become frightened. They must run away from you. They repeat the save when they cannot see you.
+Fireball|A ball of fire bursts in a 20-foot-radius sphere. Each creature takes fire damage, or half on a successful save. The fire goes around corners and lights objects that can burn.
+Fly|You touch a willing creature and it gains a flying speed of 60 feet. If the spell ends while it is in the air, it falls.
+Gaseous Form|You touch a willing creature and it turns into a cloud of mist. It flies 10 feet each turn, fits through small gaps and resists nonmagical damage. It cannot attack or cast spells.
+Glyph of Warding|You draw a hidden magical sign on a surface or object. When a trigger you describe happens, it explodes for 5d8 damage or casts a spell that you stored in it.
+Haste|A willing creature has double speed, +2 to its Armour Class, advantage on Dexterity saves and one extra limited action each turn. When the spell ends, it loses its next turn.
+Hypnotic Pattern|Moving colours fill a 30-foot cube. A creature that sees them and fails its save is charmed and incapacitated and cannot move. Damage or a shake from another creature wakes it.
+Lightning Bolt|Lightning shoots from you in a line 100 feet long and 5 feet wide. Each creature in the line takes lightning damage, or half on a successful save.
+Magic Circle|You create a 10-foot-radius circle against one type of creature, such as undead or fiends. Those creatures have trouble entering it and attacking people inside. You can also reverse it to trap them.
+Major Image|You create a moving image with sound, smell and temperature, up to a 20-foot cube. You can move it with your action. A close look can show that it is false.
+Mass Healing Word|Up to six creatures you can see regain hit points when you speak words of healing.
+Meld Into Stone|You step into a block of stone and hide inside it. You can hear outside sounds with difficulty, but you cannot see out.
+Nondetection|You hide a willing creature, a place or an object from divination magic. Magical sensors cannot see it.
+Phantom Steed|You create a horse-like mount with a speed of 100 feet. When the spell ends, the rider has 1 minute to get off.
+Plant Growth|Plants become thick and overgrown in a 100-foot radius, so each foot of movement costs 4 feet. You can instead cast it over 8 hours to improve crops for a year.
+Protection From Energy|You touch a willing creature. It gains resistance to one damage type: acid, cold, fire, lightning or thunder.
+Remove Curse|You touch a creature or object and end all curses on it. A cursed magic item stays cursed, but its owner can put it down.
+Revivify|You return a creature that died within the last minute to life with 1 hit point. The spell uses up diamonds worth 300 gp.
+Sending|You send a message of up to twenty-five words to a creature you know. It hears you at once and can answer. The distance does not matter.
+Sleet Storm|Freezing rain falls in a 40-foot-radius cylinder. The area is hard to see through and is slippery difficult terrain. Creatures can fall prone or lose concentration.
+Slow|Up to six creatures that fail their save have half speed, -2 to Armour Class and Dexterity saves, and no reactions. They can take an action or a bonus action, but not both.
+Speak with Dead|You ask a dead body up to five questions. It knows only what it knew in life. It does not have to tell the truth.
+Speak with Plants|You talk to plants within 30 feet and ask about events of the past day. You can also turn difficult terrain made by plants into normal ground, or the reverse.
+Spirit Guardians|Spirits fly around you in a 15-foot radius. Enemies move at half speed there. A creature that enters or starts its turn there takes 3d8 radiant or necrotic damage, or half on a successful save.
+Stinking Cloud|A cloud of sickening gas fills a 20-foot-radius sphere. A creature that starts its turn inside must save or spend its action being sick.
+Tiny Hut|A 10-foot-radius dome protects you and up to nine other creatures. Other creatures and spells cannot pass through it. It is a safe place to rest.
+Tongues|You touch a creature. It understands any spoken language, and any creature that knows a language understands it.
+Vampiric Touch|You touch a creature and drain its life. On a hit you deal 3d6 necrotic damage and regain half that amount. You can attack again with your action on later turns.
+Water Breathing|Up to ten willing creatures can breathe underwater. They can still breathe air.
+Water Walk|Up to ten willing creatures can walk on water, mud, snow and other liquids as if they were solid ground.
+Wind Wall|A wall of strong wind appears, up to 50 feet long. Creatures in it take bludgeoning damage, or half on a successful save. It stops arrows, fog and small flying creatures.
+Arcane Eye|You create an invisible, floating eye. You see through it, and you can move it 30 feet as an action.
+Banishment|A creature that fails its save is sent to another plane. If it comes from another plane and you concentrate for the full minute, it does not return.
+Black Tentacles|Black tentacles fill a 20-foot square. A creature that enters or starts its turn there must save or take 3d6 bludgeoning damage and be restrained.
+Blight|You drain the life from one creature. It takes necrotic damage, or half on a successful save. Plants suffer more from this spell. Undead and constructs are not affected.
+Compulsion|Creatures you choose that fail their save must move in a direction you point to. You choose the direction as a bonus action on each of your turns.
+Confusion|Creatures in a 10-foot-radius sphere that fail their save act at random. Each one rolls a d10 at the start of its turn to see what it does. It repeats the save at the end of each of its turns.
+Conjure Minor Elementals|You summon elementals. You choose the number and strength, from one stronger elemental to eight weak ones. They obey your spoken commands.
+Conjure Woodland Beings|You summon fey creatures. You choose the number and strength, from one stronger creature to eight weak ones. They obey your spoken commands.
+Control Water|You control water in an area up to a 100-foot cube. You can cause a flood, part the water, change its flow or make a whirlpool.
+Death Ward|You touch a creature. The first time it would drop to 0 hit points, it drops to 1 hit point instead and the spell ends.
+Dimension Door|You teleport up to 500 feet to a place you can see, picture or describe. You can bring one willing creature of your size or smaller.
+Divination|You ask a god or its servants one question about something that will happen within 7 days. The DM gives a truthful reply, which can be short or a riddle.
+Dominate Beast|A beast that fails its save is charmed and follows your commands. It repeats the save each time it takes damage.
+Fabricate|You turn raw material into a finished product of the same material. For example, you can turn trees into a wooden bridge.
+Faithful Hound|You create an invisible guard dog in one place. It barks when a creature comes near without the password, and it bites enemies for 4d8 piercing damage.
+Fire Shield|Flames surround you. You choose resistance to cold or to fire. A creature that hits you in melee takes 2d8 fire or cold damage.
+Freedom of Movement|You touch a willing creature. Difficult terrain does not slow it, and magic cannot reduce its speed, paralyse it or restrain it.
+Giant Insect|You turn small insects or spiders into giant ones that obey you, such as up to ten centipedes or one scorpion.
+Greater Invisibility|You or a creature you touch becomes invisible. The invisibility does not end when the creature attacks or casts a spell.
+Guardian of Faith|A large guardian appears and stays in one place. An enemy that comes within 10 feet takes 20 radiant damage, or half on a successful save. The guardian leaves after it has dealt 60 damage.
+Hallucinatory Terrain|You make natural land look, sound and smell like a different kind of land. Buildings and creatures do not change.
+Ice Storm|Hard ice falls in a 20-foot-radius cylinder. Creatures take 2d8 bludgeoning and 4d6 cold damage, or half on a successful save. The area becomes difficult terrain for a short time.
+Locate Creature|You think of a creature you know. You sense its direction if it is within 1,000 feet. Running water blocks the spell.
+Phantasmal Killer|You show a creature its worst fear. If it fails its save, it is frightened. At the end of each of its turns it saves again, or it takes 4d10 psychic damage.
+Polymorph|You turn a creature into a beast. It uses the beast's statistics and hit points. It returns to normal when those hit points run out or the spell ends. An unwilling creature can resist with a save.
+Private Sanctum|You protect an area from spying. You choose the effects, such as no sound passing out, no view inside, no magical sensors and no teleporting.
+Resilient Sphere|A shining sphere surrounds one creature or object. Nothing can pass through it or damage what is inside. An unwilling creature can avoid it with a save.
+Secret Chest|You hide a chest and its contents on the Ethereal Plane. You can call it back with a small copy of the chest.
+Stone Shape|You reshape a piece of stone up to 5 feet wide. For example, you can make a weapon, a small door or an opening in a thin wall.
+Stoneskin|You touch a willing creature. It gains resistance to bludgeoning, piercing and slashing damage from nonmagical attacks.
+Wall of Fire|You create a wall of fire up to 60 feet long, or a ring 20 feet wide. Creatures in it take 5d8 fire damage, or half on a successful save. One side of the wall also burns creatures within 10 feet.
+Animate Objects|Up to ten nonmagical objects come to life and obey you. Larger objects count as more than one. They can attack for you.
+Antilife Shell|A 10-foot-radius barrier moves with you and keeps living creatures out. Undead and constructs can pass through it.
+Arcane Hand|You create a large hand of force. You can use a bonus action to move it and have it punch, push, grab or block an enemy. A punch deals 4d8 force damage.
+Awaken|You give a beast or plant an Intelligence of 10 and the ability to speak. It is charmed by you for 30 days. The spell takes 8 hours to cast and uses up an agate worth 1,000 gp.
+Cloudkill|Poisonous fog fills a 20-foot-radius sphere and moves 10 feet away from you each turn. Creatures inside take poison damage, or half on a successful save.
+Commune|You ask your god or a divine servant up to three questions that have yes or no answers. You receive a correct answer to each one.
+Commune With Nature|You learn up to three facts about the land around you, such as water, peoples, plants, powerful creatures or buildings.
+Cone of Cold|Freezing air bursts from you in a 60-foot cone. Creatures take cold damage, or half on a successful save.
+Conjure Elemental|You summon an elemental from an area of air, earth, fire or water. It obeys you. If you lose concentration, it becomes hostile and you cannot dismiss it.
+Contact Other Plane|You speak with a being from another plane and ask five questions. You must first pass a DC 15 Intelligence save, or you take 6d6 psychic damage and lose your senses until a long rest.
+Contagion|You touch a creature and give it a disease of your choice. After three failed saves the disease stays for 7 days. After three successes the creature recovers.
+Creation|You create a nonliving object of plant or mineral material, up to a 5-foot cube. The material decides how long the object lasts.
+Dispel Evil and Good|Celestials, elementals, fey, fiends and undead have disadvantage on attacks against you. You can end the spell early to free a creature from control, or to send a creature back to its home plane.
+Dominate Person|A humanoid that fails its save is charmed and follows your commands. It repeats the save each time it takes damage.
+Dream|You enter the dreams of a creature you know, wherever it sleeps on the same plane. You can talk to it, or send a nightmare that stops it from resting and deals 3d6 psychic damage.
+Flame Strike|A column of holy fire falls in a 10-foot-radius cylinder. Creatures take 4d6 fire and 4d6 radiant damage, or half on a successful save.
+Geas|You give a creature an order. If it fails its save, it is charmed and takes 5d10 psychic damage each time it acts against the order, up to once each day.
+Greater Restoration|You touch a creature and remove one serious problem: one level of exhaustion, a charm, a curse, petrification, a reduced ability score or a reduced hit point maximum.
+Hallow|You make an area up to 60 feet wide holy or unholy. Celestials, elementals, fey, fiends and undead cannot enter it. You also add one lasting effect of your choice.
+Hold Monster|One creature that fails its save is paralysed. It repeats the save at the end of each of its turns. The spell does not affect undead.
+Insect Plague|Biting insects fill a 20-foot-radius sphere and make it difficult terrain. Creatures take piercing damage when they enter or end their turn there, or half on a successful save.
+Legend Lore|You name a person, place or object and learn important stories about it. The more you already know, the more exact the information is.
+Mass Cure Wounds|Up to six creatures in a 30-foot-radius sphere regain hit points.
+Mislead|You become invisible and a copy of you appears in your place. You can move the copy and make it speak, and you can see and hear through it. The invisibility ends if you attack or cast a spell.
+Modify Memory|You change a creature's memory of an event of up to 10 minutes from the last 24 hours. The creature can resist with a save.
+Passwall|You open a passage through a wall, ceiling or floor. It is up to 5 feet wide, 8 feet tall and 20 feet deep.
+Planar Binding|You try to bind a celestial, elemental, fey or fiend to your service. If it fails its save, it must obey you for 24 hours.
+Raise Dead|You return a creature that has been dead for no longer than 10 days to life with 1 hit point. The spell uses up a diamond worth 500 gp.
+Reincarnate|You make a new adult body for a dead humanoid, and its soul returns to that body. The DM rolls or chooses the new race.
+Scrying|You watch and hear a creature on the same plane from far away. It makes a save to resist, which is easier or harder depending on how well you know it.
+Seeming|You change how any number of creatures look, including their clothes and equipment. An unwilling creature can resist with a save.
+Telekinesis|You move a creature or object with your mind. You make a check with your spellcasting ability. An unwilling creature resists with a Strength check.
+Telepathic Bond|Up to eight willing creatures can talk to each other in their minds for the duration, at any distance on the same plane.
+Teleportation Circle|You draw a circle that opens a gate to a permanent circle whose signs you know. The gate stays open until your next turn ends.
+Tree Stride|You can step into a tree and come out of another tree of the same kind within 500 feet. You can do this once each round.
+Wall of Force|You create an invisible wall or dome that nothing can pass through physically. It is immune to all damage and cannot be dispelled.
+Wall of Stone|You create a solid stone wall from ten panels. Each panel is 10 feet by 10 feet. If you concentrate for the full time, the wall becomes permanent.
+Blade Barrier|You create a wall of spinning blades up to 100 feet long. A creature that enters or starts its turn there takes slashing damage, or half on a successful save.
+Chain Lightning|Lightning hits one target, then jumps to up to three more targets within 30 feet of it. Each target takes lightning damage, or half on a successful save.
+Circle of Death|Deadly energy fills a 60-foot-radius sphere. Creatures take necrotic damage, or half on a successful save.
+Conjure Fey|You summon a fey creature, or a fey spirit in the form of a beast. It obeys you. If you lose concentration, it becomes hostile and you cannot dismiss it.
+Contingency|You store a spell of 5th level or lower that affects only you. It is cast on you by itself when an event you describe happens.
+Create Undead|You turn up to three bodies into ghouls that obey you. You can cast this spell only at night. To keep control, cast it again within 24 hours.
+Disintegrate|A thin green beam hits a creature or object. A creature that fails its save takes 10d6 + 40 force damage. A creature that drops to 0 hit points turns to dust.
+Eyebite|Your eyes gain a dark power. On each of your turns you can use your action to make one creature sleep, panic or feel sick, if it fails its save.
+Find the Path|You learn the shortest and most direct way to a fixed place that you know on the same plane.
+Flesh to Stone|A creature that fails its save is restrained as its body begins to harden. After three more failed saves it turns to stone. After three successes the spell ends.
+Forbiddance|You protect a large area from teleporting and from travel between planes. You also choose creature types that take 5d10 radiant or necrotic damage there.
+Freezing Sphere|A ball of cold bursts in a 60-foot-radius sphere. Creatures take 10d6 cold damage, or half on a successful save. It freezes water. You can also keep the ball and throw it later.
+Globe of Invulnerability|A 10-foot-radius barrier surrounds you and stays in place. Spells of 5th level or lower that are cast from outside cannot affect anything inside it.
+Guards and Wards|You protect a building of up to 2,500 square feet with fog in the halls, locked doors, webs on the stairs and other effects.
+Harm|You give a creature a terrible disease. It takes necrotic damage, or half on a successful save. The damage cannot take it below 1 hit point.
+Heal|One creature you can see regains 70 hit points. The spell also ends blindness, deafness and diseases.
+Heroes' Feast|You create a feast for up to twelve creatures. They are cured of disease and poison, cannot be frightened or poisoned, and gain 2d10 hit points to their maximum for 24 hours. The feast takes 1 hour to eat.
+Instant Summons|You mark an object with a sapphire. Later you crush the sapphire and the object appears in your hand from any distance.
+Irresistible Dance|One creature begins to dance in place. It has disadvantage on attacks and Dexterity saves, and attacks against it have advantage. It can use an action to make a Wisdom save.
+Magic Jar|Your soul moves into a container. From there you can try to take control of the body of a humanoid within 100 feet, which can resist with a save.
+Mass Suggestion|You suggest a reasonable course of action to up to twelve creatures. Each one that fails its save follows it. You do not need to concentrate.
+Move Earth|You reshape soft ground, such as soil, sand or clay, in an area up to 40 feet on a side. You can raise, lower or level the land.
+Planar Ally|You ask a powerful being for help and it sends a celestial, elemental or fiend. The creature expects payment for its service.
+Programmed Illusion|You create an illusion that starts when an event you describe happens. It can move and make sounds for up to 5 minutes.
+Sunbeam|A line of bright light 60 feet long and 5 feet wide shines from your hand. Creatures take 6d8 radiant damage and are blinded, or take half on a successful save. You can make a new line with your action each turn.
+Transport via Plants|You make a magical link between two large plants. Creatures can step into one and come out of the other for 1 round.
+True Seeing|You touch a willing creature. It sees through darkness, invisibility and illusions, and it sees the true form of shapechangers, within 120 feet.
+Wall of Ice|You create a wall of ice as a dome or as ten panels. Creatures in the space take 10d6 cold damage, or half on a successful save. The wall can be broken.
+Wall of Thorns|You create a wall of sharp plants up to 60 feet long. Creatures in it take 7d8 piercing damage, or half on a successful save. Moving through it is very slow.
+Wind Walk|You and up to ten willing creatures turn into clouds with a flying speed of 300 feet. Changing back takes 1 minute.
+Word of Recall|You and up to five willing creatures within 5 feet teleport at once to a holy place that you prepared earlier.
+Arcane Sword|You create a sword of force. You make a melee spell attack with it when you cast the spell and as a bonus action on later turns. A hit deals 3d10 force damage.
+Conjure Celestial|You summon a celestial of challenge rating 4 or lower. It is friendly and obeys you if your orders fit its alignment.
+Delayed Blast Fireball|A glowing bead waits at a point and grows stronger each turn. When it explodes, creatures within 20 feet take 12d6 fire damage plus 1d6 for each turn that it waited, or half on a successful save.
+Divine Word|You speak a word of divine power. Creatures that fail their save suffer effects based on their hit points: deafness at 50 or fewer, and death at 20 or fewer.
+Etherealness|You move into the Ethereal Plane. You can pass through objects and be seen only by creatures there. You return at the same place.
+Finger of Death|You send deadly energy through a creature. It takes 7d8 + 30 necrotic damage, or half on a successful save. A humanoid killed by the spell becomes a zombie that obeys you.
+Fire Storm|Roaring flames fill up to ten 10-foot cubes that you arrange. Creatures take fire damage, or half on a successful save. You can protect plants from the fire.
+Forcecage|An invisible prison of force traps creatures. It is a cage up to 20 feet wide or a solid box up to 10 feet wide. A creature that tries to teleport out must pass a Charisma save.
+Magnificent Mansion|You open a door to a comfortable house in another space, with food for up to 100 people and servants. Only people you choose can enter.
+Mirage Arcane|You make an area up to 1 mile wide look, sound, smell and feel like a different kind of land. You can also add or change buildings.
+Plane Shift|You and up to eight willing creatures travel to another plane. You can also use it to send away one unwilling creature that you hit and that fails its save.
+Prismatic Spray|Eight coloured rays flash in a 60-foot cone. Each creature rolls a d8 for the colour. Five colours deal 10d6 damage, or half on a save. Others can turn it to stone or send it away.
+Project Image|You create a copy of yourself in a place you have seen, up to 500 miles away. You can see, hear and speak through it.
+Regenerate|You touch a creature. It regains 4d8 + 15 hit points at once and then 1 hit point at the start of each of its turns. Lost body parts grow back.
+Resurrection|You return a creature that has been dead for no longer than a century to life with all its hit points. The spell uses up a diamond worth 1,000 gp.
+Reverse Gravity|Everything in a 50-foot-radius cylinder falls upwards. A creature can make a Dexterity save to hold on to something fixed.
+Sequester|You hide a willing creature or an object. It becomes invisible and cannot be found by divination magic. A creature sleeps without ageing until a condition you choose is met.
+Simulacrum|You make a copy of a beast or humanoid from snow or ice. It has half the hit points, obeys you and cannot regain spell slots.
+Symbol|You draw a harmful sign that waits for a trigger. You choose its effect, such as death, fear, madness, pain, sleep or stunning.
+Teleport|You and up to eight willing creatures teleport to a place on the same plane. The DM rolls to see how close you arrive. A place you know well is safer.
+Animal Shapes|You turn any number of willing creatures into beasts. You can change their forms again with your action.
+Antimagic Field|A 10-foot-radius sphere around you stops magic. Spells, magic items and summoned creatures do not work inside it.
+Antipathy/Sympathy|You make a creature, object or area either frighten away or attract one kind of creature for 10 days.
+Clone|You grow a copy of a living creature. If the original dies after the copy is complete, its soul moves into the copy. The copy needs 120 days to grow.
+Control Weather|You change the weather within 5 miles of you. You choose the rain, temperature and wind, one step at a time.
+Demiplane|A door opens to an empty room that is 30 feet in each direction. When the spell ends, the door disappears and anything inside stays there.
+Dominate Monster|A creature that fails its save is charmed and follows your commands. It repeats the save each time it takes damage.
+Earthquake|The ground shakes in a 100-foot-radius circle. Creatures can fall prone, cracks can open and buildings can collapse.
+Feeblemind|You attack a creature's mind for 4d6 psychic damage. If it fails its save, its Intelligence and Charisma become 1. It can try again every 30 days.
+Glibness|When you make a Charisma check, you can replace the number you roll with a 15. Magic that checks for lies always shows that you are truthful.
+Holy Aura|Chosen creatures within 30 feet of you have advantage on all saves, and attacks against them have disadvantage. A fiend or undead that hits them in melee can be blinded.
+Incendiary Cloud|A cloud of smoke and hot sparks fills a 20-foot-radius sphere and moves 10 feet away from you each turn. Creatures inside take fire damage, or half on a successful save.
+Maze|One creature is sent to a maze in another space. It can use its action to make a DC 20 Intelligence check to escape.
+Mind Blank|You touch a willing creature. It is immune to psychic damage, to the charmed condition and to magic that reads thoughts or feelings.
+Power Word Stun|A creature with 150 hit points or fewer is stunned. It makes a Constitution save at the end of each of its turns to recover.
+Sunburst|Bright sunlight flashes in a 60-foot radius. Creatures take 12d6 radiant damage and are blinded for 1 minute, or take half on a successful save.
+Astral Projection|You and up to eight willing creatures send your spirits to the Astral Plane. Your bodies stay behind in a sleeping state.
+Foresight|You touch a willing creature. It cannot be surprised and has advantage on attack rolls, ability checks and saves. Attacks against it have disadvantage.
+Gate|You open a gate to an exact place on another plane. If you know a creature's true name, you can pull it through the gate.
+Imprisonment|You try to lock a creature away for ever. If it fails its save, you choose the prison, such as deep sleep, chains or a tiny gem. You also set a way to free it.
+Mass Heal|You divide up to 700 hit points of healing among creatures you can see. They are also cured of diseases, blindness and deafness.
+Meteor Swarm|Meteors hit four points you can see. Creatures within 40 feet of a point take 20d6 fire and 20d6 bludgeoning damage, or half on a successful save.
+Power Word Kill|A creature with 100 hit points or fewer dies at once. The spell does nothing to a creature with more hit points.
+Prismatic Wall|You create a bright wall of seven coloured layers. It blinds nearby enemies, and each layer harms creatures that try to pass. Each layer must be destroyed in its own way.
+Shapechange|You take the form of another creature with a challenge rating no higher than your level. You can change form again with your action.
+Storm of Vengeance|A huge storm cloud covers a 360-foot radius. Each round it does something new, such as thunder, acid rain, lightning, hail or strong cold wind.
+Time Stop|Time stops for everyone except you. You take 1d4 + 1 turns in a row. The spell ends if you affect another creature or an object it carries.
+True Polymorph|You turn a creature into another creature or an object, or an object into a creature. If you concentrate for the full hour, the change lasts until it is dispelled.
+True Resurrection|You return a creature that has been dead for no longer than 200 years to life with all its hit points. It can make a new body. The spell uses up diamonds worth 25,000 gp.
+Weird|You show creatures in a 30-foot-radius sphere their worst fears. A creature that fails its save is frightened. It takes 4d10 psychic damage each time it fails the save at the end of its turn.
+Wish|You can copy any other spell of 8th level or lower without its usual needs. You can also wish for something greater, but this is stressful and you might never be able to cast wish again.
