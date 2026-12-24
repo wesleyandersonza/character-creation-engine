@@ -213,7 +213,7 @@ function Rest(p: P) {
   const roll = () => done(d.hitDice.map((h) => ({ cls: h.cls, rolls: rollDice('Hit Dice', `${n[h.cls] || 0}d${h.die}`).dice ?? [] })).map((r) => ({ ...r, rolls: r.rolls.slice(0, n[r.cls] || 0) })));
   const spread = (total: number) => { let left = total, k = count; return d.hitDice.map((h) => ({ cls: h.cls, rolls: Array.from({ length: n[h.cls] || 0 }, () => { const v = Math.floor(left / k); left -= v; k -= 1; return v; }) })); };
   return (
-    <Panel title="Rest" k="short-rest" tip="Your GM tells you when the group can rest.">
+    <Panel title="Rest" k="short-rest" className="screen-only" tip="Your GM tells you when the group can rest.">
       <p {...x('hit-dice')}>Hit Dice left: {d.hitDice.map((h) => `${h.total - h.used} of ${h.total} (d${h.die})`).join(', ')}.</p>
       <div className="row"><Btn onClick={() => setOpen('short')} {...x('short-rest')}>Short rest</Btn><Btn onClick={() => setOpen('long')} {...x('long-rest')}>Long rest</Btn></div>
       {open === 'short' && (

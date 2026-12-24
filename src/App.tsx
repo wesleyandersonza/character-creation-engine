@@ -1,4 +1,5 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { useRoute, go } from './app/route';
 import { canUndo, clearProblem, undo, useStore } from './app/store';
 import { themeFor, splitStyle } from './theme';
@@ -25,7 +26,14 @@ export function App() {
   let cls = 'app', sub: string | undefined;
   if (entry?.kind === 'hero') { cls = entry.classes[0].id; sub = entry.classes[0].sub; }
   else if (entry?.kind === 'npc') [cls, sub] = splitStyle(entry.style);
-  const theme = themeFor(cls, sub, look);
+  // Paper always gets the light colours, because dark ones use a lot of ink.
+  const [printing, setPrinting] = useState(false);
+  const theme = themeFor(cls, sub, printing ? { ...look, tone: 'light' } : look);
+  useEffect(() => {
+    const start = () => flushSync(() => setPrinting(true)), end = () => setPrinting(false);
+    window.addEventListener('beforeprint', start); window.addEventListener('afterprint', end);
+    return () => { window.removeEventListener('beforeprint', start); window.removeEventListener('afterprint', end); };
+  }, []);
 
   useEffect(() => {
     document.documentElement.style.setProperty('font-size', `${look.text}%`);

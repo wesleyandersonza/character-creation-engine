@@ -46,7 +46,7 @@ export function Gear({ c, d, edit }: Props) {
         {gear.length ? gear.map(row) : <p>Your pack is empty.</p>}
         <p className="soft" {...x('carry', { title: 'What you can carry', what: 'You can carry your Strength score times 15 in pounds.', how: 'The sheet adds the weight of your items. Many groups ignore this rule in a one-shot game.' })}>You carry {d.weight} of {d.capacity} pounds.</p>
       </Panel>
-      <Panel title="Extra bonuses" tip="Use these when a spell, a magic item or your GM gives you a bonus. Put the number back to 0 when the effect ends.">
+      <Panel title="Extra bonuses" className="screen-only" tip="Use these when a spell, a magic item or your GM gives you a bonus. Put the number back to 0 when the effect ends.">
         <div className="coins">{BONUSES.map(([k, name]) => { const v = c.bonus[k] ?? 0; return <Stepper key={k} label={name} value={v} show={v ? signed(v) : '0'} set={(n) => { const { [k]: _old, ...rest } = c.bonus; edit({ bonus: n ? { ...rest, [k]: n } : rest }, `plus-${k}`); }} min={-50} max={k === 'speed' ? 200 : 50} by={k === 'speed' ? [5] : [1]} />; })}</div>
       </Panel>
       <Panel title="Coins"><div className="coins">{COINS.map(([k, name]) => <Stepper key={k} label={name} value={c.coins[k]} set={(n) => edit({ coins: { ...c.coins, [k]: n } }, `coin-${k}`)} min={0} max={9999999} by={[1, 10]} />)}</div>
