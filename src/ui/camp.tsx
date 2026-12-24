@@ -34,17 +34,19 @@ const Bubble = ({ who, text, out }: { who: Role; text: string; out?: boolean }) 
 export const STILL = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * The conversation at the fire. At first the two characters talk to each other. They speak one after the other: when the answer appears, the bubble before it stays for a short moment and then goes away.
- * After a choice, only the character at the open tent speaks. "poke" starts the next line at once. "greet" is the character that has just come back.
+ * After a conversation it is quiet for a long time (QUIET). After a choice, only the character at the open tent speaks. "poke" starts the next line at once. "greet" is the character that has just come back.
  * Without movement, the lines do not change.
  */
 type Talk = [Role, string][];
 const reading = (text: string) => 1500 + text.length * 68;
 /** How long two bubbles are on the screen together, and how long a bubble needs to go away. */
 const TOGETHER = 350, LEAVE = 250;
+/** How long it is quiet between two conversations or comments: the shortest and the longest time. */
+const QUIET = [26_000, 40_000], quiet = () => QUIET[0] + Math.random() * (QUIET[1] - QUIET[0]);
 const mixed = (list: Talk[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function Chatter({ role, poke, greet, noon }: { role: Role | ''; poke: number; greet?: Role; noon: boolean }) {
   const [said, setSaid] = useState<Partial<Record<Role, { text: string; out?: boolean }>>>({});
-  const at = useRef({ list: greet ? [RETURN[greet], ...TALK] : TALK, mixed: false, next: { gm: 0, pc: 0 }, poke }), still = STILL();
+  const at = useRef({ list: greet ? [RETURN[greet], ...TALK] : TALK, mixed: false, begun: false, next: { gm: 0, pc: 0 }, poke }), still = STILL();
   useEffect(() => {
     if (still) return;
     const s = at.current; let timer = 0;
@@ -61,12 +63,13 @@ function Chatter({ role, poke, greet, noon }: { role: Role | ''; poke: number; g
       });
     };
     const speak = () => {
-      if (role) { const list = LINES[role]; play([[role, list[s.next[role]++ % list.length]]], speak); return; }
+      const then = () => wait(quiet(), speak); s.begun = true;
+      if (role) { const list = LINES[role]; play([[role, list[s.next[role]++ % list.length]]], then); return; }
       if (!s.list.length) { s.list = mixed(TALK); s.mixed = true; }
       const talk = s.list.shift()!; if (!s.mixed && talk === TALK[0]) { s.list = mixed(s.list); s.mixed = true; }
-      play(talk, speak);
+      play(talk, then);
     };
-    setSaid({}); if (noon) wait(2300, () => play(NOON, () => {})); else wait(s.poke !== poke ? 120 : 900, speak);
+    setSaid({}); if (noon) wait(2300, () => play(NOON, () => {})); else wait(s.poke !== poke ? 120 : role || (greet && !s.begun) ? 900 : s.begun ? quiet() : 2600, speak);
     s.poke = poke; if (s.list === TALK) s.list = [...TALK];
     return () => window.clearTimeout(timer);
   }, [role, poke, still, noon]);

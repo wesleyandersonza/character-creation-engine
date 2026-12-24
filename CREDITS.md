@@ -24,7 +24,6 @@ All fonts have the [SIL Open Font License 1.1](https://openfontlicense.org) and 
 | --- | --- |
 | Text | Atkinson Hyperlegible (Braille Institute) |
 | Title of the opening page | New Rocker |
-| Handwriting on the opening page | Caveat |
 | Druid | Almendra |
 | Hunter | Rokkitt |
 | Mage | Philosopher |

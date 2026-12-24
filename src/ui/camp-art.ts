@@ -4,7 +4,7 @@ import { Pixels } from './pixel';
 export const CAMP = { w: 176, h: 110 };
 /** The season of the camp and the words on the scroll. "yule" adds snow, a decorated tree and presents. "summer" has green grass and flowers. */
 export const SEASON = 'yule' as 'yule' | 'summer';
-export const OPENING = { title: ['Yuletide', 'in Azeroth'], text: 'You arrive at a camp...' };
+export const OPENING = { title: ['Yuletide', 'in Azeroth'] };
 const YULE = SEASON === 'yule', SNOW = '#ffffff', SNOW2 = '#dbe6f7';
 /** Numbers that look random but are always the same. */
 const odd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };

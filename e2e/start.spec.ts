@@ -15,7 +15,7 @@ test.describe('the first visit', () => {
     // Without movement, both characters show one line that stays the same.
     await expect(page.locator('.say')).toHaveCount(2);
     // The title is on a scroll in the sky. Screen readers read it as the heading of the page.
-    await expect(page.getByRole('heading', { level: 1, name: 'Yuletide in Azeroth' })).toHaveCount(1); await expect(page.locator('.scroll')).toBeVisible(); await expect(page.locator('.hand')).toHaveText('You arrive at a camp...');
+    await expect(page.getByRole('heading', { level: 1, name: 'Yuletide in Azeroth' })).toHaveCount(1); await expect(page.locator('.scroll')).toBeVisible();
     await check(page, 'opening page');
     await pc.click(); await expect(page.locator('.scroll')).toBeHidden();
     await expect(pc).toHaveAttribute('aria-pressed', 'true');
@@ -140,6 +140,19 @@ test.describe('with movement on', () => {
     await tent.click(); await expect(orc).toBeVisible(); await expect(owl).toHaveCount(0);
     const line = await orc.textContent();
     await tent.click(); await expect(orc).toBeVisible(); await expect(orc).not.toHaveText(line!);
+  });
+  test('it is quiet for a long time between two conversations', async ({ page }) => {
+    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.clock.install(); await page.goto('/');
+    const say = page.locator('.say'); await expect(page.locator('.scroll')).toBeVisible();
+    await page.clock.runFor(3000); await expect(page.locator('.say.pc p')).toHaveText('I have darkvision!');
+    // The first conversation has four lines without a pause. After it, nobody speaks for more than 20 seconds.
+    await page.clock.runFor(17_000); await expect(say).toHaveCount(0);
+    for (let i = 0; i < 6; i++) { await page.clock.runFor(3000); await expect(say).toHaveCount(0); }
+    // At an open tent, the character says one line and is then quiet for a long time, too.
+    await page.getByRole('button', { name: 'GM, Game Master' }).click(); await page.clock.runFor(1200); await expect(page.locator('.say.gm p')).toHaveCount(1);
+    await page.clock.runFor(7000); await expect(say).toHaveCount(0); await page.clock.runFor(16_000); await expect(say).toHaveCount(0);
+    await page.clock.runFor(30_000); // The next line comes in this time.
   });
   for (const [tent, who] of [['GM, Game Master', /^New NPC/], ['PC, Player Character', /^New character/]] as const) test(`the camp is packed before the page of the ${tent.slice(0, 2)} opens`, async ({ page }) => {
     const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));

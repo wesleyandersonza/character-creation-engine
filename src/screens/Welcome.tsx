@@ -18,15 +18,15 @@ function pixelSize() {
   return Math.max(Math.floor(Math.min(w / 176, Math.max(2, (h - 380) / 110)) * sharp) / sharp, w / 430);
 }
 
-/** The scroll in the sky. It opens, the title appears, and a quill writes the first line of the story. It closes when somebody chooses a tent. */
+/** The scroll in the sky. It opens, and the title appears. It closes when somebody chooses a tent. */
 const Scroll = ({ gone }: { gone: boolean }) => (
   <div className={`heading ${gone ? 'gone' : ''}`} aria-hidden="true"><div className="scroll">
-    <div className="parchment"><p className="title">{OPENING.title.map((t) => <span key={t} data-t={t}>{t}</span>)}</p><p className="hand"><span className="ink">{OPENING.text}</span><svg className="quill" viewBox="0 0 24 30" focusable="false"><path d="M2 29L6 17C7 9 13 3 22 1C23 9 19 16 12 20L7 20Z" fill="#fffdf6" stroke="#6b5b73" strokeWidth="1.6" strokeLinejoin="round" /><path d="M2 29C5 20 10 12 18 5" fill="none" stroke="#a98567" strokeWidth="1.5" strokeLinecap="round" /></svg></p></div>
+    <div className="parchment"><p className="title">{OPENING.title.map((t) => <span key={t} data-t={t}>{t}</span>)}</p></div>
     <i className="rod" /><i className="rod right" />
   </div></div>
 );
 /** A person who presses nothing for this long sees the high noon scene. It lasts for NOON_TIME, and it can come again after a longer wait. */
-const WAIT = 40_000, WAIT_AGAIN = 120_000, NOON_TIME = 13_000;
+const WAIT = 40_000, WAIT_AGAIN = 180_000, NOON_TIME = 13_000;
 
 /**
  * The first screen. It shows only the two tents. After a choice, it says what the role does and asks for the person's real name.
@@ -65,7 +65,7 @@ export function Welcome() {
   useEffect(() => {
     if (role || act || STILL()) return;
     let timer = 0;
-    const plan = (ms: number) => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (document.hidden) { plan(WAIT); return; } setNoon(true); timer = window.setTimeout(() => { setNoon(false); plan(WAIT_AGAIN); }, NOON_TIME); }, ms); };
+    const plan = (ms: number) => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (document.hidden) { plan(WAIT); return; } if (document.querySelector('.say')) { plan(3000); return; } setNoon(true); timer = window.setTimeout(() => { setNoon(false); plan(WAIT_AGAIN); }, NOON_TIME); }, ms); };
     const press = () => { setNoon(false); plan(WAIT); };
     plan(WAIT); window.addEventListener('keydown', press); window.addEventListener('pointerdown', press);
     return () => { window.clearTimeout(timer); setNoon(false); window.removeEventListener('keydown', press); window.removeEventListener('pointerdown', press); };
@@ -80,7 +80,7 @@ export function Welcome() {
   return (
     <form className={`stage ${role ? 'chosen' : ''} ${old && !act ? 'known' : ''} ${act === 'pack' ? 'packing' : act ? 'building' : ''} ${noon ? 'noon' : ''}`} style={{ '--px': `${px}px` } as CSSProperties} onSubmit={(e) => { e.preventDefault(); done(); }} noValidate>
       <h1 className="sr">{OPENING.title.join(' ')}</h1>
-      <p className="sr">{OPENING.text} Choose the tent of the Game Master or the tent of the Player Character.</p>
+      <p className="sr">Choose the tent of the Game Master or the tent of the Player Character.</p>
       <Camp px={px} role={role} choose={choose} controls="choice" act={act} who={act === 'pack' && role ? role : old?.role ?? 'pc'} greet={old?.role} noon={noon} />
       {act !== 'build' && <Scroll gone={!!role} />}
       <div className={`choice ${role ? 'open' : ''}`} id="choice" ref={panel}><div>

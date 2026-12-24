@@ -74,7 +74,7 @@ These commands check the app:
 
 ## How to change the opening page
 
-The season and the words of the opening page are at the top of `src/ui/camp-art.ts`. Set `SEASON` to `'summer'` to get green grass and flowers in place of snow, the decorated tree and the presents. Change `OPENING` to use another title or another first line. The lines of the two characters are under `LINES` and `TALK` in the same file.
+The season and the words of the opening page are at the top of `src/ui/camp-art.ts`. Set `SEASON` to `'summer'` to get green grass and flowers in place of snow, the decorated tree and the presents. Change `OPENING` to use another title. The lines of the two characters are under `LINES` and `TALK` in the same file.
 
 ## Where things are
 
