@@ -3,7 +3,7 @@ import { Pixels } from './pixel';
 /** The camp on the opening page and on the menu: a fire, a tent for the GM and a tent for the PC, each with its equipment. */
 export const CAMP = { w: 176, h: 110 };
 /** The place of the tents on the grass, and the space that is drawn outside the view for when it moves closer. */
-const UP = 14, SIDE = 30;
+const UP = 14, SIDE = 130, BELOW = 100;
 const LINE = '#6b5b73', WOOD = '#b98d68', WOOD2 = '#d9b48d', WOOD3 = '#8f6b4f', PAPER = '#fdf3dc', PAPER2 = '#ecdcb9', GOLD = '#f2cf7d', GOLD2 = '#d9ad58', ROSE = '#ec9f9f', BLUE = '#9fbcec';
 interface Cloth { light: string; main: string; deep: string; trim: string }
 const GM: Cloth = { light: '#dcd5f8', main: '#bdb3ee', deep: '#9c91d8', trim: '#f2cf7d' }, PC: Cloth = { light: '#cdeccf', main: '#a6d8ae', deep: '#7fbb90', trim: '#f4b8a4' };
@@ -93,36 +93,41 @@ const pine = (h: number, far = false) => {
   q.rect(9, h + 1, 3, 3, '#cdb399');
   return q.outline(line);
 };
-const wide = () => new Pixels(CAMP.w + 2 * SIDE, CAMP.h + 6);
+/** The scene is much wider than the camp, because the opening page fills the whole screen with it. */
+const wide = (below = 6) => new Pixels(CAMP.w + 2 * SIDE, CAMP.h + below);
+/** Numbers that look random but are always the same. */
+const odd = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 const plant = (p: Pixels, trees: [number, number, number][], far = false) => trees.forEach(([x, base, h]) => p.add(pine(h, far), SIDE + x - 10, base - h - 4));
 /** Hills and small trees, far away. */
 function hills(): Pixels {
   const p = wide(), line = (x: number, k: number) => (k ? 56 + 4 * Math.sin(x / 19 + 1) + 2 * Math.sin(x / 8) : 47 + 7 * Math.sin(x / 31 + 2.2) + 2 * Math.sin(x / 11));
   for (const k of [0, 1]) {
-    if (k) plant(p, [[34, 58, 14], [44, 56, 18], [84, 60, 15], [94, 61, 19], [124, 57, 14], [133, 58, 18], [-8, 58, 16], [186, 58, 16]], true);
+    if (k) plant(p, [[34, 58, 14], [44, 56, 18], [84, 60, 15], [94, 61, 19], [124, 57, 14], [133, 58, 18], [-8, 58, 16], [186, 58, 16], ...[-122, -112, -86, -74, -48, -34, 208, 221, 247, 262, 284, 296].map((x, i): [number, number, number] => [x, 58 + (i % 3), 14 + ((i * 5) % 7)])], true);
     for (let x = 0; x < p.w; x++) for (let y = Math.round(line(x, k)); y < 80; y++) p.set(x, y, y - line(x, k) < 1 ? ['#c6dcd9', '#bcd9c6'][k] : ['#d8e8e6', '#cfe6d5'][k]);
   }
   return p;
 }
-/** The grass, with trees behind the tents. */
+/** The grass, with trees behind the tents, and small plants. */
 function ground(): Pixels {
-  const p = wide(), grass = ['#dcefd2', '#cde7c1', '#bbdbaf'], edge = (x: number) => Math.round(UP + 52 + 1.5 * Math.sin(x / 13) + Math.sin(x / 5));
-  for (let x = 0; x < p.w; x++) for (let y = edge(x); y < p.h; y++) { const d = (y - UP - 52) / 44; p.set(x, y, y === edge(x) ? '#a9cf9f' : (x * 3 + y * 5) % 7 < 2 && d > 0.18 ? grass[1] : d > 0.86 || (d > 0.78 && (x + y) % 2) ? grass[1] : grass[0]); }
-  plant(p, [[-14, UP + 61, 31], [13, UP + 60, 28], [69, UP + 58, 32], [108, UP + 59, 27], [163, UP + 60, 32], [190, UP + 61, 28]]);
-  for (const [x, y] of [[58, 84], [120, 85], [48, 66], [131, 67], [97, 62], [76, 63], [30, 88], [148, 90], [-12, 72], [-6, 86], [184, 74], [190, 88], [88, 92]]) { p.set(SIDE + x, UP + y, '#8fbf88'); p.set(SIDE + x + 2, UP + y, '#8fbf88'); p.set(SIDE + x + 1, UP + y + 1, '#8fbf88'); }
-  for (const [x, y, c] of [[62, 80, '#f5b8c4'], [116, 80, '#c9b8f0'], [66, 66, '#fbe49b'], [111, 66, '#f5b8c4'], [80, 90, '#c9b8f0'], [-9, 78, '#f5b8c4'], [186, 80, '#fbe49b'], [102, 91, '#fbe49b']] as [number, number, string][]) { const a = SIDE + x, b = UP + y; p.set(a, b - 1, c); p.set(a - 1, b, c); p.set(a + 1, b, c); p.set(a, b + 1, c); p.set(a, b, '#fff6d8'); }
+  const p = wide(BELOW), grass = ['#dcefd2', '#cde7c1'], edge = (x: number) => Math.round(UP + 52 + 1.5 * Math.sin(x / 13) + Math.sin(x / 5));
+  for (let x = 0; x < p.w; x++) for (let y = edge(x - SIDE + 30); y < p.h; y++) { const d = (y - UP - 52) / 44; p.set(x, y, y === edge(x - SIDE + 30) ? '#a9cf9f' : d > 0.86 || (d > 0.78 && (x + y) % 2) || ((x * 3 + y * 5) % 9 < 2 && d > 0.18) ? grass[1] : grass[0]); }
+  plant(p, [[-14, UP + 61, 31], [13, UP + 60, 28], [69, UP + 58, 32], [108, UP + 59, 27], [163, UP + 60, 32], [190, UP + 61, 28], [-120, UP + 60, 30], [-101, UP + 63, 34], [-70, UP + 59, 27], [-52, UP + 62, 33], [-33, UP + 60, 26], [212, UP + 63, 34], [231, UP + 59, 27], [252, UP + 62, 32], [279, UP + 60, 28], [297, UP + 63, 34]]);
+  const tuft = (x: number, y: number) => { const a = SIDE + x, b = UP + y; for (const [i, k] of [[0, 0], [2, 0], [1, 1]]) p.set(a + i, b + k, '#8fbf88'); };
+  const flower = (x: number, y: number, c: string) => { const a = SIDE + x, b = UP + y; for (const [i, k] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) p.set(a + i, b + k, c); p.set(a, b, '#fff6d8'); };
+  for (const [x, y] of [[58, 84], [120, 85], [48, 66], [131, 67], [97, 62], [76, 63], [30, 88], [148, 90], [-12, 72], [-6, 86], [184, 74], [190, 88], [88, 92]]) tuft(x, y);
+  for (const [x, y, c] of [[62, 80, '#f5b8c4'], [116, 80, '#c9b8f0'], [66, 66, '#fbe49b'], [111, 66, '#f5b8c4'], [80, 90, '#c9b8f0'], [-9, 78, '#f5b8c4'], [186, 80, '#fbe49b'], [102, 91, '#fbe49b']] as [number, number, string][]) flower(x, y, c);
+  // More plants to the sides of the camp and in front of it
+  for (let n = 0; n < 190; n++) { const x = Math.round(odd(n) * (p.w - 8)) - SIDE + 3, y = 64 + Math.round(odd(n + 500) * (BELOW + 28)); if (x > -16 && x < 194 && y < 96) continue; if (n % 3) tuft(x, y); else flower(x, y, ['#f5b8c4', '#c9b8f0', '#fbe49b'][n % 9 / 3]); }
   return p;
 }
-function clouds(): Pixels {
-  const p = wide();
-  for (const [x, y] of [[6, 5], [136, 9], [-22, 17], [180, 20]]) { const q = new Pixels(34, 14); q.oval(10, 9, 6, 4, '#ffffff'); q.oval(17, 7, 6, 5.4, '#ffffff'); q.oval(23, 9, 5, 3.6, '#ffffff'); q.rect(5, 11, 22, 1, '#e2e4f6'); p.add(q.outline('#cfd3ee'), SIDE + x, y); }
-  p.oval(SIDE + 88, 16, 6.4, 6.4, '#fdf0c4'); p.oval(SIDE + 87, 15, 4, 4, '#fff8df');
-  return p;
-}
+/** Three clouds. The styles let them pass slowly across the sky. */
+const puff = (w: number, h: number, parts: [number, number, number, number][]) => { const q = new Pixels(w, h), base = h - 3; for (const [x, y, rx, ry] of parts) q.oval(x, y, rx, ry, '#ffffff'); q.rect(parts[0][0] - 3, base, parts.at(-1)![0] - parts[0][0] + 6, 1, '#e2e4f6'); return { w, h, shapes: q.outline('#cfd3ee').shapes() }; };
+const clouds = () => [puff(34, 14, [[10, 9, 6, 4], [17, 7, 6, 5.4], [23, 9, 5, 3.6]]), puff(54, 21, [[11, 15, 8, 4.6], [20, 11, 8, 7.4], [31, 9, 9, 7.6], [43, 14, 8, 5.4]]), puff(26, 11, [[8, 7, 5, 3], [14, 5.5, 5, 4], [19, 7, 4, 2.6]])];
+function sun(): Pixels { const p = new Pixels(CAMP.w, 30); p.oval(88, 16, 6.4, 6.4, '#fdf0c4'); p.oval(87, 15, 4, 4, '#fff8df'); return p; }
 /** Stars, for the dark background. */
 function stars(): Pixels {
-  const p = wide();
-  for (const [x, y] of [[8, 24], [22, 6], [39, 30], [47, 9], [64, 21], [76, 5], [101, 27], [112, 7], [128, 32], [140, 5], [156, 28], [170, 6], [58, 36], [118, 39]]) { p.set(SIDE + x, y, '#fff3c9'); if (x % 3 === 0) for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(SIDE + x + i, y + k, '#a9a5d6'); }
+  const p = new Pixels(CAMP.w + 2 * SIDE, 200);
+  for (let n = 0; n < 150; n++) { const x = 3 + Math.round(odd(n + 90) * (p.w - 6)), y = 3 + Math.round(odd(n + 900) * 192); p.set(x, y, '#fff3c9'); if (n % 4 === 0) for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.set(x + i, y + k, '#a9a5d6'); }
   return p;
 }
 /** The bare earth around the fire. */
@@ -151,7 +156,7 @@ function flame(step: number): Pixels {
   return p;
 }
 export const ART = {
-  clouds: clouds().shapes(SIDE), stars: stars().shapes(SIDE), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), gmKit: gmKit().shapes(), pcKit: pcKit().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
+  clouds: clouds(), sun: sun().shapes(), stars: stars().shapes(SIDE, 160), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), gmKit: gmKit().shapes(), pcKit: pcKit().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
   gm: { shut: tent(GM, 'GM', false, false).shapes(), open: tent(GM, 'GM', true, false).shapes() }, pc: { shut: tent(PC, 'PC', false, true).shapes(), open: tent(PC, 'PC', true, true).shapes() },
 };
 /** Where each part goes on the ground. */

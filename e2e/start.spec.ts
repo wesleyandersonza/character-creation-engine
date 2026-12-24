@@ -6,32 +6,33 @@ import { check, quick } from './helpers';
 
 test.describe('the first visit', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
-  test('asks for a name and a role, and remembers them', async ({ page }) => {
+  test('shows only the tents, then asks for a name, and remembers the choice', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'Welcome' })).toBeVisible();
-    await check(page, 'opening page');
-    const name = page.getByLabel('What is your real name?'), role = (n: string) => page.getByRole('region', { name: n }), forth = page.getByRole('button', { name: 'Venture forth' });
     const gm = page.getByRole('button', { name: 'GM, Game Master' }), pc = page.getByRole('button', { name: 'PC, Player Character' });
-    await expect(forth).toHaveCount(0); await expect(page.getByRole('button', { name: 'Explain' })).toHaveCount(0);
+    const name = page.getByLabel('What is your real name?'), role = (n: string) => page.getByRole('region', { name: n }), forth = page.getByRole('button', { name: 'Venture forth' });
+    await expect(gm).toBeVisible(); await expect(pc).toBeVisible();
+    await expect(page.getByRole('button')).toHaveCount(2); await expect(name).toHaveCount(0);
+    await check(page, 'opening page');
     await pc.click();
     await expect(pc).toHaveAttribute('aria-pressed', 'true');
-    await expect(role('Player Character').getByRole('listitem')).toHaveCount(5);
+    await expect(role('Player Character').getByRole('listitem')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
     await check(page, 'opening page, PC');
     await gm.click();
     await expect(gm).toHaveAttribute('aria-pressed', 'true'); await expect(pc).toHaveAttribute('aria-pressed', 'false');
-    await expect(role('Game Master').getByRole('listitem')).toHaveCount(5);
+    await expect(role('Game Master').getByRole('listitem')).toHaveCount(3);
     await expect(role('Player Character')).toHaveCount(0);
     await check(page, 'opening page, GM');
     await forth.click();
     await expect(page.getByRole('alert')).toHaveText('Enter your name first.'); await expect(name).toBeFocused();
     await name.fill('Thandi');
-    await forth.click();
+    await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
     await expect(page.getByRole('button', { name: /^New NPC/ })).toBeVisible();
     await check(page, 'menu for a GM');
     // The other tent on the menu leads back to the opening page, with that tent chosen.
     await pc.click();
-    await expect(role('Player Character')).toBeVisible();
+    await expect(role('Player Character')).toBeVisible(); await expect(name).toHaveValue('Thandi');
     await forth.click();
     await expect(page.getByText('Your role is Player Character.')).toBeVisible();
     await expect(page.getByRole('button', { name: /^New NPC/ })).toHaveCount(0);
@@ -43,11 +44,16 @@ test.describe('the first visit', () => {
     await forth.click();
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi M' })).toBeVisible();
   });
-  test('asks for a role when somebody only enters a name', async ({ page }) => {
+  test('fits on a very small screen with the largest text', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('csm5e:settings', JSON.stringify({ text: 200, size: 'huge' })));
+    await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/');
-    await page.getByLabel('What is your real name?').fill('Thandi');
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('alert')).toContainText('Choose the GM tent or the PC tent');
+    await check(page, 'opening page, small');
+    await page.getByRole('button', { name: 'GM, Game Master' }).click();
+    await check(page, 'opening page, small, GM');
+    await page.getByLabel('What is your real name?').fill('Thandi'); await page.getByRole('button', { name: 'Venture forth' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi' })).toBeVisible();
+    await check(page, 'menu, small');
   });
 });
 
@@ -105,5 +111,12 @@ test.describe('with movement on', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Sam' })).toBeVisible();
     await page.goBack(); await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
     expect(errors).toEqual([]);
+  });
+  test('the clouds pass over the camp', async ({ page }) => {
+    await page.goto('/#/welcome');
+    const place = () => page.locator('.cloud').evaluateAll((list) => list.map((c) => c.getBoundingClientRect().left)), first = await place();
+    await page.waitForTimeout(700);
+    const then = await place();
+    expect(first.length).toBeGreaterThan(4); expect(then.filter((x, i) => x > first[i] + 1).length).toBeGreaterThanOrEqual(first.length - 1);
   });
 });

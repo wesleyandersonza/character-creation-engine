@@ -15,7 +15,7 @@ export function Help() {
         <p>With a keyboard, press the ? key.</p>
       </Panel>
       <Panel title="Your name and your role">
-        <p>The app asks for your real name and your role once. To change them, choose “Change name or role” on the page with all characters. Then choose the GM tent or the PC tent, read what the role can do, and choose “Venture forth”. Your characters stay the same.</p>
+        <p>The app asks for your real name and your role once. To change them, choose “Change name or role” on the page with all characters. Then choose the tent of the Game Master (GM) or the Player Character (PC), check your name, and choose “Venture forth”. Your characters stay the same.</p>
       </Panel>
       <Panel title="Looking something up">
         <p>Choose “Look up” at the top of any page. You can search for a word, or choose a topic such as classes, races, rules, conditions, items or spells. “How to play” has short guides for new players.</p>

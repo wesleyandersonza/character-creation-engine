@@ -86,7 +86,7 @@ export function App() {
   const undoable = !!entry && canUndo(entry.id);
   return (
     <ThemeContext.Provider value={theme}>
-    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tone === 'dark' ? 'dusk' : '', look.tips ? '' : 'no-tips', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
+    <div className={['app', `cls-${cls}`, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', look.contrast ? 'strong' : '', look.tone === 'dark' ? 'dusk' : '', look.tips ? '' : 'no-tips', greet ? 'at-camp' : '', cls === 'app' ? 'plain' : 'styled', inspect ? 'is-inspecting' : ''].join(' ')} style={theme.style as CSSProperties} data-style={sub ? `${cls}/${sub}` : cls}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
         {profile ? <Btn glyph="home" onClick={() => go('')}>Characters</Btn> : greet ? <span /> : <Btn glyph="home" onClick={() => go('')}>Start</Btn>}

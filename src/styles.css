@@ -281,20 +281,34 @@ footer { margin-top: 2.5rem; }
 .themed { margin-top: 1rem; } .themed > * + * { margin-top: 1rem; }
 
 /* Opening page */
-.welcome { max-width: 46rem; margin: 0 auto; } .welcome > * + .row { margin-top: 1.5rem; } .welcome h2 { margin-top: 1.5rem; }
-.name-field { max-width: 34rem; } .error { color: var(--bad-ink); font-weight: 700; margin-top: .3rem; }
+/* The scene fills the screen. The bar with Settings and Help appears after somebody chooses a tent. */
+.app.at-camp { padding: 0; } .at-camp .page { max-width: none; padding: 0; } .at-camp .topbar { position: absolute; z-index: 6; inset: 0 .75rem auto; } .at-camp:not(:has(.chosen)) .topbar { visibility: hidden; opacity: 0; }
+.stage { position: relative; overflow: hidden; min-height: 100vh; min-height: 100dvh; display: grid; align-content: center; justify-items: center; padding: 4.6rem .5rem 1.5rem; background: linear-gradient(#cfdff9 0 10%, #d7e4fb 0 20%, #dfe9fc 0 30%, #e7ebfd 0 40%, #efeafa 0 47%, #f8ebf3 0); }
+.dusk .stage { background: linear-gradient(#353a63 0 10%, #3f4470 0 20%, #4a4d7d 0 32%, #5c5888 0 43%, #77678f 0); }
+.choice { position: relative; z-index: 2; width: min(46rem, 100%); display: grid; grid-template-rows: 0fr; } .choice > div { overflow: hidden; min-height: 0; padding: 0 .75rem; } .choice.open { grid-template-rows: 1fr; }
+.choice .role { margin: .9rem 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .5rem 2rem; align-items: center; animation: appear .6s ease both; }
+.role-about h2 { margin: 0; } .role-about .role-name { justify-content: flex-start; column-gap: .28em; min-height: 0; padding: 0; background: none; border: 0; color: var(--accent-ink); font-size: clamp(1.45rem, 1.2rem + 1.2vw, 1.9rem); } .role-about .rest { grid-template-columns: 1fr; opacity: 1; animation: unfold .8s ease .25s both; } @keyframes unfold { from { grid-template-columns: 0fr; opacity: 0; } }
+.role-about .arrows { padding-bottom: 0; font-size: 1.1rem; } .role-form .field { margin: 0; } .role-form .row { margin-top: .75rem; }
+.error { color: var(--bad-ink); font-weight: 700; margin-top: .3rem; }
 .role { padding: calc(var(--fp) + .5rem) calc(var(--fp) + 1rem); }
 /* The camp. Each step shows one drawn pixel as a whole number of screen pixels, so that the picture stays sharp. */
-.hello, .welcome { container-type: inline-size; }
-.camp { position: relative; display: grid; width: 100%; margin: .5rem auto 0; --go: .8s cubic-bezier(.35, .1, .2, 1); --k: 4 / 3; }
-@container (min-width: 352px) { .camp { width: 352px; } } @container (min-width: 528px) { .camp { width: 528px; } } @media (min-height: 68rem) { @container (min-width: 704px) { .welcome .camp { width: 704px; } } } .hello .camp { flex: none; } @container (min-width: 528px) and (max-width: 860px) { .hello .camp { width: 352px; } }
+.hello { container-type: inline-size; }
+.camp { position: relative; display: grid; margin: .5rem auto 0; --go: .8s cubic-bezier(.35, .1, .2, 1); --k: 4 / 3; }
+.hello .camp { flex: none; --px: calc(100cqw / 176); } @container (min-width: 352px) { .hello .camp { --px: 2px; } } @container (min-width: 861px) { .hello .camp { --px: 3px; } }
+.camp { width: calc(176 * var(--px)); }
 .view { position: absolute; inset: 0 0 auto; aspect-ratio: 176 / 110; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 2px var(--line), 0 .4rem 1rem var(--shade); background: linear-gradient(#dbe7fb 0 16%, #e3ecfc 0 32%, #ece9fb 0 44%, #f8ebf3 0); }
+.full { z-index: 1; margin: 0; } .full .view { overflow: visible; border-radius: 0; box-shadow: none; background: none; } .dusk .full .view { background: none; }
+.full .view::before { content: ''; position: absolute; top: 90%; left: calc(50% - 60vw); width: 120vw; height: 150vh; background: #cde7c1; } .dusk .full .view::before { filter: brightness(.8); }
+/* The clouds pass across the whole width. Without movement, each one stays in its place. */
+.clouds { position: absolute; inset: 0 -8% 45%; container-type: inline-size; transition: transform var(--go); } .full .clouds { inset: calc(55 * var(--px) - 50vh) auto auto calc(50% - 55vw); width: 110vw; height: calc(50vh - 8 * var(--px)); }
+.cloud { position: absolute; left: 0; width: calc(var(--w) * var(--px)); height: auto; shape-rendering: crispEdges; transform: translateX(calc(var(--at) * 100cqw)); animation: drift var(--time) linear infinite; animation-delay: calc(var(--at) * var(--time) * -1); }
+@keyframes drift { from { transform: translateX(-105%); } to { transform: translateX(100cqw); } } @media (max-width: 45.99rem) { .cloud { animation-duration: calc(var(--time) * .6); animation-delay: calc(var(--at) * var(--time) * -.6); } }
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; shape-rendering: crispEdges; transition: transform var(--go), opacity .5s ease; }
 .stars { opacity: 0; } .dusk .stars { opacity: 1; } .dusk .view { background: linear-gradient(#3f4470 0 16%, #4a4d7d 0 32%, #5c5888 0 44%, #77678f 0); } .dusk .clouds { opacity: .55; } .dusk .hills { filter: brightness(.68) saturate(1.2); } .dusk .land { filter: brightness(.8); }
 /* A tent stands at 47 of 176, and its lower edge at 80 of 110. Moving closer makes everything 4/3 as large and puts the tent in the centre. */
 .near-gm .layer { transform-origin: 26.705% 72.727%; transform: translateX(25.568%) scale(calc(var(--k))); } .near-pc .layer { transform-origin: 73.295% 72.727%; transform: translateX(-25.568%) scale(calc(var(--k))); }
 .near-gm .hills { transform: translateX(14%) scale(calc(var(--k))); } .near-pc .hills { transform: translateX(-14%) scale(calc(var(--k))); }
-.near-gm .clouds, .near-gm .stars { transform: translateX(7%); } .near-pc .clouds, .near-pc .stars { transform: translateX(-7%); }
+.near-gm .far { transform: translateX(7%); } .near-pc .far { transform: translateX(-7%); } .near-gm .clouds { transform: translateX(3%); } .near-pc .clouds { transform: translateX(-3%); }
 .near-gm .fire-art { transform: translateX(10.2%) scale(calc(var(--k))); } .near-pc .fire-art { transform: translateX(-10.2%) scale(calc(var(--k))); }
 /* The equipment moves a little to the side, so that the fire does not hide it. */
 .near-gm .open .kit { transform: translateX(13.068%) scale(calc(var(--k))); } .near-pc .open .kit { transform: translateX(-13.068%) scale(calc(var(--k))); }
@@ -304,17 +318,14 @@ footer { margin-top: 2.5rem; }
 /* Both buttons are in the same cell. The chosen one is as wide as the picture, and the other one stays on top of it at the side. */
 .tent { grid-area: 1 / 1; position: relative; display: grid; justify-items: center; align-items: center; width: 50%; min-width: 0; padding: calc(100% * 113 / 176) .25rem .5rem; background: none; border: 0; border-radius: 14px; color: var(--ink); transition: width var(--go), margin-left var(--go), color .4s ease; }
 .tent.pc { margin-left: 50%; } .tent.open { width: 100%; margin-left: 0; } .tent.away { width: 27%; z-index: 1; color: var(--soft); } .tent.pc.away { margin-left: 73%; }
+.full .tent { padding: calc(100% * 110 / 176) 0 0; } .camp:has(.tent.gm:hover) .tent-art.gm:not(.open, .away), .camp:has(.tent.pc:hover) .tent-art.pc:not(.open, .away) { filter: brightness(1.05) drop-shadow(0 0 6px #fff8df); }
 .tent:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; box-shadow: none; }
 .role-name { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 3.1rem; padding: .1rem 1rem; font: 700 clamp(1.5rem, 1.2rem + 1.6vw, 2.1rem)/1.15 var(--head-font); background: var(--panel); border: 2px solid var(--line); border-radius: 12px; transition: background-color .4s ease; }
 .tent:hover .role-name { background: var(--field); } .tent.open .role-name { font-size: clamp(1.15rem, .85rem + 1.6vw, 1.8rem); column-gap: .28em; max-width: 54%; padding-inline: .5rem; background: var(--main); color: var(--on-main); } .tent.away .role-name { padding-inline: .6rem; }
-.role .go { margin-top: 1.1rem; }
 .word { display: inline-flex; } .rest { display: inline-grid; grid-template-columns: 0fr; opacity: 0; } .rest > span { overflow: hidden; min-width: 0; white-space: nowrap; padding-block: .12em; margin-block: -.12em; }
 .tent.open .rest { grid-template-columns: 1fr; opacity: 1; }
 .flame { opacity: 0; animation: flicker 1.35s steps(1) infinite; } .flame:nth-child(1) { opacity: 1; } .flame:nth-child(2) { animation-delay: -.9s; } .flame:nth-child(3) { animation-delay: -.45s; }
 @keyframes flicker { 0% { opacity: 1; } 33.4%, 100% { opacity: 0; } }
-.calm .flame { animation: none; } @media (prefers-reduced-motion: reduce) { .flame { animation: none; } }
-.role-more { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; max-width: 46rem; margin: 0 auto; } .role-more > div { overflow: hidden; min-height: 0; padding: 0 .75rem; } .role-more.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; } .role-more > div > .role { margin: 1rem 0; }
-.role-more p { font-weight: 700; }
 .arrows { list-style: none; padding: 0 0 .5rem; margin-top: .5rem; } .arrows li { position: relative; padding: .22rem 0 .22rem 1.9rem; }
 .arrows li::before { content: ''; position: absolute; left: 0; top: .5rem; width: 1.2rem; height: .95rem; background: var(--accent-ink); clip-path: polygon(0 38%, 58% 38%, 58% 0, 100% 50%, 58% 100%, 58% 62%, 0 62%); }
 .btn.go { min-width: min(16rem, 100%); font-size: 1.2rem; }
@@ -322,7 +333,7 @@ footer { margin-top: 2.5rem; }
 /* Soft changes. "calm" and the device setting for less movement turn all of them off. */
 .app { transition: background-color .35s ease, color .35s ease; }
 .btn, .pick, .topic, .big { transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
-.role-name { transition: font-size .4s ease, column-gap .4s ease; } .rest { transition: grid-template-columns .45s ease, opacity .35s ease; } .role-more { transition: grid-template-rows .6s ease, opacity .5s ease, visibility .6s; }
+.role-name { transition: font-size .4s ease, column-gap .4s ease; } .rest { transition: grid-template-columns .45s ease, opacity .35s ease; } .choice { transition: grid-template-rows .7s ease; } .at-camp .topbar { transition: opacity .6s ease .3s, visibility .6s; }
 .fold-body, .message, .rollbox, .explain { animation: appear .22s ease; } .dialog[open] { animation: appear .25s ease; } .dialog[open]::backdrop { animation: fade .25s ease; }
 @keyframes appear { from { opacity: 0; transform: translateY(6px); } } @keyframes fade { from { opacity: 0; } }
 ::view-transition { pointer-events: none; }
