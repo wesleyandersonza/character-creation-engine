@@ -8,7 +8,7 @@ import { x } from '../ui/explain';
 
 const Tags = ({ s }: { s: Spell }) => <><span className="tag">{s.school}</span>{s.conc && <> <span className="tag" {...x('concentration')}>Concentration</span></>}{s.ritual && <> <span className="tag" {...x('ritual')}>Ritual</span></>}</>;
 const SAVES = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' } as Record<string, string>;
-const facts = (s: Spell) => [s.time, s.range, s.duration, s.save ? `${SAVES[s.save]} save` : '', s.attack ? 'attack roll' : ''].filter(Boolean).join('. ');
+export const spellFacts = (s: Spell) => [s.time, s.range, s.duration, s.save ? `${SAVES[s.save]} save` : '', s.attack ? 'attack roll' : ''].filter(Boolean).join('. ');
 
 /** One choice of spells. The list shows one level at a time, so that it stays short. */
 export function SpellChoice({ c, b, set }: { c: Choice; b: Build; set: (p: Partial<Build>) => void }) {
@@ -23,7 +23,7 @@ export function SpellChoice({ c, b, set }: { c: Choice; b: Build; set: (p: Parti
       <Fold title={<b>{c.open > 0 ? 'Show the spells' : 'Change your spells'}</b>} open={c.open > 0 && c.picked.length === 0 && c.rows.length < 400 && c.id === 'spell.c'}>
         {max > min && !word && <Pick label="Level of the spell" value={String(now)} set={(v) => setLevel(Number(v))} options={Array.from({ length: max - min + 1 }, (_, i) => ({ value: String(min + i), label: min + i === 0 ? 'Cantrips' : String(min + i) }))} />}
         <Field label="Find a spell by name or school" value={find} set={setFind} />
-        <ul className="goods">{rows.map((r) => { const s = r.spell!, on = c.picked.includes(r.id); return <li key={r.id}><span><b>{s.name}</b> {word && <span className="tag">{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</span>} <Tags s={s} /><br /><span className="soft">{facts(s)}. Page {s.page}.</span><br />{s.text}</span><Btn look={on ? 'main' : undefined} aria-pressed={on} disabled={(!!r.taken || (full && c.count > 1)) && !on} aria-label={`${on ? 'Take back' : 'Choose'}: ${s.name}`} onClick={() => put(r.id)}>{on ? 'Take back' : r.taken ? 'You have it' : 'Choose'}</Btn></li>; })}</ul>
+        <ul className="goods">{rows.map((r) => { const s = r.spell!, on = c.picked.includes(r.id); return <li key={r.id}><span><b>{s.name}</b> {word && <span className="tag">{s.level === 0 ? 'Cantrip' : `Level ${s.level}`}</span>} <Tags s={s} /><br /><span className="soft">{spellFacts(s)}. Page {s.page}.</span><br />{s.text}</span><Btn look={on ? 'main' : undefined} aria-pressed={on} disabled={(!!r.taken || (full && c.count > 1)) && !on} aria-label={`${on ? 'Take back' : 'Choose'}: ${s.name}`} onClick={() => put(r.id)}>{on ? 'Take back' : r.taken ? 'You have it' : 'Choose'}</Btn></li>; })}</ul>
         {rows.length === 0 && <p>{c.spells!.only ? 'First choose spells for your book.' : 'No spell fits.'}</p>}
       </Fold>
     </div>
@@ -41,5 +41,5 @@ export const preparedOf = (w: Work) => new Set(w.choices.filter((c) => c.kind ==
 export function SpellList({ w }: { w: Work }) {
   const all = [...w.spells].map(([id, from]) => ({ s: getSpell(id)!, from })).filter((q) => q.s).sort((p, q) => p.s.level - q.s.level || p.s.name.localeCompare(q.s.name)), ready = preparedOf(w);
   if (!all.length) return <p>No spells yet.</p>;
-  return <>{[...new Set(all.map((q) => q.s.level))].map((l) => <section key={l}><h3>{spellLevel(l)}</h3>{all.filter((q) => q.s.level === l).map(({ s, from }) => <Fold key={s.id} title={<span className="fold-title"><b>{s.name}</b>{ready.has(s.id) && <span className="tag">Prepared</span>}<Tags s={s} /></span>}><p>{s.text}</p><p className="soft">{facts(s)}. {s.comps}. Page {s.page}.</p><p className="soft">{from}.</p></Fold>)}</section>)}</>;
+  return <>{[...new Set(all.map((q) => q.s.level))].map((l) => <section key={l}><h3>{spellLevel(l)}</h3>{all.filter((q) => q.s.level === l).map(({ s, from }) => <Fold key={s.id} title={<span className="fold-title"><b>{s.name}</b>{ready.has(s.id) && <span className="tag">Prepared</span>}<Tags s={s} /></span>}><p>{s.text}</p><p className="soft">{spellFacts(s)}. {s.comps}. Page {s.page}.</p><p className="soft">{from}.</p></Fold>)}</section>)}</>;
 }

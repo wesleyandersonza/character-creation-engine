@@ -2,7 +2,7 @@
 
 This page compares the first app with the new one. It shows which functions stay, which ones change, and what still has to be built. The rules follow the *Player's Handbook* (PHB) and the *Dungeon Master's Guide* (DMG), both from 2014.
 
-The app is for players only. It makes characters, keeps them together and shows their sheets. It does not play the game: there are no dice, no fights and no tools for the Game Master.
+The app is for players only. It makes characters, keeps them together and shows their sheets. It also counts actions, spell slots, powers and hit points for one character in a fight. It does not roll dice, it knows nothing about the enemies, and it has no tools for the Game Master.
 
 ## 1. Which functions stay
 
@@ -22,7 +22,7 @@ The app is for players only. It makes characters, keeps them together and shows 
 | Share with a link | **Keep, later** | The code works. It needs the new form of a character. |
 | Level up | **Keep and change** | It needs multiclassing and feats as optional rules. |
 | Look up (quick reference) | **Keep and change** | It becomes the codex in the crystal ball. |
-| Attack, damage, healing, rests and conditions | **Leave out** | They belong to playing, and this app is for making and keeping characters. |
+| Attack, damage, healing, rests and conditions | **Built new** | The first plan left them out. The page “Combat” now counts them for one character, but the app rolls no dice. |
 | Animated dice and sounds | **Leave out** | The same reason. |
 | NPCs, creatures and the role of the Game Master | **Leave out** | This app is only for players. |
 | The races, classes, backgrounds and spells of Azeroth | **Leave out** | The 5th edition rules replace them. |
@@ -91,7 +91,9 @@ flowchart TD
 | Take a guess | `new/guess/wishes` | A complete character that fits the hints, from level 1 to 20 | |
 | Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role | |
 | New character at the bar | `floor/<campaign>/arrive/<character>` | Rest or adventure | |
-| Close view | `floor/<campaign>/hero/<character>` | Adventure, share with the GM, and manage | |
+| Close view | `floor/<campaign>/hero/<character>` | Things on the table: a map (adventure), a letter (share), a pen (manage), a frame (the story has ended) and a mug (stay) | |
+| Sheet: RPG | `sheet/<character>/<part>` | The character in a window, and five tabs. The settings remember the look | |
+| Sheet: combat | `sheet/<character>/combat/<part>` | Round, action, bonus action, reaction, movement, attacks, spells with slots, powers with a limit, conditions, death saves and rests | The effects of a spell or a power are only explained |
 | Change choices | `edit/<character>/<step>` | The same steps for a character that already exists | |
 | Level up | `up/<character>` | What the next level brings, and the new choices | |
 | Character sheet | `sheet/<character>/<part>` | All numbers, features, spells, equipment, personality and notes | |

@@ -1,0 +1,39 @@
+/** Small pictures of objects for the bag, and the window with the character. */
+import { twice } from './closeup';
+import type { DecorId } from './decor';
+import { FEET, person, PW, type Looks } from './people';
+import { hex, Pic, ramp } from './px';
+import { PLACES, TH, TW } from './tale';
+import type { Thing } from '../rules/gear';
+
+type Draw = (p: Pic) => void;
+const S = ramp('#a8b0c4'), W = ramp('#8a5a34'), G = ramp('#c89c3c'), L = ramp('#9a6a40');
+const stick = (p: Pic, w = 3) => p.line(4, 24, 21, 5, W[2], w);
+const ICONS: Record<string, Draw> = {
+  sword: (p) => { p.line(8, 19, 22, 4, S[3], 3); p.line(9, 20, 23, 5, S[1]); p.line(4, 15, 12, 23, G[2], 3); p.line(3, 24, 7, 20, W[2], 3); }, dagger: (p) => { p.line(11, 16, 20, 6, S[3], 3); p.line(8, 14, 14, 20, G[2], 2); p.line(5, 22, 9, 18, W[2], 3); },
+  axe: (p) => { stick(p); p.ball(20, 9, 7, 7, S); p.ball(15, 3, 5, 4, S, 3); p.line(4, 24, 18, 8, W[3], 2); }, mace: (p) => { stick(p); p.ball(19, 7, 6, 6, S); for (const [x, y] of [[13, 5], [21, 13], [25, 5], [18, 1]]) p.rect(x, y, 2, 2, S[4]); }, staff: (p) => { p.line(5, 26, 21, 5, W[2], 3); p.ball(21, 5, 4, 4, ramp('#5cb0c8'), 3); }, spear: (p) => { stick(p, 2); for (let i = 0; i < 7; i++) p.line(25 - i, 2 + i * 0.3, 25 - i * 0.3, 2 + i, S[3]); },
+  bow: (p) => { for (let a = -1.35; a < 1.35; a += 0.04) p.rect(8 + Math.cos(a) * 13, 14 + Math.sin(a) * 12, 2, 2, W[3]); p.line(11, 2, 11, 26, hex('#e8e0d0')); p.line(3, 14, 22, 14, W[1]); p.rect(2, 13, 4, 3, S[3]); }, arrows: (p) => { for (const x of [8, 13, 18]) { p.line(x, 6, x, 24, W[3]); p.rect(x - 1, 3, 3, 4, S[3]); p.rect(x - 1, 21, 3, 4, ramp('#c0443c')[2]); } },
+  armor: (p) => { p.body(7, 6, 14, 18, S); p.ball(6, 9, 4, 4, S, 3); p.ball(22, 9, 4, 4, S, 1); p.fill(11, 4, 6, 5, () => hex('#2a2030')); p.rect(7, 18, 14, 2, G[2]); }, leather: (p) => { p.body(7, 6, 14, 18, L); p.ball(6, 9, 4, 4, L, 3); p.ball(22, 9, 4, 4, L, 1); p.fill(11, 4, 6, 5, () => hex('#2a2030')); p.line(14, 10, 14, 23, L[0]); p.rect(7, 18, 14, 2, L[0]); }, shield: (p) => { for (let j = 0; j < 22; j++) { const w = j < 11 ? 10 : 10 - ((j - 11) / 11) ** 1.5 * 9; p.fill(14 - w, 3 + j, w * 2, 1, (x) => (Math.abs(x - 14) > w - 2 || j < 2 ? S[x < 14 ? 3 : 1] : ramp('#a83c38')[x < 14 ? 3 : 2])); } p.ball(14, 12, 3, 3, G, 3); },
+  pack: (p) => { p.body(5, 9, 18, 16, L); p.ball(14, 9, 9, 5, L, 3); p.rect(5, 14, 18, 1, L[0]); p.rect(12, 12, 4, 6, G[2]); p.body(8, 4, 12, 4, ramp('#5c7c58')); }, potion: (p) => { p.rect(12, 3, 4, 3, W[2]); p.body(11, 6, 6, 6, ramp('#c8dce4')); p.ball(14, 17, 8, 8, ramp('#c8344c')); p.rect(9, 13, 2, 4, hex('#ffe8ec')); }, book: (p) => { p.body(5, 5, 18, 20, ramp('#5c4c8c')); p.rect(7, 22, 15, 2, hex('#f0e4c8')); p.rect(5, 5, 2, 20, ramp('#5c4c8c')[0]); p.ball(15, 13, 4, 4, G, 3); }, scroll: (p) => { p.body(7, 5, 14, 18, ramp('#ecd8a8'), 3); p.body(4, 3, 20, 4, ramp('#ecd8a8')); p.body(4, 22, 20, 4, ramp('#ecd8a8')); for (const y of [10, 13, 16, 19]) p.rect(10, y, 8, 1, hex('#8a7450')); },
+  torch: (p) => { p.line(12, 26, 14, 12, W[2], 4); p.ball(15, 8, 5, 7, ramp('#f08434'), 3); p.ball(15, 9, 2.6, 4, ramp('#ffe08c'), 4); }, rope: (p) => { for (const r of [10, 7, 4]) for (let a = 0; a < 6.3; a += 0.06) p.rect(14 + Math.cos(a) * r, 14 + Math.sin(a) * r * 0.86, 2, 2, ramp('#d0ac70')[Math.floor(a * 5) % 3 ? 3 : 1]); }, tool: (p) => { p.line(6, 23, 18, 9, W[2], 4); p.body(13, 3, 12, 7, S); p.rect(13, 3, 12, 2, S[4]); }, music: (p) => { p.ball(11, 19, 7, 7, L); p.ball(11, 19, 2, 2, ramp('#2a2030')); p.line(14, 14, 23, 4, W[1], 3); p.line(9, 21, 23, 4, hex('#f0e8d8')); }, dice: (p) => { p.body(5, 9, 13, 13, ramp('#e8dcc0'), 3); for (const [x, y] of [[8, 12], [13, 17], [8, 17], [13, 12]]) p.rect(x, y, 2, 2, hex('#2a2030')); p.body(15, 4, 9, 9, ramp('#c0443c')); p.rect(19, 8, 2, 2, hex('#fff')); }, holy: (p) => { p.ball(14, 14, 8, 8, G, 3); for (let i = 0; i < 8; i++) p.line(14, 14, 14 + Math.cos(i * 0.785) * 12, 14 + Math.sin(i * 0.785) * 12, G[3], 2); p.ball(14, 14, 5, 5, G, 4); }, clothes: (p) => { const c = ramp('#4c6c98'); p.body(8, 6, 12, 18, c); p.line(8, 7, 3, 15, c[3], 4); p.line(19, 7, 23, 15, c[1], 4); p.rect(8, 16, 12, 2, L[1]); }, coins: (p) => { for (const [x, y] of [[9, 19], [18, 20], [13, 13], [15, 7]]) { p.ball(x, y, 5, 4, G); p.ball(x, y, 3, 2.4, G, 4); } }, bag: (p) => { p.ball(14, 17, 9, 8, L); p.body(10, 6, 8, 5, L, 3); p.rect(9, 10, 10, 2, G[1]); },
+};
+export function iconFor(t: Thing | undefined): string {
+  if (!t) return 'bag'; const id = t.id; if (t.armor) return t.armor.type === 'Shield' ? 'shield' : t.armor.type === 'Light' ? 'leather' : 'armor';
+  if (t.weapon) return /bow|sling/.test(id) ? 'bow' : /axe|halberd|sickle/.test(id) ? 'axe' : /mace|hammer|club|flail|morningstar|pick|maul/.test(id) ? 'mace' : /staff/.test(id) ? 'staff' : /spear|javelin|lance|pike|trident|glaive/.test(id) ? 'spear' : /dagger|dart/.test(id) ? 'dagger' : /net|whip/.test(id) ? 'rope' : 'sword';
+  if (t.kind === 'pack') return 'pack'; if (/potion|vial|oil|acid|antitoxin|poison|holy-water|flask/.test(id)) return 'potion'; if (/book|spellbook/.test(id)) return 'book'; if (/arrow|bolt|needle|bullet/.test(id)) return 'arrows'; if (/torch|lamp|lantern|candle/.test(id)) return 'torch'; if (/rope|chain/.test(id)) return 'rope'; if (/scroll|paper|parchment|map|letter/.test(id)) return 'scroll'; if (/dice|card|chess|ante/.test(id)) return 'dice'; if (/symbol|focus|amulet|emblem|orb|crystal|wand|mistletoe|totem/.test(id)) return 'holy'; if (/clothes|robe|vestment|costume/.test(id)) return 'clothes';
+  if (/bagpipes|drum|dulcimer|flute|lute|lyre|horn|shawm|viol/.test(id)) return 'music'; return t.kind === 'tool' ? 'tool' : 'bag';
+}
+const drawn = new Map<string, HTMLCanvasElement>();
+export function icon(name: string): HTMLCanvasElement { let c = drawn.get(name); if (!c) { const p = new Pic(28, 28); (ICONS[name] ?? ICONS.bag)(p); p.edge(hex('#140c18')); drawn.set(name, (c = p.canvas())); } return c; }
+export const ICON_NAMES = Object.keys(ICONS);
+
+/** The window with the character: a view of the world, and the whole person, two times as large. */
+export const WW = 112, WH = 156;
+const VIEW: Record<DecorId, [string, number]> = { tavern: ['road', 230], castle: ['yard', 232], forest: ['heartwood', 250], harbour: ['river', 200], crypt: ['chapel', 190] }, views = new Map<string, HTMLCanvasElement>(), folk = new Map<string, HTMLCanvasElement>();
+export function drawWindow(g: CanvasRenderingContext2D, t: number, h: Looks, decor: DecorId, state: 'well' | 'hurt' | 'down') {
+  let v = views.get(decor); if (!v) { const p = new Pic(TW, TH), o = new Pic(WW, WH), [place, x0] = VIEW[decor]; PLACES[place](p); for (let y = 0; y < WH; y++) for (let x = 0; x < WW; x++) { const i = ((y + 34) * TW + x + x0) * 4; o.set(x, y, [p.d[i], p.d[i + 1], p.d[i + 2]]); } views.set(decor, (v = o.canvas())); }
+  const key = `${h.id}|${h.race}|${h.cls}`; let c = folk.get(key); if (!c) { if (folk.size > 30) folk.clear(); folk.set(key, (c = twice(person(h, 'front', 0)).canvas())); }
+  g.globalAlpha = 1; g.drawImage(v, 0, 0); g.fillStyle = 'rgba(16,10,26,.28)'; g.fillRect(0, 0, WW, WH); const feet = WH - 12, breath = state === 'down' ? 0 : Math.sin(t * (state === 'hurt' ? 3 : 1.6)) > 0.2 ? 1 : 0; g.fillStyle = 'rgba(16,10,22,.5)'; if (state !== 'down') { g.fillRect(WW / 2 - 24, feet - 2, 48, 5); g.fillRect(WW / 2 - 18, feet + 3, 36, 2); }
+  if (state === 'down') { g.save(); g.translate(WW / 2 + 52, feet - 4); g.rotate(Math.PI / 2); g.globalAlpha = 0.85; g.drawImage(c, -FEET * 2 + 44, 8 - PW + 22); g.restore(); } else { g.drawImage(c, 0, 0, c.width, FEET, WW / 2 - PW, feet - FEET * 2 + breath, c.width, FEET); g.drawImage(c, 0, FEET, c.width, c.height - FEET, WW / 2 - PW, feet - FEET, c.width, c.height - FEET); }
+  if (state === 'hurt') { g.fillStyle = `rgba(200,30,40,${(0.12 + 0.08 * Math.sin(t * 3)).toFixed(2)})`; g.fillRect(0, 0, WW, WH); }
+}

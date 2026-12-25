@@ -8,6 +8,7 @@ import { getClass, getRace, getSub, subFor } from './basics';
 import { getBackground } from './rules/backgrounds';
 import { getThing } from './rules/gear';
 import { ABILITIES, ALIGNMENTS, EMPTY, type Build, type Item, type Scores } from './rules/model';
+import { readFight, type Fight } from './rules/fight';
 import { tidy } from './rules/multi';
 import { kitOf } from './rules/work';
 
@@ -18,15 +19,15 @@ export interface Fate { end: 'fallen' | 'legend'; words: string; story: string; 
 export interface Hero extends Build {
   id: string; name: string;
   /** The campaign of this character. Without one, the character sits on the ground floor. */
-  campaign: string | null; role: Role; /** The subclass that the adventure suggested, for the level at which the class chooses one. */ wish: string; /** The end of the story. Such a character has a frame in the cellar, and no place on a floor. */ fate: Fate | null; notes: string; made: number; updated: number;
+  campaign: string | null; role: Role; /** The subclass that the adventure suggested, for the level at which the class chooses one. */ wish: string; /** The end of the story. Such a character has a frame in the cellar, and no place on a floor. */ fate: Fate | null; /** Everything that changes in a fight and with a rest. */ fight: Fight | null; notes: string; made: number; updated: number;
 }
 /** What a Game Master can say about a campaign. */
 export interface Context { name: string; gm: string; /** The level of new characters. */ level: number; story: string; decor: DecorId }
 /** Each campaign is one floor of the tavern. "who" is the barkeep who works there. */
 export interface Campaign extends Context { id: string; made: number; who: number }
-export type Draft = Omit<Hero, 'made' | 'updated' | 'notes' | 'fate'> & { way: Way; answers: number[] };
-export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left'; /** The decor and the barkeep of the ground floor. */ decor: DecorId; who: number; /** Whether the group uses the optional rule for more than one class. */ multi: boolean }
-export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', decor: 'tavern', who: 0, multi: false };
+export type Draft = Omit<Hero, 'made' | 'updated' | 'notes' | 'fate' | 'fight'> & { way: Way; answers: number[] };
+export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left'; /** The decor and the barkeep of the ground floor. */ decor: DecorId; who: number; /** Whether the group uses the optional rule for more than one class. */ multi: boolean; /** How a character sheet looks. */ view: 'classic' | 'rpg' }
+export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', decor: 'tavern', who: 0, multi: false, view: 'classic' };
 
 // These names are different from the names of the first version of this app ("cce:entry:"), so its characters stay where they are.
 const HERO = 'cce:5e:hero:', CAMPAIGN = 'cce:5e:campaign:', SETTINGS = 'cce:5e:settings', DRAFT = 'cce:5e:draft', TOUR = 'cce:5e:tour';
@@ -55,7 +56,7 @@ const readFate = (x: unknown): Fate | null => { const r = obj(x); return r.end =
 /** Turns any object into a safe character, or returns null when it is not one. */
 export function readHero(x: unknown): Hero | null {
   const r = obj(x), c = core(r), id = str(r.id, 80);
-  return id && c.cls && c.race ? { ...c, id, fate: readFate(r.fate), notes: str(r.notes, 50_000), made: num(r.made, 0), updated: num(r.updated, 0) } : null;
+  return id && c.cls && c.race ? { ...c, id, fate: readFate(r.fate), fight: readFight(r.fight), notes: str(r.notes, 50_000), made: num(r.made, 0), updated: num(r.updated, 0) } : null;
 }
 export function readCampaign(x: unknown): Campaign | null {
   const r = obj(x), id = str(r.id, 80), name = str(r.name, 80).trim();
@@ -70,7 +71,7 @@ function readDraft(): Draft | null {
 }
 function readSettings(): Settings {
   const r = obj(parse(localStorage.getItem(SETTINGS))), yes = (k: string) => r[k] === true;
-  return { size: r.size === 'large' || r.size === 'huge' ? r.size : 'normal', text: Math.min(200, Math.max(90, num(r.text, 100))), tone: r.tone === 'dark' ? 'dark' : 'light', contrast: yes('contrast'), calm: yes('calm'), hand: r.hand === 'left' ? 'left' : 'right', decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? 0, multi: yes('multi') };
+  return { size: r.size === 'large' || r.size === 'huge' ? r.size : 'normal', text: Math.min(200, Math.max(90, num(r.text, 100))), tone: r.tone === 'dark' ? 'dark' : 'light', contrast: yes('contrast'), calm: yes('calm'), hand: r.hand === 'left' ? 'left' : 'right', decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? 0, multi: yes('multi'), view: r.view === 'rpg' ? 'rpg' : 'classic' };
 }
 function readAll(): Data {
   const heroes: Hero[] = [], campaigns: Campaign[] = [];
@@ -154,7 +155,7 @@ export const floorOf = (s: Data, h: Hero) => (s.campaigns.some((c) => c.id === h
 /** The draft gives its id to the character, because the look of a character in the pictures comes from the id. */
 export function addHero(x: Partial<Draft> & Pick<Draft, 'name' | 'race' | 'cls'>): Hero {
   const d = { ...EMPTY, campaign: null, role: 'main' as const, wish: '', ...x };
-  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), ...build(d), ...kitOf(d), name: d.name.trim(), sub: subFor(d.cls, d.sub, d.level), campaign: d.campaign, role: d.campaign ? d.role : 'main', wish: getSub(d.cls, d.wish)?.id ?? '', fate: null, notes: '', made: now, updated: now };
+  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), ...build(d), ...kitOf(d), name: d.name.trim(), sub: subFor(d.cls, d.sub, d.level), campaign: d.campaign, role: d.campaign ? d.role : 'main', wish: getSub(d.cls, d.wish)?.id ?? '', fate: null, fight: null, notes: '', made: now, updated: now };
   commit({ heroes: [...state.heroes, h] });
   void navigator.storage?.persist?.().catch(() => false);
   return h;

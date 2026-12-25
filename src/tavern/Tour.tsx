@@ -6,7 +6,8 @@ import { setTour } from './store';
 const ARROW = ['..OOOOO..', '..OgGdO..', '..OgGdO..', '..OgGdO..', '..OgGdO..', 'OOOgGdOOO', 'OggGGGddO', '.OgGGGdO.', '..OgGdO..', '...OGO...', '....O....'], INK: Record<string, string> = { O: '#3a2410', g: '#ffe9a0', G: '#f2bf3c', d: '#c88a1c' };
 const Arrow = () => <svg viewBox="0 0 9 11" shapeRendering="crispEdges" aria-hidden="true">{ARROW.flatMap((row, y) => [...row].map((c, x) => (INK[c] ? <rect key={`${x}-${y}`} x={x} y={y} width="1.02" height="1.02" fill={INK[c]} /> : null)))}</svg>;
 
-export function Tour({ target, text }: { target: string; text: string }) {
+/** "quiet" shows only the arrow and the line. The text is then only for a screen reader. */
+export function Tour({ target, text, quiet }: { target: string; text: string; quiet?: boolean }) {
   const box = useRef<HTMLDivElement>(null), arrow = useRef<HTMLDivElement>(null), words = useRef<HTMLElement>(null);
   useEffect(() => {
     let frame = 0, last = ''; const follow = () => {
@@ -21,5 +22,5 @@ export function Tour({ target, text }: { target: string; text: string }) {
   // A place that is outside the screen comes into view.
   useEffect(() => { const t = setTimeout(() => { const e = document.querySelector(target), q = e?.getBoundingClientRect(); if (e && q && (q.top < 60 || q.bottom > innerHeight)) e.scrollIntoView({ block: 'center' }); }, 350); return () => clearTimeout(t); }, [target]);
   return <><div ref={box} className="tour-box" aria-hidden="true" hidden /><div ref={arrow} className="tour-arrow" aria-hidden="true" hidden><Arrow /></div>
-    <aside ref={words} className="tour-text" aria-label="Tour"><p role="status">{text}</p><Btn onClick={() => setTour(false)}>Skip the tour</Btn></aside></>;
+    <aside ref={words} className={quiet ? 'sr' : 'tour-text'} aria-label="Tour"><p role="status">{text}</p>{!quiet && <Btn onClick={() => setTour(false)}>Skip the tour</Btn>}</aside></>;
 }

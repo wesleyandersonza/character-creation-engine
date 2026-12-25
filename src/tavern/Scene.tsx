@@ -4,7 +4,7 @@ import { Glyph } from '../ui/controls';
 import { x } from '../ui/explain';
 import { DECORS, type DecorId } from './art/decor';
 import { signLook } from './art/signs';
-import { barkeep, KEEPS, MID, type Looks } from './art/people';
+import type { Looks } from './art/people';
 import { drawCellar } from './art/cellar';
 import { BAR, drawRoom, OUT, RW, SEATS, seatsFor, SPOTS, TOP, VH as RH, type Actor, type SpotId } from './art/room';
 import { DOOR, drawFront, drawStreet, FH, FW, SH, SW } from './art/street';
@@ -20,7 +20,7 @@ export const still = () => document.documentElement.classList.contains('calm') |
  * Draws a picture again and again, about 15 times in a second, and faster while the camera or a person moves.
  * It stops while nobody can see it. People who do not want movement get one picture, which changes only when something on the page changes.
  */
-function useLoop(ref: MutableRefObject<HTMLCanvasElement | null>, draw: (t: number, dt: number) => boolean, deps: unknown[]) {
+export function useLoop(ref: MutableRefObject<HTMLCanvasElement | null>, draw: (t: number, dt: number) => boolean, deps: unknown[]) {
   const latest = useRef(draw); latest.current = draw;
   const calm = useTavern((s) => s.settings.calm), once = useRef(() => {});
   useEffect(() => {
@@ -35,9 +35,9 @@ function useLoop(ref: MutableRefObject<HTMLCanvasElement | null>, draw: (t: numb
   useEffect(() => { if (still()) once.current(); }, deps);
 }
 /** Gives the canvas as many pixels as the screen has, and returns the size of the box in those pixels. */
-function fit(c: HTMLCanvasElement) { const k = Math.min(3, window.devicePixelRatio || 1), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; return { g, w, h, k }; }
-const sheet = (w: number, h: number) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return { c, g: c.getContext('2d')! }; };
-const ease = (q: number) => (q < 0.5 ? 2 * q * q : 1 - (1 - q) ** 2 * 2);
+export function fit(c: HTMLCanvasElement) { const k = Math.min(3, window.devicePixelRatio || 1), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; return { g, w, h, k }; }
+export const sheet = (w: number, h: number) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return { c, g: c.getContext('2d')! }; };
+export const ease = (q: number) => (q < 0.5 ? 2 * q * q : 1 - (1 - q) ** 2 * 2);
 
 /** A button that lies on a place in the picture. The picture moves it to the right position. */
 export interface Spot {
@@ -46,12 +46,12 @@ export interface Spot {
   sign: string; more?: string; at?: 'top' | 'bottom'; hover?: boolean; tour?: string;
   /** The same choice is also in the text of the page, so the keyboard and a screen reader do not need it here. */ twin?: boolean; k?: string;
 }
-const Sign = ({ s }: { s: Pick<Spot, 'sign' | 'more' | 'at' | 'hover'> }) => <span className={`${s.hover ? 'whisper' : 'sign'} ${s.at ?? 'top'}`}><b>{s.sign}</b>{s.more && <span>{s.more}</span>}</span>;
+export const Sign = ({ s }: { s: Pick<Spot, 'sign' | 'more' | 'at' | 'hover'> }) => <span className={`${s.hover ? 'whisper' : 'sign'} ${s.at ?? 'top'}`}><b>{s.sign}</b>{s.more && <span>{s.more}</span>}</span>;
 /** The boards and chains of the hanging signs, in the style of a decor. */
 export function signStyle(decor: DecorId): CSSProperties { const l = signLook(decor); return { '--board': l.board, '--chain': l.chain, '--sign-ink': l.ink, '--sign-shade': l.shade } as CSSProperties; }
 /** Without a mouse, the light runs once over the things that somebody can press, so that a new player finds them. */
-const touch = () => matchMedia('(hover: none)').matches;
-function lay(e: HTMLButtonElement | null, b: Spot['box'] | undefined, v: { x: number; y: number; w: number; h: number }, c: HTMLCanvasElement) { if (!e || !b) return; const kx = c.clientWidth / v.w, ky = c.clientHeight / v.h, w = Math.max(56, b.w * kx), h = Math.max(56, b.h * ky), x = c.offsetLeft + (b.x + b.w / 2 - v.x) * kx - w / 2, y = c.offsetTop + (b.y + b.h / 2 - v.y) * ky - h / 2; Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); }
+export const touch = () => matchMedia('(hover: none)').matches;
+export function lay(e: HTMLButtonElement | null, b: Spot['box'] | undefined, v: { x: number; y: number; w: number; h: number }, c: HTMLCanvasElement) { if (!e || !b) return; const kx = c.clientWidth / v.w, ky = c.clientHeight / v.h, w = Math.max(56, b.w * kx), h = Math.max(56, b.h * ky), x = c.offsetLeft + (b.x + b.w / 2 - v.x) * kx - w / 2, y = c.offsetTop + (b.y + b.h / 2 - v.y) * ky - h / 2; Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); }
 /** The part of a picture that fits into a box of another shape. It fills the box completely. */
 const cover = (pw: number, ph: number, w: number, h: number, zoom: number) => { const a = w / h, vh = a >= pw / ph ? pw / zoom / a : ph / zoom; return { w: vh * a, h: vh }; };
 /** The front of the tavern. "opening" starts the short scene: the door opens, and the view goes through it. */
@@ -159,11 +159,6 @@ export function FloorPicture({ floor, heroes, decor }: { floor: string; heroes: 
   }, [floor, key, kind, look.who]);
   return <canvas ref={ref} className="scene floor-picture" aria-hidden="true" />;
 }
-export function KeepPicture({ who }: { who: number }) {
-  const ref = useRef<HTMLCanvasElement>(null); useEffect(() => { const c = ref.current!; c.width = 32; c.height = 40; c.getContext('2d')!.drawImage(barkeep(0, who).canvas(), 16 - MID, -4); }, [who]);
-  return <canvas ref={ref} className="scene keep-picture" aria-hidden="true" title={KEEPS[who]?.name} />;
-}
-
 export function FrontPicture({ hover }: { hover: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null);
   useLoop(ref, (t) => { const { g, w, h } = fit(ref.current!), p = paper.current ??= sheet(FW, FH); drawFront(p.g, t, hover); g.drawImage(p.c, 0, 0, w, h); return false; }, [hover]);

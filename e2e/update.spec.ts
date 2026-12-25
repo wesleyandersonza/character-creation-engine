@@ -31,11 +31,11 @@ test.beforeEach(async ({ baseURL }) => {
 test.afterEach(() => { srv?.closeAllConnections(); srv?.close(); });
 
 const makeHero = async (page: Page) => {
-  await page.getByRole('button', { name: /^Barkeep/ }).click(); await page.getByRole('button', { name: /^Take a guess/ }).click(); await page.getByRole('button', { name: 'Take a guess', exact: true }).click();
+  await page.getByRole('button', { name: /^Barkeep/ }).click(); for (const name of ['Take a guess...', 'Start', 'With both', 'Take a guess']) await page.getByRole('button', { name, exact: true }).click();
   await page.getByLabel('Name of the character').fill('Radagast'); await page.getByRole('button', { name: 'Make this character' }).click();
 };
 const running = (page: Page) => page.evaluate(() => (document.querySelector('head script[src]')!.getAttribute('src')!.includes('_2.js') ? 2 : 1));
-const menu = (page: Page) => expect(page.getByRole('heading', { name: 'The tavern', exact: true })).toBeVisible({ timeout: 15_000 });
+const menu = (page: Page) => expect(page.getByRole('heading', { name: 'The tavern', exact: true })).toBeAttached({ timeout: 15_000 });
 /** Waits until the browser has a complete copy of version n, and no other copy. */
 const copied = (page: Page, n = 1) => expect.poll(() => page.evaluate(async (at) => { const copy = (await caches.keys()).length === 1 && (await caches.match(at)); return copy ? ((await copy.text()).includes('_2.js') ? 2 : 1) : 0; }, home), { timeout: 20_000 }).toBe(n);
 

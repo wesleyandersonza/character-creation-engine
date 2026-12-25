@@ -1,25 +1,27 @@
 /** The places of the tavern: the street, the floors with everything that a person can press in the picture, the notice board, the guest book and the plan of the house. */
 import { useEffect, useRef, useState } from 'react';
 import { go } from '../app/route';
-import { Btn, Dialog, Field, say, Stepper } from '../ui/controls';
+import { Btn, Field, say,  } from '../ui/controls';
 import { x } from '../ui/explain';
-import { DECORS, getDecor, type DecorId } from './art/decor';
+import { getDecor, type DecorId } from './art/decor';
 import { KEEPS } from './art/people';
 import { SEATS, seatBox, SPOTS } from './art/room';
+import { DecorNotes, pinStyle } from './NoticeBoard';
 import { floorName, lineOf, titleOf, Token } from './bits';
-import { openFile, saveContext } from './files';
-import { dive, FloorPicture, KeepPicture, seating, still, StreetScene, type Spot } from './Scene';
+import { openFile,  } from './files';
+import { dive, FloorPicture, seating, still, StreetScene, type Spot } from './Scene';
 import { Tour } from './Tour';
-import { addCampaign, changeCampaign, firstVisit, floors, GROUND, heroesOn, lookOf, removeCampaign, setLook, undo, useTavern, type Campaign, type Hero } from './store';
+import { addCampaign, firstVisit, floors, GROUND, heroesOn, undo, useTavern, type Campaign, type Hero } from './store';
 
 export function Street() {
   const tour = useTavern((s) => s.tour); useEffect(firstVisit, []);
-  const n = useTavern((s) => s.heroes.filter((h) => !h.fate).length), [opening, setOpening] = useState(false), inside = () => go(`floor/${GROUND}`), enter = () => { if (still() || opening) return inside(); setOpening(true); };
+  const [opening, setOpening] = useState(false), inside = () => go(`floor/${GROUND}`), enter = () => { if (still() || opening) return inside(); setOpening(true); };
   return (
     <div className="street">
-      <div className="board-sign"><h1>The tavern</h1>{!tour && <p>{n ? `${n === 1 ? 'One adventurer waits' : `${n} adventurers wait`} for you inside.` : 'Make characters for your games, and keep them together in one place.'}</p>}</div>
+      {/* The first picture has only one thing to do: to go in. */}
+      <h1 className="sr">The tavern</h1>
       <StreetScene opening={opening} enter={enter} done={inside} />
-      {tour && !opening && <Tour target="[data-tour=spot]" text="Welcome! This is the tavern where your characters meet. Choose the door to go in." />}
+      {tour && !opening && <Tour quiet target="[data-tour=spot]" text="Welcome! This is the tavern where your characters meet. Choose the door to go in." />}
     </div>
   );
 }
@@ -64,28 +66,6 @@ export function OpenFile({ children, floor, into, character, main }: { children:
   return <><Btn look={main ? 'main' : undefined} glyph="page" disabled={busy} onClick={() => file.current?.click()}>{children}</Btn>
     <input ref={file} type="file" accept={character ? '.json,.pdf,application/json,application/pdf' : '.txt,.md,.json,.pdf,text/plain,application/json,application/pdf'} hidden aria-label={`${children}: choose a file`} onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); const to = await openFile(f, into).catch(() => undefined); setBusy(false); if (file.current) file.current.value = ''; if (to && floor) go(`floor/${to}${into ? '/board' : ''}`); }} /></>;
 }
-const DecorPicks = ({ floor, value, set }: { floor: string; value: DecorId; set: (d: DecorId) => void }) => <div className="picks decors" role="group" aria-label="Decor">{DECORS.map((d) => <button key={d.id} type="button" className="pick" aria-pressed={d.id === value} onClick={() => set(d.id)}><FloorPicture floor={floor} heroes={[]} decor={d.id} /><b>{d.name}</b><span>{d.text}</span></button>)}</div>;
-
-const TABS = [{ id: 'story', name: 'Story' }, { id: 'decor', name: 'Decor' }, { id: 'keep', name: 'Barkeep' }, { id: 'file', name: 'Files' }];
-/** The notice board of a floor. */
-export function Board({ floor, tab = '' }: { floor: string; tab?: string }) {
-  const s = useTavern((q) => q), c = s.campaigns.find((q) => q.id === floor), look = lookOf(s, floor), list = c ? TABS : TABS.filter((t) => t.id === 'decor' || t.id === 'keep'), at = list.find((t) => t.id === tab)?.id ?? list[0].id;
-  const [name, setName] = useState(c?.name ?? ''), [shut, setShut] = useState(false), write = (k: 'gm' | 'story') => (v: string) => changeCampaign(floor, { [k]: v }, k);
-  return (
-    <section className="panel paper">
-      <h1>{c ? c.name : 'Ground floor'}: notice board</h1>
-      <nav className="steps" aria-label="Parts of the board">{list.map((t) => <button key={t.id} type="button" className="btn toggle" aria-current={t.id === at ? 'page' : undefined} onClick={() => go(`floor/${floor}/board/${t.id}`, true)}>{t.name}</button>)}</nav>
-      {at === 'story' && c && <><p>Your Game Master can send you a campaign file. It brings the story, the level for new characters and the right decor.</p><div className="row"><OpenFile floor={floor} into={floor}>Open a campaign file</OpenFile></div>
-        <Field label="Name of the campaign" value={name} set={(v) => { setName(v); if (v.trim()) changeCampaign(floor, { name: v }, 'name'); }} /><div className="grid two"><Field label="Game Master" k="gm" value={c.gm} set={write('gm')} /><Stepper label="Level of new characters" k="level" value={c.level} set={(level) => changeCampaign(floor, { level })} min={1} max={20} by={[1, 5]} /></div><Field area label="Story so far" value={c.story} set={write('story')} hint="Write what happens in this campaign, or let a campaign file fill it in." /></>}
-      {at === 'decor' && <><p {...x('decor')}>How should this floor look?</p><DecorPicks floor={floor} value={look.decor} set={(decor) => setLook(floor, { decor })} /></>}
-      {at === 'keep' && <><p>Who works at the bar on this floor?</p><div className="picks keeps" role="group" aria-label="Barkeep">{KEEPS.map((k, i) => <button key={k.name} type="button" className="pick" aria-pressed={look.who === i} onClick={() => setLook(floor, { who: i })}><KeepPicture who={i} /><b>{k.name}</b><span>{k.about}</span></button>)}</div></>}
-      {at === 'file' && c && <><h2>For the Game Master</h2><p>Save an empty campaign file and send it to your Game Master. The Game Master writes the story in it and sends it back. It is a simple text file, so any text program can open it.</p><div className="row"><Btn glyph="share" onClick={() => saveContext()}>Save an empty campaign file</Btn><Btn glyph="share" onClick={() => saveContext(c)}>Save the file of this campaign</Btn></div>
-        <h2>Close this floor</h2><p>This removes the campaign. Its characters move to the ground floor.</p><Btn onClick={() => setShut(true)}>Close this floor</Btn></>}
-      <div className="row end"><Leave floor={floor} /></div>
-      {shut && c && <Dialog title={`Close the floor of ${c.name}?`} close={() => setShut(false)}><p>This removes the campaign with its story. Its characters are safe. They move to the ground floor.</p><div className="row"><Btn look="main" onClick={() => setShut(false)}>Keep this floor</Btn><Btn look="bad" onClick={() => { setShut(false); removeCampaign(c.id); go('floor/ground', true); say(`The floor of ${c.name} is closed.`, undo, undefined, true); }}>Close the floor</Btn></div></Dialog>}
-    </section>
-  );
-}
 export function NewFloor({ from }: { from: string }) {
   const [name, setName] = useState(''), [decor, setDecor] = useState<DecorId | null>(null), ok = !!name.trim();
   return (
@@ -93,7 +73,7 @@ export function NewFloor({ from }: { from: string }) {
       <h1>Build a new floor</h1><p {...x('campaign')}>Every campaign has its own floor. If your Game Master sent you a campaign file, open it here. The app then builds the floor for you.</p>
       <OpenFile floor={from}>Open a campaign file</OpenFile>
       <Field label="Name of the campaign" value={name} set={setName} />
-      <h2 {...x('decor')}>Decor</h2><p>{decor ? `${getDecor(decor).name} is chosen.` : 'If you choose nothing, the app looks for a decor that fits the name.'} You can change it later.</p><DecorPicks floor={from} value={decor ?? ('' as DecorId)} set={setDecor} />
+      <h2 {...x('decor')}>Decor</h2><p>{decor ? `${getDecor(decor).name} is chosen.` : 'If you choose nothing, the app looks for a decor that fits the name.'} You can change it later.</p><div className="pinboard part" style={pinStyle()}><DecorNotes value={decor} set={setDecor} /></div>
       <div className="row"><Btn look="main" type="submit" disabled={!ok}>{ok ? 'Build this floor' : 'Enter a name first'}</Btn><Leave floor={from} /></div>
     </form>
   );

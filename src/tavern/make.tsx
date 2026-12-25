@@ -12,6 +12,7 @@ import { classLine, tidy, totalOf } from './rules/multi';
 import { fillOpen, kitOf, kitTodo, work } from './rules/work';
 import { KEEPS } from './art/people';
 import { SPOTS } from './art/room';
+import { CloseUp, type Option } from './CloseUp';
 import { act, type Spot } from './Scene';
 import { ClassCard, Glance, StepBody, STEPS, stepsFor, type StepId } from './steps';
 import { addHero, floorOf, getState, GROUND, lookOf, newDraft, setDraft, useTavern, type Draft, type Hero, type Way } from './store';
@@ -22,26 +23,18 @@ const WAY: Record<Way, { name: string; line: string; first: string; again: strin
   guess: { name: 'Take a guess...', line: 'Choose what matters to you. The barkeep does the rest.', first: 'new/guess/wishes', again: 'the guess' },
 };
 export const startWay = (way: Way, floor: string) => { setDraft(newDraft(way, floor === GROUND ? null : floor)); go(WAY[way].first); };
-/** The things on the bar: the dice, the book and the glass ball stand for the three ways. */
-export const barSpots = (floor: string): Spot[] => ([['dice', 'game'], ['story', 'story'], ['cards', 'guess']] as const).map(([id, way]) => ({ id, box: SPOTS[id], sign: WAY[way].name, label: WAY[way].name, twin: true, hover: true, press: () => startWay(way, floor) }));
 /** The door is open for a new character. */
 export const arriveSpots = (h: Hero): Spot[] => [{ id: 'door', box: SPOTS.door, sign: 'Adventure', label: 'Door: go on an adventure', twin: true, press: () => void leave(h) }];
 const leave = async (h: Hero) => { await act(h, 'leave'); go(`sheet/${h.id}`); };
+/** The decor and the barkeep of a floor. */
+export const useLook = (floor: string) => lookOf(useTavern((s) => s), floor);
 export function Bar({ floor }: { floor: string }) {
   const draft = useTavern((s) => s.draft), campaigns = useTavern((s) => s.campaigns);
   const resume = draft && (draft.cls || draft.race || draft.name || draft.answers.length > 0) ? draft : null;
-  const keep = KEEPS[useTavern((s) => lookOf(s, floor).who)];
-  return (
-    <section className="talk">
-      <h1 className="sr">At the bar</h1>
-      <p className="speech"><b>{keep.name}</b>“A new face! {floor === GROUND ? '' : `Someone for ${floorName(floor, campaigns)}, I think. `}How do you want to tell me who you are?”</p>
-      <div className="replies" data-tour="ways">
-        {resume && <button type="button" className="reply" onClick={() => go(resume.way === 'game' && !resume.race ? gameStep(resume) : resume.cls && resume.race ? `new/${resume.way}/finish` : resume.way === 'story' && resume.race ? 'new/story/class' : WAY[resume.way].first)}><b>Go on with {WAY[resume.way].again}</b><span>You have an unfinished character. If you start again, the app forgets it.</span></button>}
-        {(['game', 'story', 'guess'] as const).map((w) => <button key={w} type="button" className="reply" onClick={() => startWay(w, floor)}><b>{WAY[w].name}</b><span>{WAY[w].line}</span></button>)}
-        <button type="button" className="reply" onClick={() => go(`floor/${floor}`)}><b>Back to the room</b></button>
-      </div>
-    </section>
-  );
+  const { who, decor } = useLook(floor), keep = KEEPS[who];
+  const again = resume && (resume.way === 'game' && !resume.race ? gameStep(resume) : resume.cls && resume.race ? `new/${resume.way}/finish` : resume.way === 'story' && resume.race ? 'new/story/class' : WAY[resume.way].first);
+  const options: Option[] = [...([['dice', 'game'], ['story', 'story'], ['cards', 'guess']] as const).map(([id, way]): Option => ({ id, name: WAY[way].name, text: `${WAY[way].line}${resume ? ' If you start, the app forgets your unfinished character.' : ''}`, word: 'Start', act: () => startWay(way, floor) })), ...(resume ? [{ id: 'page' as const, name: `Go on with ${WAY[resume.way].again}`, text: `You have an unfinished character${resume.name ? `: ${resume.name}` : ''}.`, word: 'Go on', act: () => go(again!) }] : [])];
+  return <CloseUp title="At the bar" hidden who={who} decor={decor} options={options} picture={`${keep.name}, ${keep.about}, stands behind the bar. On the bar are a cup with dice, an open book${resume ? ', three cards and an unfinished page' : ' and three cards'}.`} speech={<p className="speech"><b>{keep.name}</b>“A new face! {floor === GROUND ? '' : `Someone for ${floorName(floor, campaigns)}, I think. `}How do you want to tell me who you are?”</p>} />;
 }
 
 const change = (d: Draft, part: Partial<Draft>) => {
@@ -114,16 +107,9 @@ export const StepNav = ({ list, now, to }: { list: readonly { id: string; name: 
 // ---- 3. "Take a guess" ----
 function Guess({ d }: { d: Draft }) {
   const [w, setW] = useState<Wish>({ way: 'any', ease: 'any', level: d.level });
-  return (
-    <section className="talk">
-      <h1 className="small-head">{WAY.guess.name}</h1>
-      <p className="speech">“Give me a hint or two, and I will tell you who you are.”</p>
-      <Pick label="How do you want to solve a fight?" value={w.way} set={(way) => setW({ ...w, way })} options={[{ value: 'any', label: 'Surprise me' }, { value: 'weapons', label: 'With weapons' }, { value: 'magic', label: 'With magic' }, { value: 'both', label: 'With both' }]} />
-        <Pick label="How many choices do you want to have while you play?" value={w.ease} set={(ease) => setW({ ...w, ease })} options={[{ value: 'any', label: 'Surprise me' }, { value: 'easy', label: 'As few as possible' }]} />
-        <Stepper label="Level" k="level" value={w.level} set={(level) => setW({ ...w, level })} min={1} max={20} by={[1, 5]} />
-      <div className="row between">{cancel(d)}<Btn look="main" glyph="dice" onClick={() => { setDraft(fillOpen({ ...d, ...EMPTY, ...guess(w) }) as Draft); go('new/guess/finish'); }}>Take a guess</Btn></div>
-    </section>
-  );
+  const { who, decor } = useLook(d.campaign ?? GROUND), keep = KEEPS[who], more = <div className="grid two"><Pick label="Choices while you play" value={w.ease} set={(ease) => setW({ ...w, ease })} options={[{ value: 'any', label: 'Surprise me' }, { value: 'easy', label: 'As few as possible' }]} /><Stepper label="Level" k="level" value={w.level} set={(level) => setW({ ...w, level })} min={1} max={20} by={[1, 5]} /></div>;
+  const deal = (way: Wish['way']) => () => { setDraft(fillOpen({ ...d, ...EMPTY, ...guess({ ...w, way }) }) as Draft); go('new/guess/finish'); }, options: Option[] = ([['card-weapons', 'weapons', 'With weapons', 'Two swords. Your character solves a fight with strong arms or quick hands.'], ['card-magic', 'magic', 'With magic', 'A bright star. Your character solves a fight with spells.'], ['card-both', 'both', 'With both', 'A sword and a star. Your character uses weapons and spells.'], ['card-any', 'any', 'Surprise me', 'Nobody knows what this card brings, and that is the fun of it.']] as const).map(([id, way, name, text]) => ({ id, name, text, body: more, word: 'Take a guess', act: deal(way) }));
+  return <CloseUp title={WAY.guess.name} who={who} decor={decor} options={options} foot={cancel(d)} picture={`${keep.name} has put four cards on the bar: two swords, a star, a sword with a star, and a question mark.`} speech={<p className="speech"><b>{keep.name}</b>“How do you want to solve a fight? Take a card, and I will tell you who you are.”</p>} />;
 }
 
 // ---- The last page of all three ways ----
