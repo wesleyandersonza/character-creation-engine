@@ -70,3 +70,9 @@ describe('what the tavern remembers', () => {
     expect(s.fromFile('{"entries":[]}')).toBe('old'); for (const bad of ['', '[]', 'x', '{"heroes":[{"id":"1","cls":"shaman","race":"orc"}]}']) expect(s.fromFile(bad)).toBe('unknown');
   });
 });
+describe('the walls in the cellar', () => {
+  it('keep a frame, its words and the name of the campaign, and leave the floor', async () => {
+    const s = await import('../src/tavern/store'), c = s.addCampaign('The Lost Mine'), h = s.addHero({ name: 'Alda', race: 'human', cls: 'bard', campaign: c.id }); expect(s.heroesOn(s.getState(), c.id).map((q) => q.id)).toContain(h.id);
+    s.endStory(h, 'fallen', ' She sang. '); s.removeCampaign(c.id); const now = s.getState().heroes.find((q) => q.id === h.id)!; expect(now.fate).toMatchObject({ end: 'fallen', words: 'She sang.', story: 'The Lost Mine' }); expect(s.heroesOn(s.getState(), 'ground').map((q) => q.id)).not.toContain(h.id); expect(s.onWall(s.getState().heroes, 'fallen')[0].id).toBe(h.id); expect(s.readHero(JSON.parse(JSON.stringify(now)))!.fate).toEqual(now.fate); expect(s.copyHero(now).fate).toBeNull(); expect(s.readHero({ id: 'x', race: 'human', cls: 'bard', fate: { end: 'other' } })!.fate).toBeNull();
+  });
+});

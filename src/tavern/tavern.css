@@ -112,3 +112,7 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .telling .scene-box { background: #161616; }
 @media (min-width: 1000px) { .telling .page { justify-content: center; padding: 0 0 2rem; } .telling .talk { width: 50%; max-width: 46rem; margin: 0 0 0 auto; } }
 @media (max-width: 999.9px) { .wide-picture.telling .scene-box { bottom: auto; height: max(250px, 40dvh); } .app.telling { background: #161616; } .telling .page { justify-content: flex-start; padding-top: calc(max(250px, 40dvh) - 78px); } .telling .talk { max-width: 46rem; } }
+
+/* The frames in the cellar */
+.plaque.legend { border-color: #c88a1c; } .plaque.fallen { border-color: #7c8098; } .plaque blockquote { margin: .75rem 0; padding: .6rem 1rem; border-left: 4px solid var(--accent-line); background: var(--field); font-size: 1.2rem; white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-height: 540px) { .whole-room .board-sign.middle { left: 38%; max-width: 30%; } }

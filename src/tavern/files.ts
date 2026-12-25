@@ -44,11 +44,11 @@ export async function openFile(f: File, floor?: string): Promise<string | undefi
   if (f.size > 30_000_000) return bad('This file is too large.');
   if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
     const text = await import('./pdf').then(async (m) => m.readSheet(new Uint8Array(await f.arrayBuffer()))).catch(() => null), r = text ? fromFile(text) : 'unknown';
-    return typeof r === 'string' ? bad('This PDF has no character that the app can read. It must be a character sheet from this app, and other programs may remove the hidden part.') : (say(`${r.added[0]?.name ?? 'The character'} is here now.`, undo), r.added[0] && floorOf(getState(), r.added[0]));
+    return typeof r === 'string' ? bad('This PDF has no character that the app can read. It must be a character sheet from this app, and other programs may remove the hidden part.') : (say(`${r.added[0]?.name ?? 'The character'} is here now.`, undo), r.added[0] && !r.added[0].fate ? floorOf(getState(), r.added[0]) : undefined);
   }
   const text = await f.text().catch(() => ''), r = fromFile(text);
   if (r === 'old') return bad('This file comes from the Azeroth character sheet app. Its rules are different, so this app cannot open it.');
-  if (r !== 'unknown') { say(`The file is open. New characters: ${r.added.length}. New campaigns: ${r.rooms.length}.`, undo); return r.rooms.length === 1 ? r.rooms[0].id : r.added.length ? floorOf(getState(), r.added[0]) : undefined; }
+  if (r !== 'unknown') { say(`The file is open. New characters: ${r.added.length}. New campaigns: ${r.rooms.length}.`, undo); return r.rooms.length === 1 ? r.rooms[0].id : r.added.length && !r.added[0].fate ? floorOf(getState(), r.added[0]) : undefined; }
   const news = readContext(text, f.name); if (!news || text.includes('\u0000')) return bad('The app cannot read this file. Choose a campaign file, or a file that this app saved.');
   const { campaign, fresh } = takeNews(news, floor); say(fresh ? `${campaign.name} has its own floor now.` : `The news for ${campaign.name} is on the board.`, undo); return campaign.id;
 }

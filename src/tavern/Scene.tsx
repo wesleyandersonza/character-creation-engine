@@ -4,13 +4,14 @@ import { Glyph } from '../ui/controls';
 import { x } from '../ui/explain';
 import { DECORS } from './art/decor';
 import { barkeep, KEEPS, MID, type Looks } from './art/people';
+import { drawCellar } from './art/cellar';
 import { BAR, drawRoom, OUT, RW, SEATS, seatsFor, SPOTS, TOP, VH as RH, type Actor, type SpotId } from './art/room';
 import { DOOR, drawFront, drawStreet, FH, FW, SH, SW } from './art/street';
 import { drawPortal } from './art/portal';
 import { drawTale, GOLD, PLACE_NAMES, TH, THING_WORDS, TW } from './art/tale';
 import { drawWalk, WH } from './art/walk';
 import { go } from '../app/route';
-import { GROUND, heroesOn, lookOf, titleOf, useTavern, type Hero } from './store';
+import { GROUND, heroesOn, lookOf, onWall, titleOf, useTavern, type Hero } from './store';
 
 export const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -66,7 +67,7 @@ export function StreetScene({ opening, enter, done }: { opening: boolean; enter:
 
 // ---- The room ----
 export type SpotNear = SpotId;
-export type Focus = { at: 'floor'; /** The view goes closer to this place. */ near?: SpotId } | { at: 'bar' } | { at: 'draft'; h: Looks | null } | { at: 'arrive' | 'hero'; id: string };
+export type Focus = { at: 'floor'; /** The view goes closer to this place. */ near?: SpotId | { id: string; box: Spot['box'] } } | { at: 'bar' } | { at: 'draft'; h: Looks | null } | { at: 'arrive' | 'hero'; id: string };
 interface Move { h: Looks; path: { x: number; y: number }[]; out: boolean; done: () => void }
 let start: ((m: Omit<Move, 'path'>, seat: boolean) => void) | null = null;
 /** Lets a character walk from the bar to a chair ("sit") or out of the door ("leave"). It ends at once for people who do not want movement. A second press ends the walk early. */
@@ -77,9 +78,9 @@ export function seating(heroes: Hero[], floor: string) {
   const main = heroes.filter((h) => floor === GROUND || h.role === 'main'), side = heroes.filter((h) => !main.includes(h)), a = seatsFor(true), b = seatsFor(false);
   return [...main.slice(0, a.length).map((h, i) => ({ h, seat: a[i].i })), ...side.slice(0, b.length).map((h, i) => ({ h, seat: b[i].i }))];
 }
-const FAR = 0.36, near = (f: Focus) => (f.at === 'floor' ? f.near : undefined);
+const FAR = 0.36, near = (f: Focus) => (f.at !== 'floor' ? undefined : typeof f.near === 'object' ? f.near.id : f.near);
 /** The smallest part of the room that a narrow screen shows moves to the left and to the right: with a finger, with the two arrow buttons, or with the keyboard. */
-export function RoomScene({ floor, focus, spots, aim = 160 }: { floor: string; focus: Focus; spots: Spot[]; /** The middle of the view on a narrow screen. */ aim?: number }) {
+export function RoomScene({ floor, focus, spots, aim = 160, cellar }: { floor: string; /** In the cellar, the picture shows the two walls. "fresh" is the new frame. */ cellar?: { fresh?: string }; focus: Focus; spots: Spot[]; /** The middle of the view on a narrow screen. */ aim?: number }) {
   const buttons = useRef(new Map<string, HTMLButtonElement>()), drag = useRef<{ x: number; from: number; far: boolean } | null>(null);
   const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), cam = useRef<{ x: number; y: number; z: number }>(null), door = useRef(0), move = useRef<Move>(null), way = useRef(0), ended = useRef<{ id: string; out: boolean }>(null), view = useRef({ x: 0, y: 0, w: RW, h: RH });
   const all = useTavern((s) => s), { heroes, campaigns } = all, here = heroesOn({ heroes, campaigns }, floor), seats = seating(here, floor), look = lookOf(all, floor);
@@ -102,8 +103,9 @@ export function RoomScene({ floor, focus, spots, aim = 160 }: { floor: string; f
   // Nobody has to wait for a walk that cannot be seen any more.
   useEffect(() => () => { move.current?.done(); move.current = null; }, []);
 
+  const hang = useRef(0), fresh = cellar?.fresh; useEffect(() => { hang.current = 0; }, [fresh]);
   useLoop(ref, (t, dt) => {
-    const { g, w, h } = fit(ref.current!), p = paper.current ??= sheet(RW, RH), m = move.current, actors: Actor[] = []; let hide = '', target = { x: RW / 2, y: RH / 2, z: 1 }, want = 0; const close = focus.at === 'floor' && focus.near ? SPOTS[focus.near] : undefined;
+    const { g, w, h } = fit(ref.current!), p = paper.current ??= sheet(RW, RH), m = move.current, actors: Actor[] = []; let hide = '', target = { x: RW / 2, y: RH / 2, z: 1 }, want = 0; const close = focus.at === 'floor' && focus.near ? (typeof focus.near === 'object' ? focus.near.box : SPOTS[focus.near]) : undefined;
     if (close) target = { x: close.x + close.w / 2, y: close.y + close.h / 2 + TOP, z: 1.9 }; else if (focus.at === 'floor') target = { x: mid, y: RH / 2, z: 1 }; else if (focus.at === 'bar') target = { x: 154, y: 104, z: 2 }; else if (focus.at === 'draft') target = focus.h ? { x: 180, y: 120, z: 2 } : { x: 157, y: 92, z: 2.4 }; else if (focus.at === 'arrive') target = { x: 232, y: 122, z: 1.35 }; else if (focus.at === 'hero') target = chair === undefined ? { x: BAR.x, y: 122, z: 2.4 } : { x: SEATS[chair].x, y: SEATS[chair].y - 26, z: 2.4 };
     if (focus.at !== 'floor') target.y += TOP;
     if (m) {
@@ -117,17 +119,17 @@ export function RoomScene({ floor, focus, spots, aim = 160 }: { floor: string; f
     else if (stands && person) { hide = person.id; actors.push({ h: person, x: BAR.x, y: BAR.y, view: 'front' }); }
     door.current += Math.max(-dt * 4, Math.min(dt * 4, want - door.current));
     const c = cam.current ??= target, f = still() ? 1 : 1 - Math.exp(-dt / FAR * 2.2); c.x += (target.x - c.x) * f; c.y += (target.y - c.y) * f; c.z += (target.z - c.z) * f; const moving = !!m || Math.abs(target.z - c.z) > 0.004 || Math.abs(target.x - c.x) > 0.3; if (!moving) cam.current = { ...target };
-    drawRoom(p.g, t, { ...look, time: all.past.length > 0, seated: seats.filter((s) => s.h.id !== hide), actors, door: door.current });
+    if (cellar) { hang.current = Math.min(1, hang.current + dt / 1.6); drawCellar(p.g, t, { fallen: onWall(heroes, 'fallen'), legend: onWall(heroes, 'legend'), fresh: fresh ? { id: fresh, q: still() ? 1 : hang.current } : undefined }); } else drawRoom(p.g, t, { ...look, time: all.past.length > 0, seated: seats.filter((s) => s.h.id !== hide), actors, door: door.current });
     // The view keeps the shape of its box, and it never shows more than the room.
     const tall = w < h, z = tall ? 1 + (Math.max(c.z, 1) - 1) * 0.3 : Math.max(c.z, 1), { w: vw, h: vh } = cover(RW, RH, w, h, z), v = view.current = { x: Math.max(0, Math.min(RW - vw, c.x - vw / 2)), y: Math.max(0, Math.min(RH - vh, c.y - vh * (focus.at !== 'floor' || close ? 0.3 : 0.5))), w: vw, h: vh };
     g.drawImage(p.c, v.x, v.y, v.w, v.h, 0, 0, w, h); for (const q of spots) lay(buttons.current.get(q.id) ?? null, { ...q.box, y: q.box.y + TOP }, v, ref.current!);
-    const end = focus.at !== 'floor' || close || m ? 'none' : `${v.x > 4 ? 'left' : ''} ${v.x + v.w < RW - 4 ? 'right' : ''}`; if (end !== ends) setEnds(end); return moving || !!drag.current;
+    const end = focus.at !== 'floor' || close || m ? 'none' : `${v.x > 4 ? 'left' : ''} ${v.x + v.w < RW - 4 ? 'right' : ''}`; if (end !== ends) setEnds(end); return moving || !!drag.current || (!!fresh && hang.current < 1);
   }, [floor, focus.at, near(focus), id, mid, spots, heroes, campaigns, look.decor, look.who, all.past.length > 0, quiet && focus.h?.race, quiet && focus.h?.cls]);
 
   const free = focus.at === 'floor' && !focus.near, wide = () => view.current.w, turn = (to: number) => setMid(Math.max(wide() / 2, Math.min(RW - wide() / 2, to))), over = useRef(false);
   const down = (e: Point) => { over.current = false; if (free && wide() < RW - 4 && e.isPrimary) drag.current = { x: e.clientX, from: view.current.x + wide() / 2, far: false }; }, up = () => { drag.current = null; };
   const slide = (e: Point) => { const d = drag.current; if (!d || !e.isPrimary) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 10) d.far = over.current = true; if (d.far) turn(d.from - (dx / ref.current!.clientWidth) * wide()); };
-  const n = seats.length, text = focus.at === 'draft' ? 'The barkeep listens to you behind the bar.' : focus.at === 'bar' ? 'The barkeep cleans a mug behind the bar.' : person ? `${titleOf(person)} ${stands ? 'stands at the bar' : 'is here'}.` : `The room of the tavern, with a staircase, a bar, a fire, a door, a long table and a bookcase with a green crystal ball. ${n === 0 ? 'All chairs are empty.' : n === 1 ? 'One character sits here.' : `${n} characters sit here.`}`;
+  const n = seats.length, text = cellar ? `The cellar of the tavern. ${onWall(heroes, 'fallen').length} silver frames hang on the left wall above candles, and ${onWall(heroes, 'legend').length} gold frames hang on the right wall.` : focus.at === 'draft' ? 'The barkeep listens to you behind the bar.' : focus.at === 'bar' ? 'The barkeep cleans a mug behind the bar.' : person ? `${titleOf(person)} ${stands ? 'stands at the bar' : 'is here'}.` : `The room of the tavern, with a staircase, a bar, a fire, a door, a long table and a bookcase with a green crystal ball. ${n === 0 ? 'All chairs are empty.' : n === 1 ? 'One character sits here.' : `${n} characters sit here.`}`;
   // A click during a walk ends the walk. A click at the end of a swipe does nothing.
   const click = (e: { stopPropagation: () => void; preventDefault: () => void }) => { const m = move.current; if (over.current || m) { e.stopPropagation(); e.preventDefault(); } over.current = false; if (m) { move.current = null; m.done(); } };
   return (

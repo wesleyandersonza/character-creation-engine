@@ -7,6 +7,7 @@ import { x, xStat } from '../ui/explain';
 import type { Stat } from '../rules/engine';
 import { BOOK, getClass, subFor } from './basics';
 import { Belongs, Box, ClassSelect, lineOf, RaceSelect, SubSelect, titleOf } from './bits';
+import { EndStory, WALL } from './Cellar';
 import { Cut } from './Cut';
 import { saveBlob, saveFile } from './files';
 import { MagicFacts, SpellList } from './SpellBook';
@@ -25,7 +26,7 @@ function NameField({ h }: { h: Hero }) {
   return <><Field label="Name of the character" value={name} set={(v) => { setName(v); if (v.trim()) changeHero(h.id, { name: v.trim().slice(0, 80) }, 'name'); }} />{!name.trim() && <p role="alert">Enter a name. Until then, the name stays {h.name}.</p>}</>;
 }
 export function Close({ h, floor }: { h: Hero; floor: string }) {
-  const [open, setOpen] = useState<'' | 'change' | 'place' | 'remove' | 'manage' | 'share'>(''), shut = () => setOpen('');
+  const [open, setOpen] = useState<'' | 'change' | 'place' | 'remove' | 'manage' | 'share' | 'end'>(''), shut = () => setOpen('');
   // Another campaign means another floor, so the address of this page changes too.
   const move = (p: Partial<Hero>) => { changeHero(h.id, p); go(`floor/${floorOf(getState(), { ...h, ...p })}/hero/${h.id}`, true); };
   const kind = (p: Partial<Hero>) => { const n = { ...h, ...p }; changeHero(h.id, { ...p, sub: subFor(n.cls, n.sub, n.level) }); };
@@ -36,9 +37,10 @@ export function Close({ h, floor }: { h: Hero; floor: string }) {
         <button type="button" className="reply" data-tour="leave" onClick={async () => { await act(h, 'leave'); go(`sheet/${h.id}`); }}><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
         <button type="button" className="reply" onClick={() => setOpen('share')}><b>Share with GM</b><span>Send the character sheet as a PDF, for example with WhatsApp.</span></button>
         <button type="button" className="reply" onClick={() => setOpen('manage')}><b>Manage this character</b><span>Change, copy, move, save or remove {h.name}.</span></button>
+        <button type="button" className="reply" onClick={() => setOpen('end')}><b>The story has ended</b><span>Hang a frame on the wall of fallen heroes or the wall of legends.</span></button>
         <button type="button" className="reply" onClick={() => go(`floor/${floor}`)}><b>Stay at the table</b><span>Go back to the room.</span></button>
       </div>
-      {open === 'share' && <Share h={h} close={shut} />}
+      {open === 'share' && <Share h={h} close={shut} />}{open === 'end' && <EndStory h={h} close={shut} />}
       {open === 'manage' && <Dialog title={`Manage ${h.name}`} close={shut}><Glance b={h} />
         <div className="stack">
           <Btn glyph="edit" onClick={() => setOpen('change')}>Change name, race or class</Btn>
@@ -133,6 +135,7 @@ export function Sheet({ h, part }: { h: Hero; part?: string }) {
       </div>
       <div className="hello"><Cut name={h.cls} size="large" /><div><h1>{titleOf(h)}</h1><p className="lead">{lineOf(h)}{g ? `, ${g.name.toLowerCase()}` : ''}. <Belongs h={h} />.</p></div><Cut name={h.race} size="large" /></div>
       <div className="row level-up">{h.level < 20 && <Btn glyph="level" onClick={() => go(`up/${h.id}`)}>Level up</Btn>}<Btn glyph="share" onClick={() => setShare(true)}>Share with GM</Btn></div>{share && <Share h={h} close={() => setShare(false)} />}
+      {h.fate && <div className="note"><p>The frame of {h.name} hangs on the <b>{WALL[h.fate.end].toLowerCase()}</b>.</p><Btn onClick={() => go(`cellar/hero/${h.id}`)}>Go to the frame</Btn></div>}
       {w.todo.length > 0 && <div className="note"><div><p><b>Some choices are still open:</b></p><ul className="todo">{w.todo.map((t) => <li key={t.text}><span>{t.text}</span><Btn onClick={() => edit(t.step)} aria-label={`Choose now: ${t.text}`}>Choose now</Btn></li>)}</ul></div><Btn look="main" glyph="dice" onClick={() => { const n = build(fillOpen(h)), empty = !h.gear.length && !h.purse; changeHero(h.id, { ...n, ...(empty ? kitOf(n) : { gear: h.gear, purse: h.purse }) }); say('The barkeep made the open choices for you.', undo); }}>Choose the rest for me</Btn></div>}
       <nav className="steps" aria-label="Parts of the sheet">{PARTS.map((p) => <button key={p.id} type="button" className="btn toggle" aria-current={p.id === at ? 'page' : undefined} onClick={() => go(`sheet/${h.id}/${p.id}`, true)}>{p.name}</button>)}</nav>
       <Box title={PARTS.find((p) => p.id === at)!.name} k={{ numbers: 'numbers', features: 'feature', spells: 'spells', equipment: 'equipment', story: 'personality' }[at]} action={<Btn glyph="edit" onClick={() => edit({ numbers: 'scores', features: 'class', spells: w.choices.some((c) => c.step === 'spells') ? 'spells' : 'class', equipment: 'class', story: 'background' }[at]!)}>Change choices</Btn>}>

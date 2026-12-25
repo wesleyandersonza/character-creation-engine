@@ -16,6 +16,7 @@ The repository started as a copy of [character-sheet-manager-5e](https://github.
 - **The tavern is one picture.** You press the things in it. Small signs show their names, and on a phone you move the picture with your finger or with two arrow buttons. On the first visit, a gold arrow shows the way.
 - **The long table** has a chair for each character. Backup characters stand at the bar. Choose a character to open the sheet, to send it to your Game Master, or to change, copy, save, move or remove the character.
 - **The two staircases** go up and down. Each campaign has its own floor, with its own barkeep. You can make as many campaigns and characters as you like. Characters without a campaign sit on the ground floor.
+- **The cellar** has the wall of fallen heroes and the wall of legends. When the story of a character has ended, the player chooses the ending and writes a few words, and a frame with a portrait hangs on the wall. The character can always come back. The plan of all floors hangs here too.
 - **The notice board** has the story of the campaign, five kinds of decor, ten barkeepers, and campaign files.
 - **The bookcase** has the crystal ball with the codex, the guest book with a list of all characters, the hourglass for Undo, and the clockwork for the settings.
 - **The codex** has the races, classes, backgrounds, feats, spells, equipment and rules that a player needs, as short summaries with page numbers. **Ponder** answers questions in everyday words. It works on the device, without the internet.

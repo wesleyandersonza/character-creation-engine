@@ -12,16 +12,18 @@ import { kitOf } from './rules/work';
 
 export type Role = 'main' | 'backup';
 export type Way = 'game' | 'story' | 'guess';
+/** "story" is the name of the campaign. It stays, even when the floor of the campaign closes. */
+export interface Fate { end: 'fallen' | 'legend'; words: string; story: string; when: number }
 export interface Hero extends Build {
   id: string; name: string;
   /** The campaign of this character. Without one, the character sits on the ground floor. */
-  campaign: string | null; role: Role; /** The subclass that the adventure suggested, for the level at which the class chooses one. */ wish: string; notes: string; made: number; updated: number;
+  campaign: string | null; role: Role; /** The subclass that the adventure suggested, for the level at which the class chooses one. */ wish: string; /** The end of the story. Such a character has a frame in the cellar, and no place on a floor. */ fate: Fate | null; notes: string; made: number; updated: number;
 }
 /** What a Game Master can say about a campaign. */
 export interface Context { name: string; gm: string; /** The level of new characters. */ level: number; story: string; decor: DecorId }
 /** Each campaign is one floor of the tavern. "who" is the barkeep who works there. */
 export interface Campaign extends Context { id: string; made: number; who: number }
-export type Draft = Omit<Hero, 'made' | 'updated' | 'notes'> & { way: Way; answers: number[] };
+export type Draft = Omit<Hero, 'made' | 'updated' | 'notes' | 'fate'> & { way: Way; answers: number[] };
 export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left'; /** The decor and the barkeep of the ground floor. */ decor: DecorId; who: number }
 export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', decor: 'tavern', who: 0 };
 
@@ -48,10 +50,11 @@ function core(r: Record<string, unknown>) {
     base: ABILITIES.every((a) => typeof base[a] === 'number') ? Object.fromEntries(ABILITIES.map((a) => [a, whole(base[a], 1, 30, 10)])) as Scores : null, method: one(r.method, ['array', 'points', 'dice', 'own'] as const),
     background: getBackground(str(r.background, 40))?.id ?? '', picks, align: ALIGNMENTS.find((a) => a.id === r.align)?.id ?? '', traits: str(r.traits, 5000), ideal: str(r.ideal, 5000), bond: str(r.bond, 5000), flaw: str(r.flaw, 5000), funds: one(r.funds, ['kit', 'gold'] as const), gear, purse: whole(r.purse, 0, 1e9, 0), campaign: str(r.campaign, 80) || null, role: r.role === 'backup' ? 'backup' as const : 'main' as const };
 }
+const readFate = (x: unknown): Fate | null => { const r = obj(x); return r.end === 'fallen' || r.end === 'legend' ? { end: r.end, words: str(r.words, 600), story: str(r.story, 80), when: num(r.when, 0) } : null; };
 /** Turns any object into a safe character, or returns null when it is not one. */
 export function readHero(x: unknown): Hero | null {
   const r = obj(x), c = core(r), id = str(r.id, 80);
-  return id && c.cls && c.race ? { ...c, id, notes: str(r.notes, 50_000), made: num(r.made, 0), updated: num(r.updated, 0) } : null;
+  return id && c.cls && c.race ? { ...c, id, fate: readFate(r.fate), notes: str(r.notes, 50_000), made: num(r.made, 0), updated: num(r.updated, 0) } : null;
 }
 export function readCampaign(x: unknown): Campaign | null {
   const r = obj(x), id = str(r.id, 80), name = str(r.name, 80).trim();
@@ -145,18 +148,21 @@ export const removeCampaign = (id: string) => commit({ campaigns: state.campaign
 
 // ---- Characters ----
 /** The characters of one floor. Someone whose campaign is not on this device sits on the ground floor. */
-export const heroesOn = (s: Data, floor: string) => s.heroes.filter((h) => floorOf(s, h) === floor).sort((a, b) => a.made - b.made);
+export const heroesOn = (s: Data, floor: string) => s.heroes.filter((h) => !h.fate && floorOf(s, h) === floor).sort((a, b) => a.made - b.made);
 export const floorOf = (s: Data, h: Hero) => (s.campaigns.some((c) => c.id === h.campaign) ? h.campaign! : GROUND);
 /** The draft gives its id to the character, because the look of a character in the pictures comes from the id. */
 export function addHero(x: Partial<Draft> & Pick<Draft, 'name' | 'race' | 'cls'>): Hero {
   const d = { ...EMPTY, campaign: null, role: 'main' as const, wish: '', ...x };
-  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), ...build(d), ...kitOf(d), name: d.name.trim(), sub: subFor(d.cls, d.sub, d.level), campaign: d.campaign, role: d.campaign ? d.role : 'main', wish: getSub(d.cls, d.wish)?.id ?? '', notes: '', made: now, updated: now };
+  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), ...build(d), ...kitOf(d), name: d.name.trim(), sub: subFor(d.cls, d.sub, d.level), campaign: d.campaign, role: d.campaign ? d.role : 'main', wish: getSub(d.cls, d.wish)?.id ?? '', fate: null, notes: '', made: now, updated: now };
   commit({ heroes: [...state.heroes, h] });
   void navigator.storage?.persist?.().catch(() => false);
   return h;
 }
 export const changeHero = (id: string, part: Partial<Hero>, tag = '') => commit({ heroes: state.heroes.map((h) => (h.id === id ? { ...h, ...part, updated: Date.now() } : h)) }, tag && `${tag}:${id}`);
-export const copyHero = (h: Hero): Hero => { const c = { ...h, id: uid(), name: `${h.name} (copy)`, made: Date.now(), updated: Date.now() }; commit({ heroes: [...state.heroes, c] }); return c; };
+export const copyHero = (h: Hero): Hero => { const c = { ...h, id: uid(), name: `${h.name} (copy)`, fate: null, made: Date.now(), updated: Date.now() }; commit({ heroes: [...state.heroes, c] }); return c; };
+/** The characters on one wall, the newest frame first. */
+export const onWall = (heroes: Hero[], end: Fate['end']) => heroes.filter((h) => h.fate?.end === end).sort((a, b) => b.fate!.when - a.fate!.when || b.made - a.made);
+export const endStory = (h: Hero, end: Fate['end'], words: string) => changeHero(h.id, { fate: { end, words: words.trim().slice(0, 600), story: state.campaigns.find((c) => c.id === h.campaign)?.name ?? '', when: Date.now() } });
 export const removeHero = (id: string) => commit({ heroes: state.heroes.filter((h) => h.id !== id) });
 export const titleOf = (h: Pick<Hero, 'name' | 'cls'>) => `${h.name} the ${getClass(h.cls)?.name ?? 'adventurer'}`;
 

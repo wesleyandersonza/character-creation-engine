@@ -11,6 +11,8 @@ export const WORDS: Words = {
   guests: { title: 'The guest book', what: 'This is a list of all characters on all floors.', how: 'It is useful when a floor has more characters than chairs.' },
   undo: { title: 'The hourglass', what: 'The hourglass takes back your last change. You can use it many times.' },
   settings: { title: 'The clockwork', what: 'Here you find the settings, for example the size of the text, movement, and files with your characters.' },
+  fallen: { title: 'Wall of fallen heroes', what: 'Characters who have died get a silver frame here, with a few words from the player.', how: 'Choose the character at the table, and then “The story has ended”. You can always bring the character back.' },
+  legend: { title: 'Wall of legends', what: 'Characters who have completed their journey get a gold frame here.', how: 'Choose the character at the table, and then “The story has ended”.' },
   decor: { title: 'Decor', what: 'The decor is the style of the room: its walls, its light and the things in it. It changes only the picture.', how: 'You can choose it for every floor on the notice board.' },
   backup: { title: 'Backup character', what: 'A backup character is ready to join the campaign if your main character dies or leaves the story.', how: 'Backup characters stand at the bar.' },
   race: { title: 'Race', what: 'The race is the people that your character belongs to, such as elves or dwarves. It gives your character a few abilities and changes some scores.', how: 'The page number shows where you can read more.', page: 17 },

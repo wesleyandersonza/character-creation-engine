@@ -60,7 +60,7 @@ The repository is public. The app therefore uses names, numbers, tables, page nu
 flowchart TD
   Street["Street: the front of the tavern"] -->|door| Floor["A floor of the tavern"]
   Floor -->|stairs up| Up["The next floor, or a new campaign"]
-  Floor -->|stairs down| Down["The floor below, or the plan of all floors"]
+  Floor -->|stairs down| Down["The floor below, or the cellar with the two walls and the plan of all floors"]
   Floor -->|barkeep| Bar["At the bar: three ways"]
   Floor -->|notice board| Board["Story, decor, barkeep and files"]
   Floor -->|crystal ball| Codex["The codex, with Ponder"]
@@ -83,6 +83,7 @@ flowchart TD
 | Notice board | `floor/<campaign>/board/<part>` | Story, Game Master, level of new characters, five kinds of decor, ten barkeepers, campaign files | |
 | Guest book | `floor/<campaign>/book` | All characters on all floors | |
 | New floor | `floor/<campaign>/new` | A new campaign by name, or from the file of a Game Master | |
+| Cellar | `cellar`, `cellar/<wall>`, `cellar/hero/<character>` | The wall of fallen heroes and the wall of legends, with ten frames each in the picture and a list of all | |
 | Plan of all floors | `stairs` | A picture of each floor | |
 | At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
 | Let's play a game | `new/game/1` to `new/game/result` | 44 scenes on four roads, with replies of the barkeep, grey pictures with one gold thing, and a result with class, subclass, race, background and alignment | |
@@ -121,7 +122,7 @@ Three decisions about campaigns:
 4. **The complete game: ready.** The barkeep also remembers the suggested subclass until the level at which the class chooses one.
 5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
 6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are missing.
-7. **Much later:** the wall of fallen heroes and the wall of legends.
+7. **The two walls: ready.** The wall of fallen heroes and the wall of legends hang in the cellar.
 8. **An app for Game Masters:** it opens the PDF or the file of a player and brings the character to the table, with race, class, clothes and face. The PDF already carries everything that it needs. The README describes the form.
 
 ## 6. Files that no page uses any more

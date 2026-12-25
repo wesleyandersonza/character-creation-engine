@@ -14,7 +14,7 @@ import { addCampaign, changeCampaign, firstVisit, floors, GROUND, heroesOn, look
 
 export function Street() {
   const tour = useTavern((s) => s.tour); useEffect(firstVisit, []);
-  const n = useTavern((s) => s.heroes.length), [opening, setOpening] = useState(false), inside = () => go(`floor/${GROUND}`), enter = () => { if (still() || opening) return inside(); setOpening(true); };
+  const n = useTavern((s) => s.heroes.filter((h) => !h.fate).length), [opening, setOpening] = useState(false), inside = () => go(`floor/${GROUND}`), enter = () => { if (still() || opening) return inside(); setOpening(true); };
   return (
     <div className="street">
       <div className="board-sign"><h1>The tavern</h1>{!tour && <p>{n ? `${n === 1 ? 'One adventurer waits' : `${n} adventurers wait`} for you inside.` : 'Make characters for your games, and keep them together in one place.'}</p>}</div>
@@ -24,10 +24,10 @@ export function Street() {
   );
 }
 
-/** The floors above and below. At the top, the stairs lead to a new campaign. Below the ground floor is the cellar with the plan of the house. */
+/** The floors above and below. At the top, the stairs lead to a new campaign. Below the ground floor is the cellar with the two walls and the plan of the house. */
 export function near(list: Campaign[], floor: string) {
   const up = floors(list), at = up.findIndex((c) => c.id === floor), above = up[at + 1], below = at > 0 ? up[at - 1].id : at === 0 ? GROUND : null;
-  return { up: above ? { to: `floor/${above.id}`, name: above.name } : { to: `floor/${floor}/new`, name: 'New campaign' }, down: below ? { to: `floor/${below}`, name: floorName(below, list) } : { to: 'stairs', name: 'All floors' } };
+  return { up: above ? { to: `floor/${above.id}`, name: above.name } : { to: `floor/${floor}/new`, name: 'New campaign' }, down: below ? { to: `floor/${below}`, name: floorName(below, list) } : { to: 'cellar', name: 'Cellar' } };
 }
 /** Everything in the picture of a floor that a person can press. */
 export function roomSpots(s: { heroes: Hero[]; campaigns: Campaign[] }, floor: string, who: number, tour: string): Spot[] {
@@ -98,7 +98,7 @@ export function NewFloor({ from }: { from: string }) {
     </form>
   );
 }
-/** The plan of the house, in the cellar: all floors as pictures. */
+/** The plan of the house, which hangs in the cellar: all floors as pictures. */
 export function Stairs({ from }: { from: string }) {
   const s = useTavern((q) => q), up = floors(s.campaigns);
   const people = (id: string) => { const n = heroesOn(s, id).length; return n === 0 ? 'Nobody is here yet' : n === 1 ? 'One character' : `${n} characters`; };
