@@ -28,14 +28,18 @@ export interface Fx {
   speed?: number; hpLevel?: number; resist?: string[]; senses?: string[];
   /** Armour Class without armour. */ bare?: { base: number; plus: Ability[]; shield: boolean };
   acArmor?: number; rangedHit?: number; duel?: number; steady?: boolean; martial?: boolean;
+  init?: number; passive?: number; saves?: Ability[]; /** Extra speed without armour and shield. */ fast?: number; /** Half of the proficiency bonus for other skills: all of them, or only those of the body. */ jack?: boolean; athlete?: boolean;
+  /** Strength and Constitution +4, up to 24. */ champion?: boolean; /** Charisma on all saving throws. */ aura?: boolean; mediumDex?: number;
 }
 export interface Feature { name: string; text: string; page: number; fx?: Fx }
-export interface Opt { id: string; name: string; text?: string; fx?: Fx }
-export type ChoiceKind = 'skill' | 'tool' | 'lang' | 'expert' | 'ability' | 'other' | 'weapon';
+export interface Opt { id: string; name: string; text?: string; fx?: Fx; /** The lowest level of the class. */ min?: number; /** Another choice that must come first, such as a pact. */ need?: string }
+export type ChoiceKind = 'skill' | 'tool' | 'lang' | 'expert' | 'ability' | 'other' | 'weapon' | 'spell' | /** Skills and tools together. */ 'both';
 export interface ChoiceDef {
   id: string; kind: ChoiceKind; name: string; count: number; help?: string; page?: number;
   /** For skills, tools and languages: the ids that a player can choose. Without it, everything of this kind. */
   from?: string[]; options?: Opt[];
+  /** Which spells fit: the class lists, the levels, more spells from a patron, or only spells that another choice has. */
+  spells?: { lists: string[]; min: number; max: number; more?: string[]; only?: string; attack?: boolean };
   /** The chosen skills also count double (the Knowledge Domain). */ twice?: boolean;
 }
 
@@ -56,5 +60,5 @@ export const ALIGNMENTS: Opt[] = [
   { id: 'ln', name: 'Lawful neutral', text: 'You follow the law, a tradition or your own code.' }, { id: 'n', name: 'Neutral', text: 'You prefer not to take a side.' }, { id: 'cn', name: 'Chaotic neutral', text: 'Your freedom is more important to you than anything else.' },
   { id: 'le', name: 'Lawful evil', text: 'You take what you want, inside the limits of a code.' }, { id: 'ne', name: 'Neutral evil', text: 'You do whatever helps you, and you do not care about others.' }, { id: 'ce', name: 'Chaotic evil', text: 'You act with violence, from greed or hate.' },
 ];
-export const nameOf = (kind: ChoiceKind, id: string): string => (kind === 'skill' || kind === 'expert' ? SKILLS.find((s) => s.id === id)?.name ?? TOOLS.find((t) => t.id === id)?.name : kind === 'tool' ? TOOLS.find((t) => t.id === id)?.name : id) ?? id;
+export const nameOf = (kind: ChoiceKind, id: string): string => (kind === 'skill' || kind === 'expert' || kind === 'both' ? SKILLS.find((s) => s.id === id)?.name ?? TOOLS.find((t) => t.id === id)?.name : kind === 'tool' ? TOOLS.find((t) => t.id === id)?.name : id) ?? id;
 export const ALL_SKILLS = SKILLS.map((s) => s.id);

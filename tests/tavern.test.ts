@@ -70,8 +70,8 @@ describe('what the tavern remembers', () => {
   });
   it('opens its own files, never changes an existing character, and refuses other files', async () => {
     const s = await load(), c = s.addCampaign('One'), h = s.addHero({ ...someone, campaign: c.id }), file = s.toFile([h]);
-    const again = s.fromFile(file); expect(again).toMatchObject({ rooms: 0 }); expect(s.getState().heroes).toHaveLength(2); expect(s.getState().heroes[0]).toEqual(h); expect(s.getState().heroes[1].id).not.toBe(h.id);
-    box.clear(); const fresh = await load(); expect(fresh.fromFile(file)).toMatchObject({ rooms: 1 }); expect(fresh.getState().heroes).toEqual([h]);
+    const again = s.fromFile(file); expect(again).toMatchObject({ rooms: [] }); expect(s.getState().heroes).toHaveLength(2); expect(s.getState().heroes[0]).toEqual(h); expect(s.getState().heroes[1].id).not.toBe(h.id);
+    box.clear(); const fresh = await load(); expect(fresh.fromFile(file)).toMatchObject({ rooms: [{}] }); expect(fresh.getState().heroes).toEqual([h]);
     expect(s.fromFile('{"entries":[]}')).toBe('old'); for (const bad of ['', '[]', 'x', '{"heroes":[{"id":"1","cls":"shaman","race":"orc"}]}']) expect(s.fromFile(bad)).toBe('unknown');
   });
 });

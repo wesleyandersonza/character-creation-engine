@@ -48,7 +48,7 @@ export const EASE = { 1: 'Easy to start with', 2: 'Some choices', 3: 'Many choic
 export const getClass = (id: string) => CLASSES.find((c) => c.id === id);
 export const getSub = (cls: string, sub?: string) => getClass(cls)?.subs.find((s) => s.id === sub);
 /** A race is written as "elf/high" when it has more than one kind, and as "human" when it does not. */
-export const RACE_LIST = RACES.flatMap((r) => (r.kinds ? r.kinds.map((k) => ({ id: `${r.id}/${k.id}`, name: k.name, page: k.page, line: r.line, group: r.name })) : [{ id: r.id, name: r.name, page: r.page, line: r.line, group: r.name }]));
+export const RACE_LIST = RACES.flatMap((r) => (r.id === 'human' ? [{ id: 'human', name: 'Human', page: r.page, line: r.line, group: r.name }, { id: 'human/variant', name: 'Human (variant)', page: 31, line: 'A human with one feat and one skill in place of six small bonuses. This is an optional rule.', group: r.name }] : r.kinds ? r.kinds.map((k) => ({ id: `${r.id}/${k.id}`, name: k.name, page: k.page, line: r.line, group: r.name })) : [{ id: r.id, name: r.name, page: r.page, line: r.line, group: r.name }]));
 export const getRace = (id: string) => RACE_LIST.find((r) => r.id === id);
 /** A subclass counts only from the level at which the class chooses it. */
 export const subFor = (cls: string, sub: string | undefined, level: number) => { const c = getClass(cls); return c && level >= c.subAt && getSub(cls, sub) ? sub : undefined; };

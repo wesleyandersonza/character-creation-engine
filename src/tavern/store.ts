@@ -1,5 +1,9 @@
 /** Everything that the app remembers: characters, campaigns and settings. It stays in the browser on this device. */
 import { useSyncExternalStore } from 'react';
+import { DECORS, decorFor, type DecorId } from './art/decor';
+import { KEEPS } from './art/people';
+import { hueOf } from './art/room';
+import { dice } from './art/px';
 import { getClass, getRace, subFor } from './basics';
 import { getBackground } from './rules/backgrounds';
 import { getThing } from './rules/gear';
@@ -13,16 +17,18 @@ export interface Hero extends Build {
   /** The campaign of this character. Without one, the character sits on the ground floor. */
   campaign: string | null; role: Role; notes: string; made: number; updated: number;
 }
-/** Each campaign is one floor of the tavern. */
-export interface Campaign { id: string; name: string; made: number }
+/** What a Game Master can say about a campaign. */
+export interface Context { name: string; gm: string; /** The level of new characters. */ level: number; story: string; decor: DecorId }
+/** Each campaign is one floor of the tavern. "who" is the barkeep who works there. */
+export interface Campaign extends Context { id: string; made: number; who: number }
 export type Draft = Omit<Hero, 'made' | 'updated' | 'notes'> & { way: Way; answers: number[] };
-export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left' }
-export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right' };
+export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left'; /** The decor and the barkeep of the ground floor. */ decor: DecorId; who: number }
+export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', decor: 'tavern', who: 0 };
 
 // These names are different from the names of the first version of this app ("cce:entry:"), so its characters stay where they are.
-const HERO = 'cce:5e:hero:', CAMPAIGN = 'cce:5e:campaign:', SETTINGS = 'cce:5e:settings', DRAFT = 'cce:5e:draft';
+const HERO = 'cce:5e:hero:', CAMPAIGN = 'cce:5e:campaign:', SETTINGS = 'cce:5e:settings', DRAFT = 'cce:5e:draft', TOUR = 'cce:5e:tour';
 interface Data { heroes: Hero[]; campaigns: Campaign[] }
-interface State extends Data { settings: Settings; draft: Draft | null; problem: boolean; past: Data[] }
+interface State extends Data { settings: Settings; draft: Draft | null; /** The tour with the gold arrow, for the first visit. */ tour: boolean; problem: boolean; past: Data[] }
 
 const safe = <T>(fn: () => T, d: T): T => { try { return fn(); } catch { return d; } };
 const parse = (s: string | null): unknown => safe(() => JSON.parse(s ?? 'null'), null);
@@ -36,7 +42,7 @@ export const uid = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}${M
 function core(r: Record<string, unknown>) {
   const cls = getClass(str(r.cls, 40))?.id ?? '', lvl = level(r.level);
   const base = obj(r.base), whole = (x: unknown, min: number, max: number, d: number) => Math.min(max, Math.max(min, Math.round(num(x, d)))), one = <T extends string>(x: unknown, l: readonly T[]) => l.find((v) => v === x) ?? l[0];
-  const picks = Object.fromEntries(Object.entries(obj(r.picks)).slice(0, 80).map(([k, v]) => [k.slice(0, 40), Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 20).map((x: string) => x.slice(0, 60)) : []]));
+  const picks = Object.fromEntries(Object.entries(obj(r.picks)).slice(0, 200).map(([k, v]) => [k.slice(0, 40), Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 100).map((x: string) => x.slice(0, 60)) : []]));
   const gear = (Array.isArray(r.gear) ? r.gear : []).slice(0, 400).map(obj).flatMap((i): Item[] => { const id = str(i.id, 60), name = str(i.name, 120).trim(), n = whole(i.n, 1, 9999, 1); return id === 'own' ? (name ? [{ id, n, name }] : []) : getThing(id) ? [{ id, n, ...(i.worn === true && getThing(id)!.armor ? { worn: true } : {}) }] : []; });
   return { name: str(r.name, 80), race: getRace(str(r.race, 40))?.id ?? '', cls, sub: subFor(cls, str(r.sub, 40), lvl), level: lvl,
     base: ABILITIES.every((a) => typeof base[a] === 'number') ? Object.fromEntries(ABILITIES.map((a) => [a, whole(base[a], 1, 30, 10)])) as Scores : null, method: one(r.method, ['array', 'points', 'dice', 'own'] as const),
@@ -49,15 +55,18 @@ export function readHero(x: unknown): Hero | null {
 }
 export function readCampaign(x: unknown): Campaign | null {
   const r = obj(x), id = str(r.id, 80), name = str(r.name, 80).trim();
-  return id && name ? { id, name, made: num(r.made, 0) } : null;
+  return id && name ? { id, name, made: num(r.made, 0), gm: str(r.gm, 80), level: level(r.level), story: str(r.story, 20_000), decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? keepFor(id) } : null;
 }
+const decorOf = (x: unknown) => DECORS.find((d) => d.id === x)?.id, keepOf = (x: unknown) => (typeof x === 'number' && KEEPS[x] ? x : undefined);
+/** Every new floor gets a barkeep of its own. Bram stays on the ground floor. */
+const keepFor = (id: string) => 1 + Math.floor(dice(`keep ${id}`)() * (KEEPS.length - 1));
 function readDraft(): Draft | null {
   const r = obj(parse(localStorage.getItem(DRAFT)));
   return r.way === 'game' || r.way === 'story' || r.way === 'guess' ? { ...core(r), id: str(r.id, 80) || uid(), way: r.way, answers: Array.isArray(r.answers) ? r.answers.filter((a) => typeof a === 'number').slice(0, 50) : [] } : null;
 }
 function readSettings(): Settings {
   const r = obj(parse(localStorage.getItem(SETTINGS))), yes = (k: string) => r[k] === true;
-  return { size: r.size === 'large' || r.size === 'huge' ? r.size : 'normal', text: Math.min(200, Math.max(90, num(r.text, 100))), tone: r.tone === 'dark' ? 'dark' : 'light', contrast: yes('contrast'), calm: yes('calm'), hand: r.hand === 'left' ? 'left' : 'right' };
+  return { size: r.size === 'large' || r.size === 'huge' ? r.size : 'normal', text: Math.min(200, Math.max(90, num(r.text, 100))), tone: r.tone === 'dark' ? 'dark' : 'light', contrast: yes('contrast'), calm: yes('calm'), hand: r.hand === 'left' ? 'left' : 'right', decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? 0 };
 }
 function readAll(): Data {
   const heroes: Hero[] = [], campaigns: Campaign[] = [];
@@ -70,7 +79,7 @@ function readAll(): Data {
 }
 
 const NONE: Data = { heroes: [], campaigns: [] };
-let state: State = { ...safe(readAll, NONE), settings: safe(readSettings, DEFAULTS), draft: safe(readDraft, null), problem: false, past: [] };
+let state: State = { ...safe(readAll, NONE), settings: safe(readSettings, DEFAULTS), draft: safe(readDraft, null), tour: safe(() => localStorage.getItem(TOUR) === 'on', false), problem: false, past: [] };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => { state = { ...state, ...next }; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => void listeners.delete(l); };
@@ -112,16 +121,25 @@ export function setSettings(s: Partial<Settings>) {
   set({ settings });
 }
 
+export function setTour(on: boolean) { if (state.tour === on && !on) return; safe(() => localStorage.setItem(TOUR, on ? 'on' : 'done'), undefined); set({ tour: on }); }
+/** The tour starts by itself only for a person who opens the tavern for the first time. */
+export const firstVisit = () => { if (state.heroes.length === 0 && safe(() => localStorage.getItem(TOUR), 'done') === null) setTour(true); };
+
 // ---- Campaigns ----
 export const GROUND = 'ground';
 /** The floors above the ground floor, from the oldest campaign to the newest. */
 export const floors = (list: Campaign[]) => [...list].sort((a, b) => a.made - b.made || a.id.localeCompare(b.id));
-export function addCampaign(name: string): Campaign {
-  const c = { id: uid(), name: name.trim().slice(0, 80), made: Math.max(Date.now(), ...state.campaigns.map((x) => x.made + 1)) };
+export function addCampaign(name: string, more: Partial<Context> = {}): Campaign {
+  const id = uid(), used = new Set(state.campaigns.map((c) => c.who)), free = KEEPS.map((_, i) => i).filter((i) => i > 0 && !used.has(i)), first = keepFor(id);
+  const c: Campaign = { gm: '', level: 1, story: '', decor: decorFor(`${name} ${more.story ?? ''}`), ...more, id, name: name.trim().slice(0, 80), who: free.length && !free.includes(first) ? free[first % free.length] : first, made: Math.max(Date.now(), ...state.campaigns.map((x) => x.made + 1)) };
   commit({ campaigns: [...state.campaigns, c] });
   return c;
 }
-export const renameCampaign = (id: string, name: string) => { if (name.trim()) commit({ campaigns: state.campaigns.map((c) => (c.id === id ? { ...c, name: name.trim().slice(0, 80) } : c)) }, `name:${id}`); };
+/** Changes a campaign. An empty name is not possible, so the old name stays. */
+export const changeCampaign = (id: string, part: Partial<Omit<Campaign, 'id' | 'made'>>, tag = '') => commit({ campaigns: state.campaigns.map((c) => (c.id === id ? { ...c, ...part, name: part.name?.trim().slice(0, 80) || c.name } : c)) }, tag && `${tag}:${id}`);
+/** How a floor looks: the decor, the barkeep and the colour of the carpet. */
+export function lookOf(s: { campaigns: Campaign[]; settings: Settings }, floor: string) { const c = s.campaigns.find((x) => x.id === floor) ?? s.settings; return { decor: c.decor, who: c.who, hue: hueOf(floor) }; }
+export const setLook = (floor: string, look: { decor?: DecorId; who?: number }) => (floor === GROUND ? setSettings(look) : changeCampaign(floor, look));
 /** Closes a floor. Its characters move to the ground floor, so nobody is lost. */
 export const removeCampaign = (id: string) => commit({ campaigns: state.campaigns.filter((c) => c.id !== id), heroes: state.heroes.map((h) => (h.campaign === id ? { ...h, campaign: null, role: 'main' as const, updated: Date.now() } : h)) });
 
@@ -149,11 +167,11 @@ export function setDraft(draft: Draft | null) {
 }
 /** Only the choices of a character, without its name and place. */
 export const build = (d: Build): Build => Object.fromEntries((['sub', ...Object.keys(EMPTY)] as (keyof Build)[]).map((k) => [k, d[k]])) as unknown as Build;
-export const newDraft = (way: Way, campaign: string | null): Draft => ({ ...EMPTY, id: uid(), way, answers: [], name: '', campaign, role: 'main' });
+export const newDraft = (way: Way, campaign: string | null): Draft => ({ ...EMPTY, level: state.campaigns.find((c) => c.id === campaign)?.level ?? 1, id: uid(), way, answers: [], name: '', campaign, role: 'main' });
 
 // ---- Files ----
 export const toFile = (heroes: Hero[]) => JSON.stringify({ app: 'character-creation-engine', version: 2, saved: new Date().toISOString(), campaigns: state.campaigns.filter((c) => heroes.length === state.heroes.length || heroes.some((h) => h.campaign === c.id)), heroes }, null, 1);
-export type FileResult = { added: Hero[]; rooms: number } | 'old' | 'unknown';
+export type FileResult = { added: Hero[]; rooms: Campaign[] } | 'old' | 'unknown';
 /** Adds the characters and campaigns of a file. Nothing that is already here changes: a character that exists is added as a second one. */
 export function fromFile(text: string): FileResult {
   const r = obj(parse(text));
@@ -164,5 +182,12 @@ export function fromFile(text: string): FileResult {
   const added = list(r.heroes, readHero).map((h) => { const x = used.has(h.id) ? { ...h, id: uid(), name: `${h.name} (from a file)` } : h; used.add(x.id); return x; });
   if (!added.length && !rooms.length) return 'unknown';
   commit({ campaigns: [...state.campaigns, ...rooms], heroes: [...state.heroes, ...added] });
-  return { added, rooms: rooms.length };
+  return { added, rooms };
+}
+
+/** Brings the news of a Game Master to a floor. It goes to the chosen floor, or to the campaign with the same name, or to a new floor. */
+export function takeNews(news: Partial<Context> & { name: string }, floor?: string): { campaign: Campaign; fresh: boolean } {
+  const same = (n: string) => n.trim().toLowerCase(), old = state.campaigns.find((c) => c.id === floor) ?? state.campaigns.find((c) => same(c.name) === same(news.name));
+  if (!old) return { campaign: addCampaign(news.name, news), fresh: true };
+  changeCampaign(old.id, news); return { campaign: state.campaigns.find((c) => c.id === old.id)!, fresh: false };
 }

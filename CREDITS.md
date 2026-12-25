@@ -6,6 +6,9 @@ This is an unofficial aid for personal use. It is not made, approved or sponsore
 
 - **Player's Handbook and Dungeon Master's Guide (2014).** The names of races, classes and subclasses, the basic numbers and the page numbers follow these books by Wizards of the Coast. All descriptions were written for this app. The app contains no text from the books.
 
+- **Spells.** The facts of 319 spells come from the open rules (SRD 5.1). The names, levels, lists and page numbers of the other 42 follow the Player's Handbook. The summaries were written for this app.
+- **The codex.** Every entry is a short summary that was written for this app, with the page number of the book.
+
 ## Pictures of this app
 
 All pictures were made for this app as code. The woodcuts of the classes, the races and the mug are drawn by `scripts/icons`. The pixel art of the tavern, the people and the landscape is drawn by `src/tavern/art`. Nothing is copied from a book, a game or a collection of pictures. The headings use the font Almendra, and the text uses Atkinson Hyperlegible.

@@ -21,7 +21,7 @@ The app is for players only. It makes characters, keeps them together and shows 
 | Character sheet as a PDF, and printing | **Keep and change** | The layout can stay. It needs the new classes and the new look. |
 | Share with a link | **Keep, later** | The code works. It needs the new form of a character. |
 | Level up | **Keep and change** | It needs multiclassing and feats as optional rules. |
-| Look up (quick reference) | **Later** | Only the parts that help while somebody makes a character. |
+| Look up (quick reference) | **Keep and change** | It becomes the codex in the crystal ball. |
 | Attack, damage, healing, rests and conditions | **Leave out** | They belong to playing, and this app is for making and keeping characters. |
 | Animated dice and sounds | **Leave out** | The same reason. |
 | NPCs, creatures and the role of the Game Master | **Leave out** | This app is only for players. |
@@ -58,38 +58,43 @@ The repository is public. The app therefore uses names, numbers, tables, page nu
 
 ```mermaid
 flowchart TD
-  Street["Street: the front of the tavern"] -->|door| Floor["A floor with the long table"]
-  Floor -->|staircase| Stairs["Staircase: one floor for each campaign"]
-  Stairs --> Floor
+  Street["Street: the front of the tavern"] -->|door| Floor["A floor of the tavern"]
+  Floor -->|stairs up| Up["The next floor, or a new campaign"]
+  Floor -->|stairs down| Down["The floor below, or the plan of all floors"]
   Floor -->|barkeep| Bar["At the bar: three ways"]
-  Bar --> Game["Let's play a game..."]
-  Bar --> Story["Let me tell you a story..."]
-  Bar --> Guess["Take a guess..."]
-  Game --> Finish["Who are you? Name, class, campaign"]
-  Story --> Finish
-  Guess --> Finish
+  Floor -->|notice board| Board["Story, decor, barkeep and files"]
+  Floor -->|crystal ball| Codex["The codex, with Ponder"]
+  Floor -->|guest book| Book["List of all characters"]
+  Bar --> Finish["Who are you? Name, class, campaign"]
   Finish --> Arrive["The new character stands at the bar"]
   Arrive -->|rest| Floor
   Arrive -->|adventure| Sheet["Character sheet"]
-  Floor -->|character| Close["Close view, and managing"]
+  Floor -->|character| Close["Close view"]
   Close -->|adventure| Sheet
-  Sheet -->|tavern| Floor
+  Close -->|share| GM["PDF for the Game Master"]
+  Sheet -->|share| GM
+  Sheet -->|level up| Up2["The next level"]
 ```
 
 | Page | Address after `#/` | Works now | Still missing |
 | --- | --- | --- | --- |
 | Street | (empty) | The tavern in the evening. The door opens, and the view goes inside | |
-| Floor | `floor/ground`, `floor/<campaign>` | The room with 13 chairs at the long table and 5 for backup characters, the barkeep, the stairs and the door | More than 18 characters are in the list below the picture, but not in the picture |
-| Staircase | `stairs` | Start, rename and close campaigns. Each floor shows its table | |
+| Floor | `floor/ground`, `floor/<campaign>` | One picture with everything to press: two staircases, barkeep, door, notice board, bookcase, 13 chairs and 4 places at the bar for backup characters | More characters than that are only in the guest book |
+| Notice board | `floor/<campaign>/board/<part>` | Story, Game Master, level of new characters, five kinds of decor, ten barkeepers, campaign files | |
+| Guest book | `floor/<campaign>/book` | All characters on all floors | |
+| New floor | `floor/<campaign>/new` | A new campaign by name, or from the file of a Game Master | |
+| Plan of all floors | `stairs` | A picture of each floor | |
 | At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
-| Let's play a game | `new/game/1` | Questions, replies and a suggestion for the class | Three sample questions stand for the complete adventure. A suggestion for the subclass is missing. |
-| Let me tell you a story | `new/story/race` | Race, class, level, subclass, ability scores, background, personality, alignment and equipment | Spells |
-| Take a guess | `new/guess/wishes` | A complete character of level 1 that fits the hints | Spells |
-| Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role. The character stands at the bar and changes with every choice | |
-| New character at the bar | `floor/<campaign>/arrive/<character>` | Rest, and walk to a chair, or adventure, and leave through the door | |
-| Close view | `floor/<campaign>/hero/<character>` | Change, move, copy, save and remove | |
-| Change choices | `edit/<character>/<step>` | The same steps for a character that already exists | Spells |
-| Character sheet | `sheet/<character>/<part>` | The character walks through the world. All numbers of level 1, features, equipment, coins, personality and notes | Spells, and the features of higher levels |
+| Let's play a game | `new/game/1` | Questions, replies and a suggestion for the class | Three sample questions stand for the complete adventure. A suggestion for the subclass is missing |
+| Let me tell you a story | `new/story/race` | A plain page with every choice, for all levels, with spells and feats | |
+| Take a guess | `new/guess/wishes` | A complete character that fits the hints, from level 1 to 20 | |
+| Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role | |
+| New character at the bar | `floor/<campaign>/arrive/<character>` | Rest or adventure | |
+| Close view | `floor/<campaign>/hero/<character>` | Adventure, share with the GM, and manage | |
+| Change choices | `edit/<character>/<step>` | The same steps for a character that already exists | |
+| Level up | `up/<character>` | What the next level brings, and the new choices | |
+| Character sheet | `sheet/<character>/<part>` | All numbers, features, spells, equipment, personality and notes | |
+| Codex | `codex/<subject>/<entry>`, `codex/ponder/<question>` | Races, classes, backgrounds, feats, 361 spells, equipment and the rules for playing | The gods, the planes and the animals of the appendices |
 
 Three decisions about campaigns:
 
@@ -102,7 +107,7 @@ Three decisions about campaigns:
 | Topic | What the app does |
 | --- | --- |
 | A background gives a skill or tool that the character already has | The player chooses another one, as the PHB says on page 125 |
-| Characters above level 1 | Hit points use the average of the Hit Die. The features of higher levels are still missing, and the sheet says so |
+| Characters above level 1 | Hit points use the average of the Hit Die. The extra gold and objects of the DMG are missing |
 | The barkeep fills open choices | It uses the standard numbers and a background that fits the class. It never changes a choice of the player |
 | Starting gold | The player takes the average or rolls. Class and background equipment is then left out, as the PHB says on page 143 |
 | Effects that depend on the situation, such as rage or Sneak Attack | The sheet explains them, but does not add them to the numbers |
@@ -110,13 +115,14 @@ Three decisions about campaigns:
 
 ## 5. The order of the next stages
 
-1. **Rules for level 1: ready.** Races, classes, ability scores, backgrounds and starting equipment, with the numbers of the sheet. The variant human waits for stage 3, because it needs a feat.
-2. **Spells:** the 42 missing spells, the 8 class lists and the step for choosing spells.
-3. **Levels 2 to 20:** features, subclasses, ability score improvements, feats, multiclassing and level up.
-4. **The complete game:** scenes, choices and replies that lead to a class and a subclass.
-5. **Sheet, PDF and sharing.**
-6. **Style:** the woodcuts of the classes and races, the tavern in pixel art, the scenes and the walking picture are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are still missing, and also a picture for each scene of the game.
+1. **Rules for level 1: ready.**
+2. **Spells: ready.** 361 spells, the 8 class lists, and the step for choosing spells.
+3. **Levels 2 to 20: ready, except for more than one class.** Features, subclasses, ability score improvements, feats, the variant human and level up. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
+4. **The complete game:** scenes, choices and replies that lead to a class and a subclass. This is the next stage.
+5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
+6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are missing, and also a picture for each scene of the game.
 7. **Much later:** the wall of fallen heroes and the wall of legends.
+8. **An app for Game Masters:** it opens the PDF or the file of a player and brings the character to the table, with race, class, clothes and face. The PDF already carries everything that it needs. The README describes the form.
 
 ## 6. Files that no page uses any more
 

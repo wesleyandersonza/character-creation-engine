@@ -1,56 +1,53 @@
 /** One character: the close view at the table with everything to manage it, and the character sheet. */
-import { useState, type ReactNode } from 'react';
-import { safeName, saveUrl } from '../app/save';
+import { useEffect, useState, type ReactNode } from 'react';
+import { safeName } from '../app/save';
 import { go } from '../app/route';
-import { Btn, Dialog, Field, Foot, Glyph, say, Select, Stepper, Toggle } from '../ui/controls';
+import { Btn, Dialog, Field, Foot, say, Select, Stepper, Toggle } from '../ui/controls';
 import { x, xStat } from '../ui/explain';
 import type { Stat } from '../rules/engine';
 import { BOOK, getClass, subFor } from './basics';
-import { Belongs, Box, ClassSelect, Later, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
+import { Belongs, Box, ClassSelect, lineOf, RaceSelect, SubSelect, titleOf } from './bits';
 import { Cut } from './Cut';
+import { saveBlob, saveFile } from './files';
+import { MagicFacts, SpellList } from './SpellBook';
 import { Place, StepNav } from './make';
 import { getBackground } from './rules/backgrounds';
 import { getThing, itemKey, itemName, KIND_NAMES, pile, THINGS } from './rules/gear';
-import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, ALIGNMENTS, nameOf, SKILLS, type Item } from './rules/model';
-import { able, fillOpen, kitOf, work, type Work } from './rules/work';
+import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, ALIGNMENTS, nameOf, SKILLS, type Build, type Item } from './rules/model';
+import { able, asiLevels, fillOpen, kitOf, work, type Work } from './rules/work';
 import { act, FrontPicture, WalkScene } from './Scene';
-import { armorText, Features, Glance, signed, SpellFacts, StepBody, stepsFor, thingText, weaponText } from './steps';
+import { armorText, ChoiceBox, Features, Glance, signed, StepBody, stepsFor, thingText, weaponText } from './steps';
 import { build, changeHero, copyHero, floorOf, getState, removeHero, toFile, undo, useTavern, type Hero } from './store';
 
-export function saveFile(heroes: Hero[], name: string) {
-  const file = `${safeName(name)}-${new Date().toISOString().slice(0, 10)}.json`, url = URL.createObjectURL(new Blob([toFile(heroes)], { type: 'application/json' }));
-  saveUrl(url, file); setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  say(`Your file is saved as ${file}. Keep it in a safe place.`);
-}
 /** A name must not be empty, so an empty box keeps the last name. */
 function NameField({ h }: { h: Hero }) {
   const [name, setName] = useState(h.name);
   return <><Field label="Name of the character" value={name} set={(v) => { setName(v); if (v.trim()) changeHero(h.id, { name: v.trim().slice(0, 80) }, 'name'); }} />{!name.trim() && <p role="alert">Enter a name. Until then, the name stays {h.name}.</p>}</>;
 }
 export function Close({ h, floor }: { h: Hero; floor: string }) {
-  const [open, setOpen] = useState<'' | 'change' | 'place' | 'remove'>(''), shut = () => setOpen('');
+  const [open, setOpen] = useState<'' | 'change' | 'place' | 'remove' | 'manage' | 'share'>(''), shut = () => setOpen('');
   // Another campaign means another floor, so the address of this page changes too.
   const move = (p: Partial<Hero>) => { changeHero(h.id, p); go(`floor/${floorOf(getState(), { ...h, ...p })}/hero/${h.id}`, true); };
   const kind = (p: Partial<Hero>) => { const n = { ...h, ...p }; changeHero(h.id, { ...p, sub: subFor(n.cls, n.sub, n.level) }); };
   return (
-    <>
-      <h1>{titleOf(h)}</h1>
-      <div className="figure"><Token h={h} /><span className="token"><Cut name={h.race} /></span><div><p>{lineOf(h)}</p><p className="soft"><Belongs h={h} /></p></div></div>
-      <div className="start">
-        <button type="button" className="big" onClick={async () => { await act(h, 'leave'); go(`sheet/${h.id}`); }}><Glyph name="road" /><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
-        <button type="button" className="big" onClick={() => go(`floor/${floor}`)}><Glyph name="person" /><b>Stay at the table</b><span>Go back to the room.</span></button>
+    <section className="talk">
+      <h1>{titleOf(h)}</h1><p>{lineOf(h)}. <span className="soft"><Belongs h={h} />.</span></p>
+      <div className="replies">
+        <button type="button" className="reply" data-tour="leave" onClick={async () => { await act(h, 'leave'); go(`sheet/${h.id}`); }}><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
+        <button type="button" className="reply" onClick={() => setOpen('share')}><b>Share with GM</b><span>Send the character sheet as a PDF, for example with WhatsApp.</span></button>
+        <button type="button" className="reply" onClick={() => setOpen('manage')}><b>Manage this character</b><span>Change, copy, move, save or remove {h.name}.</span></button>
+        <button type="button" className="reply" onClick={() => go(`floor/${floor}`)}><b>Stay at the table</b><span>Go back to the room.</span></button>
       </div>
-      <Glance b={h} />
-      <Box title="Manage this character">
-        <div className="row">
+      {open === 'share' && <Share h={h} close={shut} />}
+      {open === 'manage' && <Dialog title={`Manage ${h.name}`} close={shut}><Glance b={h} />
+        <div className="stack">
           <Btn glyph="edit" onClick={() => setOpen('change')}>Change name, race or class</Btn>
           <Btn glyph="book" onClick={() => go(`edit/${h.id}/race`)}>Change all choices</Btn>
           <Btn glyph="level" onClick={() => setOpen('place')}>Change the campaign</Btn>
-          <Btn glyph="copy" onClick={() => { const c = copyHero(h); say(`${c.name} sits down at the same table.`); go(`floor/${floor}`); }}>Make a copy</Btn>
+          <Btn glyph="copy" onClick={() => { shut(); const c = copyHero(h); say(`${c.name} sits down at the same table.`); go(`floor/${floor}`); }}>Make a copy</Btn>
           <Btn glyph="share" onClick={() => saveFile([h], h.name)}>Save a file</Btn>
           <Btn onClick={() => setOpen('remove')}>Remove</Btn>
-        </div>
-      </Box>
+        </div></Dialog>}
       {open === 'change' && <Dialog title={`Change ${h.name}`} close={shut}><NameField h={h} /><RaceSelect value={h.race} set={(race) => kind({ race })} /><ClassSelect value={h.cls} set={(cls) => kind({ cls })} /><Stepper label="Level" value={h.level} set={(level) => kind({ level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={h.cls} level={h.level} value={h.sub} set={(sub) => kind({ sub })} /><Btn look="main" onClick={shut}>Done</Btn></Dialog>}
       {open === 'place' && <Dialog title={`The campaign of ${h.name}`} close={shut}><Place d={h} set={move} /><Btn look="main" onClick={shut}>Done</Btn></Dialog>}
       {open === 'remove' && (
@@ -60,8 +57,25 @@ export function Close({ h, floor }: { h: Hero; floor: string }) {
             <Btn look="bad" onClick={() => { shut(); removeHero(h.id); go(`floor/${floor}`, true); say(`${h.name} is removed.`, undo, undefined, true); }}>Remove {h.name}</Btn></div>
         </Dialog>
       )}
-    </>
+    </section>
   );
+}
+
+/**
+ * Sends the sheet to the Game Master. A phone can give the PDF directly to WhatsApp. A web page on a computer cannot attach a file to WhatsApp,
+ * so there the app saves the PDF first and then opens WhatsApp with the message.
+ */
+export function Share({ h, close }: { h: Hero; close: () => void }) {
+  const campaign = useTavern((s) => s.campaigns).find((c) => c.id === h.campaign), [file, setFile] = useState<File | null | 'bad'>(null), [saved, setSaved] = useState(false);
+  // The PDF is ready before the person presses the button, because a browser opens other apps only directly after a press.
+  useEffect(() => { let on = true; void import('./pdf').then((m) => m.sheetFile(h, campaign, toFile([h]))).then((b) => { if (on) setFile(new File([b], `${safeName(titleOf(h))}.pdf`, { type: 'application/pdf' })); }).catch(() => { if (on) setFile('bad'); }); return () => { on = false; }; }, [h, campaign]);
+  const text = `${campaign?.gm ? `Hello ${campaign.gm}! ` : ''}This is my character ${campaign ? `for ${campaign.name}` : 'for our game'}: ${titleOf(h)}, ${lineOf(h)}.`, ready = file instanceof File ? file : null, direct = !!ready && !!navigator.canShare?.({ files: [ready] });
+  const save = () => { if (ready) { saveBlob(ready, ready.name); setSaved(true); } }, send = () => { if (ready) navigator.share({ files: [ready], text }).then(close, (e: Error) => { if (e.name !== 'AbortError') say('Sharing did not work. Save the PDF, and attach it to a message.'); }); };
+  const open = () => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  return <Dialog title="Share with GM" close={close}><p {...x('gm')}>Your Game Master gets the character sheet as a PDF. People can write in it, and this app can open it again.</p>
+    {file === null && <p role="status">The PDF is being made...</p>}{file === 'bad' && <p role="alert">The PDF could not be made. Check your connection, close this window, and try again.</p>}
+    {ready && direct && <><Btn look="main" glyph="share" onClick={send}>Send the PDF</Btn><p className="soft">A list of apps opens. Choose WhatsApp and then your Game Master. The PDF is already in the message.</p></>}
+    {ready && <>{direct && <h3>If this does not work</h3>}<ol className="todo-steps"><li><p>Save the PDF on this device.</p><Btn look={direct || saved ? undefined : 'main'} glyph="page" onClick={save}>Save the PDF</Btn>{saved && <span role="status"> The PDF is saved in your downloads.</span>}</li><li><p>Open WhatsApp and choose your Game Master. The message is already written. Then attach the PDF with the paper clip or the plus sign.</p><Btn look={!direct && saved ? 'main' : undefined} glyph="share" onClick={open}>Open WhatsApp</Btn></li></ol>{!direct && <p className="soft">This browser does not let a web page attach the file by itself, so you need these two steps.</p>}</>}</Dialog>;
 }
 
 /** The steps of the story, for a character that already exists. */
@@ -70,6 +84,18 @@ export function Edit({ h, step }: { h: Hero; step?: string }) {
   return <><h1>Change {h.name}</h1><p className="lead">Every change is saved at once. You can change the equipment on the sheet.</p><StepNav list={list} now={at} to={(id) => go(`edit/${h.id}/${id}`, true)} />
     <StepBody id={at} b={h} set={(part) => { const n = { ...h, ...part }; changeHero(h.id, { ...part, sub: subFor(n.cls, n.sub, n.level) }, 'traits' in part || 'ideal' in part || 'bond' in part || 'flaw' in part ? 'person' : ''); }} />
     <Foot><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Done: go to the sheet</Btn></Foot></>;
+}
+
+/** One level higher: first what comes, then the new choices. */
+export function LevelUp({ h }: { h: Hero }) {
+  const [from] = useState(h.level), done = h.level > from, before = work({ ...h, level: from }), next = { ...h, level: Math.min(20, from + 1) }, w = work(done ? h : next), info = getClass(h.cls)!, set = (part: Partial<Build>) => { const n = { ...h, ...part }; changeHero(h.id, { ...part, sub: subFor(n.cls, n.sub, n.level) }); };
+  const news = w.sources.flatMap((s) => s.features.filter((f) => f.level === next.level)), grown = w.table.filter(([k, v]) => before.table.find(([q]) => q === k)?.[1] !== v), slots = w.magic?.slots.map((n, i) => ({ n, i, was: before.magic?.slots[i] ?? 0 })).filter((q) => q.n !== q.was) ?? [], had = new Map(before.choices.map((c) => [c.id, c.count])), open = done ? w.choices.filter((c) => c.step !== 'background' && c.step !== 'race' && (c.open > 0 || !had.has(c.id) || had.get(c.id)! < c.count)) : [];
+  if (from >= 20) return <><h1>{titleOf(h)}</h1><p className="lead">Level 20 is the highest level.</p><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Go to the sheet</Btn></>;
+  return <><div className="hello"><Cut name={h.cls} size="large" /><div><h1>{done ? `${h.name} is now level ${h.level}` : `${h.name}: from level ${from} to level ${next.level}`}</h1><p className="lead">{done ? 'Make the new choices here. You can also do this later.' : 'This is what the next level brings.'}</p></div></div>
+    <Box title={`New at level ${next.level}`}><dl className="facts"><div><dt>Hit points</dt><dd>{before.hp.value} → {w.hp.value}</dd></div>{w.prof !== before.prof && <div><dt>Proficiency bonus</dt><dd>{signed(before.prof)} → {signed(w.prof)}</dd></div>}{grown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}{slots.map((q) => <div key={q.i}><dt>Spell slots of level {q.i + 1}</dt><dd>{q.was} → {q.n}</dd></div>)}</dl>{news.length > 0 ? <Features list={news} /> : <p>{asiLevels(h.cls, next.level).includes(next.level) ? 'You can make your scores higher, or take a feat.' : 'There are no new features at this level.'}</p>}</Box>
+    {done && next.level >= info.subAt && !h.sub && <Box title="Subclass" k="subclass"><SubSelect cls={h.cls} level={h.level} value={h.sub} set={(sub) => set({ sub })} /></Box>}
+    {open.length > 0 && <Box title="Your new choices">{open.map((c) => <ChoiceBox key={c.id} c={c} b={h} set={set} />)}</Box>}
+    <Foot>{done ? <><Btn glyph="dice" onClick={() => { const n = build(fillOpen(h)); changeHero(h.id, { ...n, gear: h.gear, purse: h.purse }); say('The barkeep made the open choices for you.', undo); }}>Choose the rest for me</Btn><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Done: go to the sheet</Btn></> : <><Btn onClick={() => go(`sheet/${h.id}`)}>Not now</Btn><Btn look="main" glyph="level" onClick={() => { set({ level: next.level }); window.scrollTo(0, 0); }}>Go up to level {next.level}</Btn></>}</Foot></>;
 }
 
 const PARTS = [{ id: 'numbers', name: 'Numbers' }, { id: 'features', name: 'Features' }, { id: 'spells', name: 'Spells' }, { id: 'equipment', name: 'Equipment' }, { id: 'story', name: 'Story' }];
@@ -98,7 +124,7 @@ function Things({ h, w }: { h: Hero; w: Work }) {
     <form className="row end-line" onSubmit={(e) => { e.preventDefault(); const name = own.trim().slice(0, 120); if (name) { gear(pile([...h.gear, { id: 'own', name, n: 1 }])); setOwn(''); } }}><Field label="Something else" value={own} set={setOwn} /><Btn glyph="add" type="submit" disabled={!own.trim()}>Add this</Btn></form></>;
 }
 export function Sheet({ h, part }: { h: Hero; part?: string }) {
-  const at = PARTS.find((p) => p.id === part)?.id ?? 'numbers', floor = floorOf(useTavern((s) => s), h), [near, setNear] = useState(false), w = work(h), g = getBackground(h.background), edit = (step: string) => go(`edit/${h.id}/${step}`), write = (k: 'traits' | 'ideal' | 'bond' | 'flaw' | 'notes') => (v: string) => changeHero(h.id, { [k]: v }, k);
+  const at = PARTS.find((p) => p.id === part)?.id ?? 'numbers', floor = floorOf(useTavern((s) => s), h), [near, setNear] = useState(false), [share, setShare] = useState(false), w = work(h), g = getBackground(h.background), edit = (step: string) => go(`edit/${h.id}/${step}`), write = (k: 'traits' | 'ideal' | 'bond' | 'flaw' | 'notes') => (v: string) => changeHero(h.id, { [k]: v }, k);
   return (
     <>
       <div className="strip">
@@ -106,14 +132,16 @@ export function Sheet({ h, part }: { h: Hero; part?: string }) {
         <WalkScene h={h} />
       </div>
       <div className="hello"><Cut name={h.cls} size="large" /><div><h1>{titleOf(h)}</h1><p className="lead">{lineOf(h)}{g ? `, ${g.name.toLowerCase()}` : ''}. <Belongs h={h} />.</p></div><Cut name={h.race} size="large" /></div>
+      <div className="row level-up">{h.level < 20 && <Btn glyph="level" onClick={() => go(`up/${h.id}`)}>Level up</Btn>}<Btn glyph="share" onClick={() => setShare(true)}>Share with GM</Btn></div>{share && <Share h={h} close={() => setShare(false)} />}
       {w.todo.length > 0 && <div className="note"><div><p><b>Some choices are still open:</b></p><ul className="todo">{w.todo.map((t) => <li key={t.text}><span>{t.text}</span><Btn onClick={() => edit(t.step)} aria-label={`Choose now: ${t.text}`}>Choose now</Btn></li>)}</ul></div><Btn look="main" glyph="dice" onClick={() => { const n = build(fillOpen(h)), empty = !h.gear.length && !h.purse; changeHero(h.id, { ...n, ...(empty ? kitOf(n) : { gear: h.gear, purse: h.purse }) }); say('The barkeep made the open choices for you.', undo); }}>Choose the rest for me</Btn></div>}
-      {h.level > 1 && <p className="soft">This sheet has the features of level 1. The features of higher levels come in a later stage.</p>}
       <nav className="steps" aria-label="Parts of the sheet">{PARTS.map((p) => <button key={p.id} type="button" className="btn toggle" aria-current={p.id === at ? 'page' : undefined} onClick={() => go(`sheet/${h.id}/${p.id}`, true)}>{p.name}</button>)}</nav>
-      <Box title={PARTS.find((p) => p.id === at)!.name} k={{ numbers: 'numbers', features: 'feature', spells: 'spells', equipment: 'equipment', story: 'personality' }[at]} action={<Btn glyph="edit" onClick={() => edit({ numbers: 'scores', features: 'class', spells: 'class', equipment: 'class', story: 'background' }[at]!)}>Change choices</Btn>}>
+      <Box title={PARTS.find((p) => p.id === at)!.name} k={{ numbers: 'numbers', features: 'feature', spells: 'spells', equipment: 'equipment', story: 'personality' }[at]} action={<Btn glyph="edit" onClick={() => edit({ numbers: 'scores', features: 'class', spells: w.choices.some((c) => c.step === 'spells') ? 'spells' : 'class', equipment: 'class', story: 'background' }[at]!)}>Change choices</Btn>}>
         {at === 'numbers' && <Numbers w={w} />}
-        {at === 'features' && w.sources.map((s) => { const mine = w.choices.filter((c) => c.kind === 'other' && c.picked.length && c.id !== 'bg.two' && s.choices.some((q) => q.id === c.id)); return <section key={s.step + s.name}><h3>{s.name}</h3>{mine.length > 0 && <ul className="plain-list features">{mine.map((c) => { const o = c.options!.find((q) => q.id === c.picked[0])!; return <li key={c.id}><b>{c.name}: {o.name}</b>{o.text && <><br />{o.text}</>}</li>; })}</ul>}<Features list={s.features} /></section>; })}
+        {at === 'features' && w.table.length > 0 && <dl className="facts">{w.table.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {at === 'features' && w.sources.map((s) => { const mine = w.choices.filter((c) => c.kind === 'other' && c.picked.length && c.id !== 'bg.two' && !/^asi\.\d+$/.test(c.id) && s.choices.some((q) => q.id === c.id)).flatMap((c) => c.picked.map((id) => ({ c, o: c.options!.find((q) => q.id === id)! }))); return <section key={s.step + s.name}><h3>{s.name}</h3>{mine.length > 0 && <ul className="plain-list features">{mine.map(({ c, o }) => <li key={c.id + o.id}><b>{c.name}: {o.name}</b>{o.text && <><br />{o.text}</>}</li>)}</ul>}<Features list={s.features} /></section>; })}
         {at === 'features' && <p className="soft">The page numbers belong to the {BOOK}. The texts are short summaries.</p>}
-        {at === 'spells' && (w.spell ? <><div className="nums sheet-nums"><Num name="Spell save DC" s={w.spell.dc} term="dc" /><Num name="Spell attack" s={w.spell.hit} plus term="spell-attack" /></div><SpellFacts s={w.spell} /><Later><p>Here you will choose your spells and see them.</p></Later></> : <p>{getClass(h.cls)!.name}s do not cast spells at level 1.</p>)}
+        {at === 'spells' && (w.spell ? <><div className="nums sheet-nums"><Num name="Spell save DC" s={w.spell.dc} term="dc" /><Num name="Spell attack" s={w.spell.hit} plus term="spell-attack" /></div><MagicFacts w={w} /></> : <p>The class of {h.name} has no spells at this level.</p>)}
+        {at === 'spells' && (w.spell || w.spells.size > 0) && <SpellList w={w} b={h} />}
         {at === 'equipment' && <Things h={h} w={w} />}
         {at === 'story' && <>{g && <><h3>{g.name}</h3><Features list={[g.feature]} /></>}{h.align && <p><b>Alignment:</b> {ALIGNMENTS.find((a) => a.id === h.align)!.name}</p>}<Field area label="Personality trait" value={h.traits} set={write('traits')} /><Field area label="Ideal" value={h.ideal} set={write('ideal')} /><Field area label="Bond" value={h.bond} set={write('bond')} /><Field area label="Flaw" value={h.flaw} set={write('flaw')} /><Field area label="Notes" hint="Write anything that you want to remember about this character." value={h.notes} set={write('notes')} /></>}
       </Box>

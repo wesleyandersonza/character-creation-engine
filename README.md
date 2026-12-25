@@ -2,7 +2,7 @@
 
 This is a free, unofficial app for players of 5th edition games. It makes characters and keeps them together, in a tavern with one floor for each campaign. It is for personal use, and it is not for sale.
 
-**The app is under construction.** The pages and the saving of characters work. Characters of level 1 are complete, except for their spells. Spells, higher levels and feats come next. Read [docs/PLAN-5E.md](docs/PLAN-5E.md) for the plan, and for a comparison with the first app.
+**The app is under construction.** Characters of all levels are complete, with spells and feats. The complete adventure of the game with questions comes later. Read [docs/PLAN-5E.md](docs/PLAN-5E.md) for the plan, and for a comparison with the first app.
 
 The repository started as a copy of [character-sheet-manager-5e](https://github.com/wesleyandersonza/character-sheet-manager-5e), an app for games in Azeroth. The two apps are separate, and each one saves its own characters. This app cannot open the characters of the first app, because the rules are different.
 
@@ -13,13 +13,33 @@ The repository started as a copy of [character-sheet-manager-5e](https://github.
   - **Let’s play a game...** asks questions about a small adventure and suggests a class. There are three sample questions now.
   - **Let me tell you a story...** guides you through every step. You choose the race, the class, the ability scores, the background and the equipment.
   - **Take a guess...** builds a character from a few hints.
-- **The long table** has a chair for each character. Choose a character to open the sheet, or to change, copy, save, move or remove the character.
-- **The staircase** goes to your campaigns. You can make as many campaigns and characters as you like. A character can be the main character or a backup character in a campaign. Characters without a campaign sit on the ground floor.
-- **Undo** takes back your last changes.
-- **The character sheet** works out every number: Armour Class, hit points, skills, saving throws, attacks and more. Choose **?** and then a number to see where it comes from. If a choice is still open, the sheet shows it, and the barkeep can choose for you.
-- **The pictures** show the tavern as pixel art. You can choose the door, the barkeep, the staircase and every character in the picture, or use the buttons below it. The race, the class and a few details of each character change how the character looks. Without movement, each picture stays still.
-- **The ? button** explains any word with a dotted outline.
-- The settings change the text size, the size of the buttons, the side of the **?** button, the contrast, the background and the movement.
+- **The tavern is one picture.** You press the things in it. Small signs show their names, and on a phone you move the picture with your finger or with two arrow buttons. On the first visit, a gold arrow shows the way.
+- **The long table** has a chair for each character. Backup characters stand at the bar. Choose a character to open the sheet, to send it to your Game Master, or to change, copy, save, move or remove the character.
+- **The two staircases** go up and down. Each campaign has its own floor, with its own barkeep. You can make as many campaigns and characters as you like. Characters without a campaign sit on the ground floor.
+- **The notice board** has the story of the campaign, five kinds of decor, ten barkeepers, and campaign files.
+- **The bookcase** has the crystal ball with the codex, the guest book with a list of all characters, the hourglass for Undo, and the clockwork for the settings.
+- **The codex** has the races, classes, backgrounds, feats, spells, equipment and rules that a player needs, as short summaries with page numbers. **Ponder** answers questions in everyday words. It works on the device, without the internet.
+- **The character sheet** works out every number. Choose **?** and then a number to see where it comes from. **Level up** shows what the next level brings.
+- **Share with GM** makes a PDF that people can write in. A phone can give it directly to WhatsApp. On a computer, the app saves the PDF and opens WhatsApp with a message, and you attach the file yourself.
+- **The ? at the top left** explains anything with a dotted outline.
+
+## Campaign files for Game Masters
+
+A Game Master can send a simple text file. The player opens it at the top of the stairs, or on the notice board of a floor. The app builds or changes the floor, and shows a decor that fits the story.
+
+```text
+Name: Salt and Storm
+Game Master: Thandi
+Starting level: 3
+Decor: harbour
+Story: The ship sails at dawn...
+```
+
+The decor can be `tavern`, `castle`, `forest`, `harbour` or `crypt`. Without this line, the app looks for words in the story, such as “pirate” or “king”. The same names also work in a JSON file: `{"campaign": {"name": "...", "gm": "...", "level": 3, "decor": "harbour", "story": "..."}}`.
+
+## What the PDF carries
+
+The PDF has a hidden part with the complete character, under the name `CharacterCreationEngine` in the catalogue of the file. It is JSON with `format`, `look` (`seed`, `race` and `class`, which decide how the character is drawn) and `file` (the character in the form of a character file). `src/tavern/pdf.ts` writes and reads it. A later app for Game Masters can use the same part to bring the character to the table. Some programs remove the hidden part when they save a PDF.
 
 ## Where characters are saved
 
@@ -57,7 +77,9 @@ These commands check and build the app:
 | Folder | Contents |
 | --- | --- |
 | `src/tavern` | The new app: the pages, the 5th edition basics, the saving and the colours |
-| `src/tavern/rules` | The rules for level 1: races, classes, backgrounds and equipment. `work.ts` works out the numbers |
+| `src/tavern/rules` | The rules: races, classes, levels, feats, spells, backgrounds and equipment. `howto.ts` has the rules for playing, and `work.ts` works out the numbers |
+| `src/tavern/codex.ts` | The entries of the codex, and the search |
+| `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |
 | `src/tavern/art` | The pixel art. The code draws every picture, so there are no picture files |
 | `src/tavern/icons` | The woodcuts of the classes and races. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |

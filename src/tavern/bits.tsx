@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
-import { getClass, getRace, getSub, RACE_LIST, CLASSES } from './basics';
+import { getClass, RACE_LIST, CLASSES } from './basics';
 import { floorOf, floors, GROUND, titleOf, useTavern, type Campaign, type Hero } from './store';
 import { Cut } from './Cut';
 import { Select } from '../ui/controls';
 import { x } from '../ui/explain';
 
-/** A part of a page that has a place in the menu, but no function yet. */
-export const Later = ({ children }: { children: ReactNode }) => <div className="later"><p><b>This part comes in a later stage.</b></p>{children}</div>;
 export function Box({ title, k, children, action }: { title: string; k?: string; children: ReactNode; action?: ReactNode }) {
   return <section className="panel"><div className="panel-head"><h2 {...(k ? x(k) : {})}>{title}</h2>{action}</div>{children}</section>;
 }
@@ -14,8 +12,8 @@ export function Box({ title, k, children, action }: { title: string; k?: string;
 export const Token = ({ h }: { h: Pick<Hero, 'cls'> }) => <span className="token"><Cut name={h.cls} /></span>;
 
 export const floorName = (id: string, list: Campaign[]) => (id === GROUND ? 'Ground floor' : list.find((c) => c.id === id)?.name ?? 'Ground floor');
-/** "High elf, level 3, School of Evocation" */
-export const lineOf = (h: Pick<Hero, 'race' | 'cls' | 'sub' | 'level'>) => [getRace(h.race)?.name, `level ${h.level}`, getSub(h.cls, h.sub)?.name].filter(Boolean).join(', ');
+
+export { lineOf } from './names';
 export function Belongs({ h }: { h: Hero }) {
   const s = useTavern((q) => q.campaigns), all = useTavern((q) => q.heroes), at = floorOf({ campaigns: s, heroes: all }, h);
   return <>{at === GROUND ? 'No campaign yet' : `${h.role === 'backup' ? 'Backup character for' : 'Main character in'} ${floorName(at, s)}`}</>;

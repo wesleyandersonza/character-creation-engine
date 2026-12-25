@@ -19,7 +19,7 @@ describe('people', () => {
   it('move their legs while they walk, and look the same every time', () => { const h = { id: 'x', race: 'human', cls: 'ranger' }; expect(person(h, 'side', 1).d.join()).not.toBe(person(h, 'side', 5).d.join()); expect(person({ ...h }, 'side', 1).d.join()).toBe(person(h, 'side', 1).d.join()); });
 });
 it('has chairs that do not cover each other, inside the picture', () => {
-  expect(seatsFor(true)).toHaveLength(13); expect(seatsFor(false)).toHaveLength(5);
-  for (const [i, a] of SEATS.entries()) { const b = seatBox(i); expect(b.x >= 0 && b.x + b.w <= RW && b.y >= 0 && b.y + b.h <= RH, String(i)).toBe(true); for (const c of SEATS.slice(i + 1)) if (c.view === a.view) expect(Math.abs(a.x - c.x)).toBeGreaterThanOrEqual(24); }
+  expect(seatsFor(true)).toHaveLength(13); expect(seatsFor(false)).toHaveLength(4);
+  for (const [i, a] of SEATS.entries()) { const b = seatBox(i); expect(b.x >= 0 && b.x + b.w <= RW && b.y >= 0 && b.y + b.h <= RH, String(i)).toBe(true); for (const c of SEATS.slice(i + 1)) if (c.view === a.view && c.main === a.main) expect(Math.abs(a.x - c.x)).toBeGreaterThanOrEqual(24); }
 });
 it('gives each floor its own steady colour', () => { expect(hueOf('ground')).toBe(hueOf('ground')); expect(hueOf('some-campaign')).toBe(hueOf('some-campaign')); expect(ramp(hueOf('x'))).toHaveLength(5); });

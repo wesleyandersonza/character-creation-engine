@@ -1,17 +1,22 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { measure } from '../app/room';
 import { go, useRoute } from '../app/route';
 import { Btn, hush, MessageLine, say, turnPage } from '../ui/controls';
 import { ExplainPanel, InspectLayer, openExplanation, setInspect, setWords, useInspect } from '../ui/explain';
 import { BOOK } from './basics';
 import { floorName } from './bits';
-import { Arrive, Bar, Make } from './make';
-import { Close, Edit, saveFile, Sheet } from './hero';
+import { saveFile } from './files';
+import { CATS, getEntry } from './codex';
+import { CodexEntry, CodexHome, CodexList, Ponder } from './CodexPages';
+import { Arrive, arriveSpots, Bar, barSpots, Make } from './make';
+import { Close, Edit, LevelUp, Sheet } from './hero';
 import { HelpPage, SettingsPage } from './more';
-import { Floor, Stairs, Street } from './places';
-import { RoomScene, type Focus } from './Scene';
+import { Board, Book, Floor, NewFloor, roomSpots, Stairs, Street } from './places';
+import { SEATS } from './art/room';
+import { CodexScene, RoomScene, still, seating, type Focus, type SpotNear } from './Scene';
+import { Tour } from './Tour';
 import { STEPS } from './steps';
-import { floorOf, GROUND, titleOf, undo, useTavern } from './store';
+import { floorOf, GROUND, heroesOn, lookOf, setTour, titleOf, undo, useTavern } from './store';
 import { WORDS } from './words';
 
 setWords(WORDS, BOOK);
@@ -26,24 +31,28 @@ export function App() {
   useEffect(() => { const check = () => setMoved(window.scrollY > 140); check(); window.addEventListener('scroll', check, { passive: true }); return () => window.removeEventListener('scroll', check); }, []);
 
   const known = id === GROUND || s.campaigns.some((c) => c.id === id);
-  const hero = s.heroes.find((h) => h.id === (page === 'sheet' || page === 'edit' ? id : page === 'floor' ? extra : ''));
+  const hero = s.heroes.find((h) => h.id === (page === 'sheet' || page === 'edit' || page === 'up' ? id : page === 'floor' ? extra : ''));
   if (page === 'floor' && known) floor = id;
-  if ((page === 'sheet' || page === 'edit') && hero) floor = floorOf(s, hero);
+  if ((page === 'sheet' || page === 'edit' || page === 'up') && hero) floor = floorOf(s, hero);
   if (floor !== GROUND && !s.campaigns.some((c) => c.id === floor)) floor = GROUND;
 
+  // The crystal ball thinks for a moment before it answers.
+  const [busy, setBusy] = useState(false); useLayoutEffect(() => { if (page !== 'codex' || id !== 'ponder' || !part || still()) return setBusy(false); setBusy(true); const t = setTimeout(() => setBusy(false), 1100); return () => { clearTimeout(t); setBusy(false); }; }, [page, id, part]);
   const screen = (): [string, React.ReactNode] | null => {
     switch (page) {
       case '': return ['Welcome', <Street />];
       case 'stairs': return ['The staircase', <Stairs from={floor} />];
+      case 'codex': { if (!id) return ['The codex', <CodexHome />]; if (id === 'ponder') return ['Ponder', <Ponder q={part} busy={busy} />]; const c = CATS.find((q) => q.id === id), e = part ? getEntry(`${id}/${part}`) : undefined; return !c || (part && !e) ? null : e ? [e.name, <CodexEntry e={e} />] : [c.name, <CodexList cat={id} />]; }
       case 'settings': return ['Settings', <SettingsPage />];
       case 'help': return ['Help', <HelpPage />];
       case 'new': return id === 'game' || id === 'story' || id === 'guess' ? ['New character', <Make way={id} step={part} />] : null;
       case 'sheet': return hero ? [titleOf(hero), <Sheet h={hero} part={part} />] : null;
       case 'edit': return hero ? [`Change ${hero.name}`, <Edit h={hero} step={part} />] : null;
+      case 'up': return hero ? [`Level up: ${hero.name}`, <LevelUp h={hero} />] : null;
       case 'floor':
         if (!known) return null;
         if (!part) return [floorName(id, s.campaigns), <Floor id={id} />];
-        if (part === 'bar') return ['At the bar', <Bar floor={id} />];
+        if (part === 'bar') return ['At the bar', <Bar floor={id} />]; if (part === 'book') return ['The guest book', <Book floor={id} />]; if (part === 'board') return ['Notice board', <Board floor={id} tab={extra} key={id} />]; if (part === 'new') return ['Build a new floor', <NewFloor from={id} />];
         return hero && part === 'hero' ? [titleOf(hero), <Close h={hero} floor={id} />] : hero && part === 'arrive' ? [titleOf(hero), <Arrive h={hero} floor={id} />] : null;
       default: return null;
     }
@@ -51,8 +60,15 @@ export function App() {
   const [title, body] = screen() ?? ['Not here', <><h1>Nobody is here</h1><p className="lead">This character or campaign is not on this device. It may have been removed, or saved in another browser.</p><Btn look="main" onClick={() => go(`floor/${floor}`, true)}>Go into the tavern</Btn></>];
 
   // The picture of the room stays while the person goes from the tables to the bar or to a character. So its view can move there.
-  const d = s.draft, focus: Focus | null = page === 'floor' && known ? (!part ? { at: 'floor' } : part === 'bar' ? { at: 'bar' } : hero && (part === 'hero' || part === 'arrive') ? { at: part, id: extra } : null)
-    : page === 'new' && d?.way === id && (part === 'finish' || !STEPS.some((q) => q.id === part)) ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
+  const d = s.draft, close: Record<string, SpotNear> = { book: 'book', board: 'board', new: 'up' };
+  const focus: Focus | null = page === 'floor' && known ? (!part ? { at: 'floor' } : part === 'bar' ? { at: 'bar' } : close[part] ? { at: 'floor', near: close[part] } : hero && (part === 'hero' || part === 'arrive') ? { at: part, id: extra } : null)
+    : page === 'new' && id !== 'story' && d?.way === id && (part === 'finish' || !STEPS.some((q) => q.id === part)) ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
+
+  // The whole tavern is one picture that fills the screen. Only the story, the changes and the sheet are plain pages.
+  const wide = page === '' || page === 'codex' || !!focus, tour = s.tour && page === 'floor' && known, seat = tour && !part ? seating(heroesOn(s, id), id)[0] : undefined, who = lookOf(s, floor).who;
+  const spots = useMemo(() => (page !== 'floor' || !known ? [] : !part ? roomSpots(s, id, who, tour ? seat?.h.id ?? 'keep' : '') : part === 'bar' ? barSpots(id) : part === 'arrive' && hero ? arriveSpots(hero) : []), [page, known, id, part, hero, s.heroes, s.campaigns, who, tour, seat?.h.id]);
+  const guide = !tour ? null : !part ? { target: '[data-tour=spot]', text: seat ? `${seat.h.name} sits at the table now. Every character gets a chair. Choose ${seat.h.name}.` : 'This is the barkeep. The barkeep makes new characters with you. Choose the barkeep.' } : part === 'bar' ? { target: '[data-tour=ways]', text: 'There are three ways to make a character. Choose the one that you like.' } : part === 'arrive' ? { target: '[data-tour=rest]', text: 'Your character is ready. Choose Rest to find a chair.' } : part === 'hero' ? { target: '[data-tour=leave]', text: 'Choose Adventure to open the character sheet.' } : null;
+  useEffect(() => { if (page === 'sheet') setTour(false); }, [page]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -60,7 +76,7 @@ export function App() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--page').trim());
   }, [look]);
   // A new page starts at the top, closes old messages and tells a screen reader where it is. The parts of one sheet, and the floors of one character, count as one page.
-  const place = page === 'sheet' ? `sheet/${id}` : page === 'floor' && extra ? `${part}/${extra}` : [page, id, part].join('/'), first = useRef(true);
+  const place = page === 'sheet' ? `sheet/${id}` : page === 'floor' && extra ? part === 'board' ? 'board' : `${part}/${extra}` : [page, id, part].join('/'), first = useRef(true);
   useEffect(() => {
     openExplanation(null);
     if (first.current) { first.current = false; return; }
@@ -74,22 +90,21 @@ export function App() {
   }, [inspect]);
 
   return (
-    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', moved ? 'moved' : ''].join(' ')}>
+    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', page === 'floor' && !part ? 'whole-room' : '', page === 'codex' ? 'codex' : '', moved ? 'moved' : ''].join(' ')}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
-        <div className="row tight">{page === 'floor' && !part ? <span className="here">{id === GROUND ? 'You are on the ground floor' : 'You are upstairs'}</span> : page !== '' && <Btn glyph="home" onClick={() => go(`floor/${floor}`)}>To the tables</Btn>}</div>
-        <div className="row tight">
-          {page !== '' && page !== 'new' && <Btn glyph="undo" disabled={!s.past.length} onClick={() => { if (undo()) say('The last change is undone.'); }}>Undo</Btn>}
-          <Btn glyph="settings" onClick={() => go('settings')}>Settings</Btn><Btn glyph="help" onClick={() => go('help')}>Help</Btn>
-        </div>
+        <div className="row tight"><button type="button" className="btn ask" aria-label="Explain" aria-expanded={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span aria-hidden="true">?</span></button>{page !== '' && !(page === 'floor' && !part) && <Btn glyph="home" onClick={() => go(`floor/${floor}`)}>To the room</Btn>}</div>
+        {/* In the room, the hourglass and the clockwork on the bookcase do this. */}
+        {page !== '' && page !== 'codex' && !(page === 'floor' && !part) && <div className="row tight">{page !== 'new' && <Btn glyph="undo" disabled={!s.past.length} onClick={() => { if (undo()) say('The last change is undone.'); }}>Undo</Btn>}{page !== 'settings' && <Btn glyph="settings" onClick={() => go('settings')}>Settings</Btn>}</div>}
+        {inspect && <section className="ask-box" aria-label="Explanations"><p role="status"><b>What do you want to know?</b> Choose anything with a dotted outline, and I will explain it.</p><div className="row tight"><Btn onClick={() => { setInspect(false); go('help'); }}>Help</Btn>{page !== 'codex' && <Btn onClick={() => { setInspect(false); go('codex'); }}>Codex</Btn>}{page === '' && <Btn onClick={() => { setInspect(false); go('settings'); }}>Settings</Btn>}<Btn look="main" onClick={() => setInspect(false)}>Close</Btn></div></section>}
       </header>
-      {inspect && <div className="inspect-bar" data-tool role="status"><p><b>Explanations are on.</b> Choose anything with a dotted outline to read what it means.</p><Btn look="main" onClick={() => setInspect(false)}>Turn off</Btn></div>}
       {s.problem && <div className="problem" data-tool role="alert"><p>This device could not save your last change. Its storage may be full or switched off. Save a file now, so that nothing is lost.</p><Btn look="main" onClick={() => saveFile(s.heroes, 'tavern')}>Save everything as a file</Btn></div>}
-      {focus && <RoomScene key={floor} floor={floor} focus={focus} />}
+      {focus && <RoomScene key={floor} floor={floor} focus={focus} spots={spots} aim={seat ? SEATS[seat.seat].x : undefined} />}
+      {page === 'codex' && <CodexScene floor={floor} turn={`${id}/${part}`} busy={busy} />}
+      {guide && <Tour target={guide.target} text={guide.text} />}
       <main className="page" id="main" ref={main} tabIndex={-1} key={place}>{body}</main>
       <div className="dock" data-tool>
         <div className="dock-info"><MessageLine /><ExplainPanel /></div>
-        <div className="tools"><button type="button" className="ask" aria-pressed={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span className="ask-mark" aria-hidden="true">?</span><span className="ask-word">{inspect ? 'Stop explaining' : 'Explain'}</span></button></div>
       </div>
       <InspectLayer />
     </div>

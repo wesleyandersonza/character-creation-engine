@@ -17,7 +17,7 @@ describe('characters that were worked out by hand', () => {
   it('a hill dwarf cleric of life with chain mail and shield', () => {
     const c = ready({ race: 'dwarf/hill', cls: 'cleric', sub: 'life', base: S(14, 8, 15, 10, 15, 12), background: 'acolyte', picks: { 'kit.1': ['2'], 'class.skill': ['medicine', 'persuasion'] } }), w = work(c);
     expect([w.score.con.value, w.score.wis.value]).toEqual([17, 16]); expect(w.hp.value).toBe(8 + 3 + 1); expect(w.ac.value).toBe(16 + 2); expect(w.speed.value).toBe(25);
-    expect(w.saves.wis.value).toBe(5); expect(w.skill.medicine.value).toBe(5); expect(w.skill.insight.value).toBe(5); expect(w.passive.value).toBe(13); expect(w.spell).toMatchObject({ cantrips: 3, spells: 4, slots: 2 }); expect(w.spell!.dc.value).toBe(13); expect(w.spell!.hit.value).toBe(5);
+    expect(w.saves.wis.value).toBe(5); expect(w.skill.medicine.value).toBe(5); expect(w.skill.insight.value).toBe(5); expect(w.passive.value).toBe(13); expect(w.magic).toMatchObject({ cantrips: 3, prepared: 4, slots: [2] }); expect(w.spell!.dc.value).toBe(13); expect(w.spell!.hit.value).toBe(5);
     expect(w.attacks.find((a) => a.id === 'warhammer') ?? null).toBeNull(); expect(c.purse).toBe(1500);
     // The strength is high enough for chain mail. A weaker dwarf is not slower either, because of the race.
     expect(work({ ...c, base: S(8, 8, 15, 10, 15, 12) }).speed.value).toBe(25);

@@ -54,7 +54,8 @@ test('the next visit shows the newest version from the first moment, and keeps t
   await copied(next, 2); expect(opened).toBe(1); online = false; await next.reload(); await menu(next); expect(await running(next)).toBe(2);
 });
 test('an open page changes to the newest version when the person comes back to it, or goes to another page', async ({ page }) => {
-  await page.clock.install(); await page.goto(home); await menu(page); await page.clock.runFor(2000); await copied(page);
+  // This person has seen the tour. Its arrow would draw every frame of the simulated minutes.
+  await page.addInitScript(() => localStorage.setItem('cce:5e:tour', 'done')); await page.clock.install(); await page.goto(home); await menu(page); await page.clock.runFor(2000); await copied(page);
   version = 2;
   // While somebody reads, nothing happens. The next change of page brings the new version, and the right page opens.
   await page.clock.runFor(16 * 60_000); await page.waitForTimeout(500); expect(await running(page)).toBe(1);

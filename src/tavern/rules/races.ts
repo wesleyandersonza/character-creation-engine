@@ -23,7 +23,7 @@ export const RACE_RULES: Record<string, RaceRules & { kinds?: Record<string, Kin
     ability: { dex: 2 }, size: 'Medium', speed: 30, langs: ['Common', 'Elvish'],
     features: [dark(23), f(23, 'Keen Senses', 'You are proficient in Perception.', { skills: ['perception'] }), fey(23), f(23, 'Trance', 'You do not sleep. Four hours of deep meditation give you the same rest as eight hours of sleep.')],
     kinds: {
-      high: { ability: { int: 1 }, features: [f(23, 'Elf Weapon Training', 'You can use longswords, shortswords, shortbows and longbows well.', { weapons: ['longsword', 'shortsword', 'shortbow', 'longbow'] }), f(23, 'High Elf Cantrip', 'You know one cantrip of the wizard. You use Intelligence for it. You can choose it when the app has the spells.')], choices: [lang('race.lang', 23)] },
+      high: { ability: { int: 1 }, features: [f(23, 'Elf Weapon Training', 'You can use longswords, shortswords, shortbows and longbows well.', { weapons: ['longsword', 'shortsword', 'shortbow', 'longbow'] }), f(23, 'High Elf Cantrip', 'You know one cantrip of the wizard. You use Intelligence for it.')], choices: [lang('race.lang', 23)] },
       wood: { ability: { wis: 1 }, speed: 35, features: [f(24, 'Elf Weapon Training', 'You can use longswords, shortswords, shortbows and longbows well.', { weapons: ['longsword', 'shortsword', 'shortbow', 'longbow'] }), f(24, 'Fleet of Foot', 'Your speed is 35 feet.'), f(24, 'Mask of the Wild', 'You can try to hide behind leaves, rain, snow or mist, even if they cover you only a little.')] },
       drow: { ability: { cha: 1 }, features: [dark(24, 120), f(24, 'Sunlight Sensitivity', 'In direct sunlight, you have disadvantage on attack rolls and on Perception checks that need sight.'), f(24, 'Drow Magic', 'You know the cantrip dancing lights. You get more spells at levels 3 and 5. You use Charisma for them.'), f(24, 'Drow Weapon Training', 'You can use rapiers, shortswords and hand crossbows well.', { weapons: ['rapier', 'shortsword', 'hand-crossbow'] })] },
     },
@@ -33,7 +33,8 @@ export const RACE_RULES: Record<string, RaceRules & { kinds?: Record<string, Kin
     features: [f(28, 'Lucky', 'When you roll a 1 on a d20 for an attack, a check or a saving throw, you can roll again. You must use the new roll.'), f(28, 'Brave', 'You have advantage on saving throws against being frightened.'), f(28, 'Halfling Nimbleness', 'You can move through the space of any creature that is larger than you.')],
     kinds: { lightfoot: { ability: { cha: 1 }, features: [f(28, 'Naturally Stealthy', 'You can try to hide behind a creature that is larger than you.')] }, stout: { ability: { con: 1 }, features: [f(28, 'Stout Resilience', 'You have advantage on saving throws against poison, and poison damage is halved for you.', { resist: ['poison'] })] } },
   },
-  human: { ability: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 }, size: 'Medium', speed: 30, langs: ['Common'], features: [f(31, 'Good at Everything', 'Each of your ability scores is 1 higher.')], choices: [lang('race.lang', 31)] },
+  human: { ability: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 }, size: 'Medium', speed: 30, langs: ['Common'], features: [f(31, 'Good at Everything', 'Each of your ability scores is 1 higher.')], choices: [lang('race.lang', 31)],
+    kinds: { variant: { ability: {}, features: [f(31, 'Variant Human', 'Two scores of your choice are 1 higher, and you get one skill and one feat. This is an optional rule, so ask your Game Master.')], choices: [{ id: 'race.ability', kind: 'ability', name: 'Two scores that are 1 higher', count: 2, page: 31, from: ['str', 'dex', 'con', 'int', 'wis', 'cha'] }, { id: 'race.skill', kind: 'skill', name: 'Extra skill', count: 1, page: 31 }] } } },
   dragonborn: {
     ability: { str: 2, cha: 1 }, size: 'Medium', speed: 30, langs: ['Common', 'Draconic'],
     features: [f(34, 'Breath Weapon', 'Use your action to breathe out the energy of your dragon. Everyone in the area makes a saving throw. They take 2d6 damage, or half of it if they succeed. The DC is 8 + your Constitution modifier + your proficiency bonus. You can do this once, and again after a short or long rest.'), f(34, 'Damage Resistance', 'Damage from the energy of your dragon is halved for you.')],
@@ -52,7 +53,9 @@ export const RACE_RULES: Record<string, RaceRules & { kinds?: Record<string, Kin
 };
 /** The complete rules of a race such as "elf/high". */
 export function raceRules(id: string): RaceRules | undefined {
-  const [a, k] = id.split('/'), r = RACE_RULES[a]; if (!r) return undefined;
+  const [a, k] = id.split('/'), plain = RACE_RULES[a]; if (!plain) return undefined;
+  // The variant human does not have the usual bonus of the human.
+  const r = k === 'variant' ? { ...plain, ability: {}, features: [] } : plain;
   const kind = k ? r.kinds?.[k] : undefined, ability: Partial<Scores> = { ...r.ability }; for (const [q, n] of Object.entries(kind?.ability ?? {})) ability[q as keyof Scores] = (ability[q as keyof Scores] ?? 0) + n;
   // The better darkvision of the drow replaces the usual one.
   const features = [...r.features.filter((x) => !(k === 'drow' && x.name === 'Darkvision')), ...(kind?.features ?? [])];

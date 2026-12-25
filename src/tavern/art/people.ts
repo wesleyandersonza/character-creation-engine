@@ -125,17 +125,39 @@ export function person(h: Looks, view: View, step = 0, sit = false): Pic {
   p.edge(INK); drawn.set(key, p); return p;
 }
 
-/** The barkeep. "f" is a part of the movement: they clean a mug, and sometimes they blink. */
-export function barkeep(f: number): Pic {
-  const key = `barkeep|${f}`, old = drawn.get(key); if (old) return old;
-  const p = new Pic(PW, PH), skin = ramp('#d8986c'), hair = ramp('#9c5a30'), shirt = ramp('#ddd0b0'), vest = ramp('#6a4048'), apron = ramp('#e8e0cc'), cy = 18, w = f % 4, dx = w === 1 ? 1 : w === 3 ? -1 : 0;
-  p.body(MID - 10, 26, 21, 26, shirt); p.body(MID - 10, 27, 6, 24, vest); p.body(MID + 5, 27, 6, 24, vest, 1); p.body(MID - 5, 33, 11, 20, apron); p.rect(MID - 5, 32, 11, 1, vest[0]); p.line(MID - 5, 32, MID - 3, 26, apron[1]); p.line(MID + 5, 32, MID + 3, 26, apron[1]);
-  p.line(MID - 12, 28, MID - 13, 38, shirt[3], 4); p.line(MID - 12, 38, MID - 4, 42, shirt[2], 4); p.line(MID + 10, 28, MID + 11, 37, shirt[1], 4); p.line(MID + 10, 38, MID + 3 + dx, 42, shirt[1], 4);
+export interface Keep { name: string; about: string; skin: string; hair: string; wear: string; build: 'broad' | 'slim' | 'small'; face?: 'moustache' | 'beard' | 'tusks' | 'snout'; top: 'short' | 'bun' | 'braids' | 'long' | 'curls' | 'knot' | 'bald'; ears?: boolean; horns?: boolean; glasses?: boolean }
+/** The barkeeps. Each floor has its own. The first one works on the ground floor. */
+export const KEEPS: Keep[] = [
+  { name: 'Bram', about: 'a human with a proud moustache', skin: '#d8986c', hair: '#9c5a30', wear: '#6a4048', build: 'broad', face: 'moustache', top: 'short' },
+  { name: 'Hilde', about: 'a dwarf woman with long braids', skin: '#e0a888', hair: '#c8642c', wear: '#3c5c4c', build: 'small', top: 'braids' },
+  { name: 'Sorin', about: 'an elf man with silver hair', skin: '#c89878', hair: '#d8d4e0', wear: '#4a5c8c', build: 'slim', top: 'long', ears: true },
+  { name: 'Ozra', about: 'a half-orc woman who never loses at cards', skin: '#7c9660', hair: '#241c28', wear: '#8a4c34', build: 'broad', face: 'tusks', top: 'knot' },
+  { name: 'Zefira', about: 'a tiefling woman with a quick smile', skin: '#b05868', hair: '#2c1c34', wear: '#6a4a80', build: 'slim', top: 'long', horns: true },
+  { name: 'Pip', about: 'a halfling man who stands on a box', skin: '#e8b48c', hair: '#7a4a28', wear: '#a87c34', build: 'small', top: 'curls' },
+  { name: 'Vask', about: 'a dragonborn with a deep voice', skin: '#4f8a7c', hair: '#4f8a7c', wear: '#7a4438', build: 'broad', face: 'snout', top: 'bald' },
+  { name: 'Berta', about: 'an old human woman who has seen everything', skin: '#a8704c', hair: '#d0ccc4', wear: '#4c6a78', build: 'slim', top: 'bun', glasses: true },
+  { name: 'Fizz', about: 'a gnome man with a white beard and many inventions', skin: '#e8b898', hair: '#ece6da', wear: '#5c6c9c', build: 'small', face: 'beard', top: 'short', ears: true, glasses: true },
+  { name: 'Ilse', about: 'a half-elf who sings while they work', skin: '#8a5a3c', hair: '#4a2c20', wear: '#3c7470', build: 'slim', top: 'curls', ears: true },
+];
+/** A barkeep. "f" is a part of the movement: they clean a mug, and sometimes they blink. */
+export function barkeep(f: number, who = 0): Pic {
+  const key = `barkeep|${who}|${f}`, old = drawn.get(key); if (old) return old; const k = KEEPS[who] ?? KEEPS[0];
+  const p = new Pic(PW, PH), skin = ramp(k.skin), hair = ramp(k.hair), shirt = ramp('#ddd0b0'), vest = ramp(k.wear), apron = ramp('#e8e0cc'), low = k.build === 'small' ? 5 : 0, cy = 18 + low, w = f % 4, dx = w === 1 ? 1 : w === 3 ? -1 : 0, b = k.build === 'slim' ? 8 : 10, r = k.build === 'slim' ? 6 : 7, top = 26 + low;
+  // Hair behind the head
+  if (k.top === 'long') p.body(MID - r - 1, cy - 4, r * 2 + 3, 20, hair, 1); if (k.top === 'braids') for (const s of [-1, 1]) for (let i = 0; i < 6; i++) p.ball(MID + s * (r + 1 + (i > 2 ? 1 : 0)), cy + 3 + i * 3.4, 2.4, 2, hair, 2 + (i % 2)); if (k.top === 'bun') p.ball(MID, cy - 10, 4.4, 4, hair, 2); if (k.top === 'knot') { p.ball(MID, cy - 11, 3, 4, hair); p.rect(MID - 2, cy - 9, 5, 2, ramp('#d8b04c')[2]); }
+  p.body(MID - b, top, b * 2 + 1, 26, shirt); p.body(MID - b, top + 1, 6, 24, vest); p.body(MID + b - 5, top + 1, 6, 24, vest, 1); p.body(MID - 5, top + 7, 11, 20, apron); p.rect(MID - 5, top + 6, 11, 1, vest[0]); p.line(MID - 5, top + 6, MID - 3, top, apron[1]); p.line(MID + 5, top + 6, MID + 3, top, apron[1]);
+  p.line(MID - b - 2, top + 2, MID - b - 3, 38, shirt[3], 4); p.line(MID - b - 2, 38, MID - 4, 42, shirt[2], 4); p.line(MID + b, top + 2, MID + b + 1, 37, shirt[1], 4); p.line(MID + b, 38, MID + 3 + dx, 42, shirt[1], 4);
   p.body(MID - 4, 38, 7, 8, ramp('#b8803c')); p.rect(MID - 4, 40, 7, 1, steel[1]); p.rect(MID - 4, 44, 7, 1, steel[1]); p.rect(MID - 6, 40, 3, 4, skin[2]); p.rect(MID + 1 + dx, 39 + (w % 2), 5, 5, apron[3]); p.rect(MID + 4 + dx, 40, 3, 4, skin[2]);
-  p.ball(MID, cy, 7, 7.6, skin); p.rect(MID - 8, cy, 1, 3, skin[2]); p.rect(MID + 8, cy, 1, 3, skin[1]);
-  for (let x = -7; x <= 7; x++) for (let y = -9; y <= 0; y++) if ((x / 7.8) ** 2 + (y / 8.6) ** 2 <= 1 && (y < -4 || Math.abs(x) > 5)) p.set(MID + x, cy + y, hair[y < -6 && x < 2 ? 3 : x > 3 ? 1 : 2]);
-  p.ball(MID - 1, cy - 9, 3, 2.6, hair);
-  for (const s of [-1, 1]) { if (f >= 8) p.rect(MID + s * 3 - 1, cy, 2, 1, skin[0]); else { p.rect(MID + s * 3, cy - 1, 1, 2, INK); p.set(MID + s * 3 - 1, cy - 1, hex('#f4ead8')); } p.rect(MID + s * 3 - 1, cy - 3, 3, 1, hair[1]); p.set(MID + s * 5, cy + 2, ramp('#d87c60')[2]); }
-  p.ball(MID, cy + 2, 1.8, 1.6, skin, 3); p.ball(MID - 3.4, cy + 4.6, 4, 1.8, hair, 3); p.ball(MID + 3.4, cy + 4.6, 4, 1.8, hair, 2); p.set(MID - 8, cy + 3, hair[3]); p.set(MID + 8, cy + 3, hair[2]); p.rect(MID - 1, cy + 7, 3, 1, skin[0]);
+  // Head
+  if (k.ears) for (const s of [-1, 1]) { p.line(MID + s * r, cy, MID + s * (r + 6), cy - 4, skin[s < 0 ? 3 : 2], 2); p.line(MID + s * r, cy + 2, MID + s * (r + 4), cy - 1, skin[1]); } else if (k.face !== 'snout') { p.rect(MID - r - 1, cy, 1, 3, skin[2]); p.rect(MID + r + 1, cy, 1, 3, skin[1]); }
+  p.ball(MID, cy, r, 7.6, skin);
+  if (k.top !== 'bald') for (let x = -r; x <= r; x++) for (let y = -9; y <= 0; y++) if ((x / (r + 0.8)) ** 2 + (y / 8.6) ** 2 <= 1 && (y < -4 - (k.top === 'long' && Math.abs(x) < 2 ? 2 : 0) || Math.abs(x) > r - 2)) p.set(MID + x, cy + y, hair[y < -6 && x < 2 ? 3 : x > 3 ? 1 : 2]);
+  if (k.top === 'curls') for (let i = 0; i < 9; i++) p.ball(MID - r - 1 + i * ((r * 2 + 2) / 8), cy - 4 - Math.sin((i / 8) * Math.PI) * 5, 2.6, 2.4, hair, 2 + (i % 2)); if (who === 0) p.ball(MID - 1, cy - 9, 3, 2.6, hair);
+  if (k.horns) for (const s of [-1, 1]) { const h = ramp('#5c4650'); p.line(MID + s * 4, cy - 7, MID + s * 9, cy - 11, h[3], 3); p.line(MID + s * 9, cy - 11, MID + s * 12, cy - 6, h[2], 2); }
+  if (k.face === 'snout') { p.body(MID - 3, cy + 2, 7, 6, skin, 3); p.set(MID - 2, cy + 3, skin[0]); p.set(MID + 2, cy + 3, skin[0]); p.rect(MID - 3, cy + 6, 7, 1, skin[0]); for (const s of [-1, 1]) p.line(MID + s * 4, cy - 6, MID + s * 11, cy - 12, ramp('#d8c8a0')[2], 2); p.rect(MID, cy - 8, 1, 5, skin[1]); }
+  for (const s of [-1, 1]) { if (f >= 8) p.rect(MID + s * 3 - 1, cy, 2, 1, skin[0]); else { p.rect(MID + s * 3, cy - 1, 1, 2, INK); p.set(MID + s * 3 - 1, cy - 1, hex('#f4ead8')); } if (k.face !== 'snout') { p.rect(MID + s * 3 - 1, cy - 3, 3, 1, hair[1]); p.set(MID + s * 5, cy + 2, skin[3]); } if (k.glasses) { const g = hex('#4c4450'); p.rect(MID + s * 3 - 2, cy - 2, 5, 1, g); p.rect(MID + s * 3 - 2, cy + 1, 5, 1, g); p.rect(MID + s * 3 - 2, cy - 1, 1, 2, g); p.rect(MID + s * 3 + 2, cy - 1, 1, 2, g); } }
+  if (k.face !== 'snout') { p.ball(MID, cy + 2, 1.8, 1.6, skin, 3); p.rect(MID - 1, cy + 5, 3, 1, k.face === 'tusks' ? skin[0] : ramp('#b85c50')[1]); }
+  if (k.face === 'moustache') { p.ball(MID - 3.4, cy + 4.6, 4, 1.8, hair, 3); p.ball(MID + 3.4, cy + 4.6, 4, 1.8, hair, 2); p.set(MID - 8, cy + 3, hair[3]); p.set(MID + 8, cy + 3, hair[2]); p.rect(MID - 1, cy + 7, 3, 1, skin[0]); }
+  if (k.face === 'beard') { p.ball(MID, cy + 8, 6.4, 6, hair); p.body(MID - 2, cy + 11, 5, 6, hair, 1); p.rect(MID - 4, cy + 4, 9, 2, hair[3]); p.rect(MID - 1, cy + 6, 3, 1, skin[0]); } if (k.face === 'tusks') for (const s of [-1, 1]) p.rect(MID + s * 3, cy + 4, 1, 3, hex('#f4ead8'));
   p.edge(INK); drawn.set(key, p); return p;
 }

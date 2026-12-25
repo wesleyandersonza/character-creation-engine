@@ -1,0 +1,44 @@
+# Spells of the Player's Handbook (2014) that are not in the open rules (SRD 5.1), with the classes that can learn them.
+# name|classes. When the app had no summary yet: name|classes|level|school|time|range|components|duration|attack or save|summary
+Arcane Gate|sorcerer warlock wizard
+Armor of Agathys|warlock|1|Abjuration|1 action|Self|V, S, M (a cup of water)|1 hour||Cold magic covers you and gives you 5 temporary hit points. While you have them, a creature that hits you in melee takes 5 cold damage. Both numbers are 5 higher for each slot level above 1.
+Arms of Hadar|warlock|1|Conjuration|1 action|Self (10-foot radius)|V, S|Instantaneous|str half|Dark tentacles hit every creature within 10 feet of you. It takes 2d6 necrotic damage and cannot use reactions until its next turn, or it takes half damage on a successful save. A higher slot adds 1d6 for each level.
+Aura of Life|paladin
+Aura of Purity|paladin
+Aura of Vitality|paladin
+Banishing Smite|paladin
+Beast Sense|druid ranger
+Blade Ward|bard sorcerer warlock wizard
+Blinding Smite|paladin
+Chromatic Orb|sorcerer wizard
+Circle of Power|paladin
+Cloud of Daggers|bard sorcerer warlock wizard
+Compelled Duel|paladin
+Conjure Barrage|ranger|3|Conjuration|1 action|Self (60-foot cone)|V, S, M (a piece of ammunition or a thrown weapon)|Instantaneous|dex half|You shoot or throw one weapon, and many copies of it fly forward. Each creature in the cone takes 3d8 damage of the type of the weapon, or half on a successful save.
+Conjure Volley|ranger|5|Conjuration|1 action|150 feet|V, S, M (a piece of ammunition or a thrown weapon)|Instantaneous|dex half|You shoot or throw one weapon into the air, and hundreds of copies fall down. Each creature in a cylinder with a radius of 40 feet and a height of 20 feet takes 8d8 damage of the type of the weapon, or half on a successful save.
+Cordon of Arrows|ranger|2|Transmutation|1 action|5 feet|V, S, M (four or more arrows or bolts)|8 hours|dex none|You put four pieces of ammunition into the ground to guard a place. When a creature comes within 30 feet of them, one flies at it and deals 1d6 piercing damage if it fails its save. You can name creatures that the spell ignores. A higher slot adds two pieces for each level.
+Crown of Madness|bard sorcerer warlock wizard
+Crusader's Mantle|paladin
+Destructive Wave|paladin
+Dissonant Whispers|bard
+Elemental Weapon|paladin
+Ensnaring Strike|ranger|1|Conjuration|1 bonus action|Self|V|Concentration, up to 1 minute|str none|Your next weapon hit makes thorny vines grow around the target. If it fails its save, it is restrained and takes 1d6 piercing damage at the start of each of its turns. It or a helper can use an action for a Strength check to get free. A higher slot adds 1d6 for each level.
+Feign Death|bard cleric druid wizard
+Friends|bard sorcerer warlock wizard
+Grasping Vine|druid ranger
+Hail of Thorns|ranger|1|Conjuration|1 bonus action|Self|V|Concentration, up to 1 minute|dex half|Your next hit with a ranged weapon also makes thorns burst out. The target and each creature within 5 feet of it take 1d10 piercing damage, or half on a successful save. A higher slot adds 1d10 for each level, up to 6d10.
+Hex|warlock
+Hunger of Hadar|warlock|3|Conjuration|1 action|150 feet|V, S, M (a pickled octopus tentacle)|Concentration, up to 1 minute|dex none|You open a black, cold hole with a radius of 20 feet, and nothing can see in it. The ground is difficult to walk on. A creature that starts its turn there takes 2d6 cold damage. A creature that ends its turn there takes 2d6 acid damage if it fails its save.
+Lightning Arrow|ranger|3|Transmutation|1 bonus action|Self|V, S|Concentration, up to 1 minute|dex half|Your next arrow or thrown weapon becomes lightning. The target takes 4d8 lightning damage, or half if you miss. Each creature within 10 feet of it takes 2d8 lightning damage, or half on a successful save. A higher slot adds 1d8 to both for each level.
+Phantasmal Force|bard sorcerer wizard
+Power Word Heal|bard|9|Evocation|1 action|Touch|V, S|Instantaneous||You touch a creature, and it gets back all its hit points. It is also no longer charmed, frightened, paralysed or stunned. If it lies on the ground, it can use its reaction to stand up. The spell does not work on undead or constructs.
+Ray of Sickness|sorcerer wizard
+Searing Smite|paladin
+Staggering Smite|paladin
+Swift Quiver|ranger|5|Transmutation|1 bonus action|Touch|V, S, M (a quiver with at least one piece of ammunition)|Concentration, up to 1 minute||Your quiver never becomes empty while the spell lasts. On each of your turns, you can use a bonus action to make two attacks with a weapon that uses this ammunition.
+Telepathy|wizard|8|Evocation|1 action|Unlimited|V, S, M (a pair of linked silver rings)|24 hours||You connect your mind with the mind of a willing creature that you know, anywhere on the same plane. You can share words, pictures, sounds and feelings at once.
+Thorn Whip|druid
+Thunderous Smite|paladin
+Tsunami|druid
+Witch Bolt|sorcerer warlock wizard
+Wrathful Smite|paladin
