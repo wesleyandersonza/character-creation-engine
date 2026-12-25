@@ -82,7 +82,7 @@ describe('colours', () => {
   });
 });
 it('loads every font that the styles use', () => {
-  const css = readFileSync('src/styles.css', 'utf8'), used = [...readFileSync('src/theme/index.ts', 'utf8').matchAll(/: '([A-Z][A-Za-z ]+)'/g)].map((m) => m[1]);
+  const css = readFileSync('src/fonts.css', 'utf8'), used = [...readFileSync('src/theme/index.ts', 'utf8').matchAll(/: '([A-Z][A-Za-z ]+)'/g)].map((m) => m[1]);
   expect(used.length).toBe(12);
   for (const f of [...used, 'Atkinson Hyperlegible']) expect(css, f).toContain(`@font-face { font-family: '${f}'`);
 });

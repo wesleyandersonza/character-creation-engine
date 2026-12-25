@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "An accessible character sheet and NPC manager for one-shot games set in Azeroth, using the 5th edition rules.",
+  "description": "An accessible app to make and manage player characters for 5th edition games.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

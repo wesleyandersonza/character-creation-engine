@@ -4,7 +4,10 @@ import { measure } from './app/room';
 import { useRoute, go } from './app/route';
 import { canUndo, clearProblem, undo, useStore } from './app/store';
 import { ThemeContext, themeFor, styleOf } from './theme';
-import { ExplainPanel, InspectLayer, openExplanation, setInspect, useInspect } from './ui/explain';
+import './fonts.css';
+import { GLOSSARY } from './rules/glossary';
+import { BOOK } from './rules/source';
+import { ExplainPanel, InspectLayer, openExplanation, setInspect, setWords, useInspect } from './ui/explain';
 import { Btn, clearRolls, hush, MessageLine, RollBox, say, turnPage } from './ui/kit';
 import { download } from './app/files';
 import { Library } from './screens/Library';
@@ -19,6 +22,7 @@ import { ImportLink } from './screens/ImportLink';
 import { Reference } from './screens/Reference';
 import { Welcome } from './screens/Welcome';
 
+setWords(GLOSSARY, BOOK);
 const TITLES: Record<string, string> = { new: 'New character', 'new-npc': 'New NPC', settings: 'Settings', help: 'Help', reference: 'Quick reference', import: 'Shared character', welcome: 'Your name and role' };
 
 export function App() {

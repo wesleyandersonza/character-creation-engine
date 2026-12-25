@@ -1,0 +1,79 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const press = (page: Page, name: string | RegExp) => page.getByRole('button', typeof name === 'string' ? { name, exact: true } : { name }).click();
+const title = (page: Page, name: string | RegExp) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+/** Automatic accessibility checks, the size of every button, and whether something is wider than the screen. */
+async function check(page: Page, where: string) {
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`), where).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${where} is too wide`).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => { const q = b.getBoundingClientRect(); return q.width > 0 && (q.width < 47.5 || q.height < 47.5); }).map((b) => b.textContent)), `${where} has small buttons`).toEqual([]);
+}
+async function guessOne(page: Page, name: string) {
+  await press(page, /^Barkeep/); await press(page, /^Take a guess\.\.\./); await press(page, 'Take a guess');
+  await page.getByLabel('Name of the character').fill(name); await press(page, 'Make this character'); await title(page, new RegExp(`^${name} the `));
+}
+
+test('a player tells a story, rests, and goes on an adventure', async ({ page }) => {
+  await page.goto('/'); await title(page, 'The tavern'); await press(page, /^Open the door/); await title(page, 'Ground floor');
+  await press(page, /^Barkeep/); await press(page, /^Let me tell you a story/);
+  await expect(page.getByRole('button', { name: 'Choose a race first' })).toBeDisabled();
+  await press(page, /^High elf/); await press(page, 'Next: Class'); await press(page, /^Wizard/); await expect(page.getByText('A wizard chooses a subclass at level 2.')).toBeVisible();
+  await press(page, 'Level: 1 more'); await page.getByLabel('Subclass (tradition)').selectOption('School of Evocation');
+  for (const n of ['Ability scores', 'Background', 'Equipment', 'Spells', 'Finish']) await press(page, `Next: ${n}`);
+  // The unfinished character stays after the page loads again.
+  await page.getByLabel('Name of the character').fill('Radagast'); await page.reload(); await expect(page.getByLabel('Name of the character')).toHaveValue('Radagast');
+  await press(page, 'Make this character'); await title(page, 'Radagast the Wizard'); await expect(page.getByText('High elf, level 2, School of Evocation')).toBeVisible();
+  await press(page, /^Rest/); await title(page, 'Ground floor'); await press(page, /Radagast the Wizard/); await press(page, /^Adventure/);
+  await expect(page).toHaveURL(/#\/sheet\//); await press(page, 'Story'); await page.getByLabel('Notes').fill('Likes birds.'); await press(page, 'Equipment'); await press(page, 'Story'); await expect(page.getByLabel('Notes')).toHaveValue('Likes birds.');
+  await press(page, /^Tavern/); await title(page, 'Ground floor');
+});
+test('a player plays the game and gets a class', async ({ page }) => {
+  await page.goto('/#/floor/ground/bar'); await press(page, /^Let’s play a game/);
+  await press(page, /^I ask what it looks like/); await expect(page.getByText(/^“A reader!/)).toBeVisible(); await press(page, /^I look for hidden signs/);
+  // The bar offers the unfinished game again, at the right question.
+  await press(page, 'Back to the bar'); await press(page, 'Go on with the game'); await press(page, /There is a price for power/);
+  await title(page, 'The barkeep has an idea'); await expect(page.getByText(/you are a wizard/)).toBeVisible(); await press(page, /^Wizard/); await press(page, 'Go on as a wizard');
+  await page.getByLabel('Race', { exact: true }).selectOption('Human'); await press(page, 'Choose a name for me'); await press(page, 'Make this character'); await title(page, /the Wizard$/);
+});
+test('each campaign has its own floor, with main and backup characters', async ({ page }) => {
+  await page.goto('/#/floor/ground'); await press(page, /^Staircase/);
+  for (const n of ['The Lost Mine', 'Winter Road']) { await press(page, 'Start a new campaign'); await page.getByLabel('Name of the campaign').fill(n); await press(page, 'Build this floor'); await title(page, n); await press(page, /^Staircase/); }
+  await expect(page.getByRole('list').getByRole('button', { name: /character|Nobody/ })).toHaveText([/Winter Road/, /The Lost Mine/, /Ground floor/]);
+  await press(page, /The Lost Mine Nobody/); await guessOne(page, 'Alda'); await press(page, /^Rest/); await title(page, 'The Lost Mine');
+  await press(page, /Alda the/); await press(page, 'Change the campaign'); await press(page, 'Backup character'); await press(page, 'Done'); await expect(page.getByText('Backup character for The Lost Mine')).toBeVisible();
+  await press(page, /^Stay at the table/); await expect(page.getByRole('heading', { name: 'Backup characters' })).toBeVisible();
+  // A closed floor sends its characters to the ground floor, and Undo opens it again.
+  await press(page, /^Staircase/); await press(page, 'Close the floor of The Lost Mine'); await press(page, 'Close the floor'); await expect(page.getByRole('button', { name: /Ground floor One character/ })).toBeVisible();
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click(); await expect(page.getByRole('button', { name: /The Lost Mine One character/ })).toBeVisible();
+});
+test('a character can be changed, copied, saved, removed and brought back', async ({ page }) => {
+  await page.goto('/#/floor/ground'); await guessOne(page, 'Bram'); await press(page, /^Rest/); await press(page, /Bram the/);
+  await press(page, 'Change name, race or class'); await page.getByLabel('Class', { exact: true }).selectOption('Fighter'); await press(page, 'Done'); await title(page, 'Bram the Fighter');
+  const file = page.waitForEvent('download'); await press(page, 'Save a file'); const path = await (await file).path();
+  await press(page, 'Make a copy'); await expect(page.getByRole('button', { name: /Bram \(copy\) the Fighter/ })).toBeVisible();
+  await press(page, /Bram the Fighter/); await press(page, 'Remove'); await press(page, 'Remove Bram'); await expect(page.getByRole('button', { name: /Bram the Fighter/ })).toHaveCount(0);
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click(); await expect(page.getByRole('button', { name: /Bram the Fighter/ })).toBeVisible();
+  await press(page, 'Settings'); await page.getByLabel('Choose a file').setInputFiles(path); await expect(page.getByText('New characters: 1.')).toBeVisible();
+});
+test('the ? button explains a word, and unknown addresses have a way back', async ({ page }) => {
+  await page.goto('/#/floor/ground'); await press(page, 'Explain'); await press(page, /^Staircase/); await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible(); await press(page, 'Stop explaining');
+  for (const u of ['sheet/none', 'floor/none', 'new/other', 'xyz', 'floor/ground/hero/none']) { await page.goto(`/#/${u}`); await title(page, 'Nobody is here'); }
+  await press(page, 'Go into the tavern'); await title(page, 'Ground floor'); await page.goto('/#/new/story/class'); await press(page, 'Go to the bar'); await title(page, 'At the bar');
+});
+
+const HERO = { id: 'h1', name: 'Radagast', race: 'elf/high', cls: 'wizard', sub: 'necromancy', level: 3, campaign: 'c1', role: 'main', notes: '', made: 1, updated: 1 };
+for (const look of [{ name: 'parchment', s: {} }, { name: 'soft dark', s: { tone: 'dark' } }, { name: 'strong contrast', s: { contrast: true } }, { name: 'text at 200%', s: { text: 200, size: 'huge' } }]) {
+  test(`every page is accessible and fits: ${look.name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.addInitScript(({ s, h }) => {
+      const put = (k: string, v: unknown) => localStorage.setItem(`cce:5e:${k}`, JSON.stringify(v));
+      put('settings', s); put('campaign:c1', { id: 'c1', name: 'The Lost Mine of the Northern Mountains', made: 1 }); put('hero:h1', h); put('hero:h2', { ...h, id: 'h2', name: 'Bartholomew Underbough', role: 'backup' }); put('hero:h3', { ...h, id: 'h3', name: 'Ada', campaign: null });
+      put('draft', { ...h, way: 'story', answers: [] });
+    }, { s: look.s, h: HERO });
+    for (const u of ['', 'floor/ground', 'floor/c1', 'floor/c1/bar', 'floor/c1/hero/h1', 'floor/c1/arrive/h1', 'stairs', 'new/story/race', 'new/story/class', 'new/story/scores', 'new/story/finish', 'sheet/h1', 'sheet/h1/features', 'sheet/h1/story', 'settings', 'help']) { await page.goto(`/#/${u}`); await page.getByRole('heading', { level: 1 }).waitFor(); await check(page, u || 'street'); }
+    await page.goto('/#/floor/c1/bar'); await press(page, /^Let’s play a game/); await check(page, 'game'); for (let i = 0; i < 3; i++) await page.locator('.answer').first().click(); await check(page, 'result');
+    await page.goto('/#/floor/c1/bar'); await press(page, /^Take a guess/); await check(page, 'guess');
+  });
+}

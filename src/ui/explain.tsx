@@ -1,8 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import { BOOK } from '../rules/source';
-import { GLOSSARY } from '../rules/glossary';
 import type { Part, Stat } from '../rules/engine';
-import { signed } from '../rules/engine';
 
 /** What the "?" panel shows for one thing on the page. */
 export interface Explanation {
@@ -10,6 +7,12 @@ export interface Explanation {
   /** Lets the player replace the number. Given only where that makes sense. */
   edit?: { value: number; worked: number; changed: boolean; set: (n: number | null) => void };
 }
+/** The game words that this panel can explain, and the name of the book for the page numbers. The app sets them when it starts. */
+export type Words = Record<string, { title: string; what?: string; how?: string; page?: number; see?: string[] }>;
+let GLOSSARY: Words = {}, BOOK = '';
+export const setWords = (words: Words, book: string) => { GLOSSARY = words; BOOK = book; };
+const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);
+
 const registry = new Map<string, Explanation>();
 let mode = false, open: string | null = null;
 const listeners = new Set<() => void>();

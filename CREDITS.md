@@ -2,7 +2,13 @@
 
 This is an unofficial aid for personal use. It is not made, approved or sponsored by Wizards of the Coast or Blizzard Entertainment. Warcraft and Azeroth are names that belong to Blizzard Entertainment. The app contains no artwork or logos from either company.
 
-## Rules
+## Rules of this app
+
+- **Player's Handbook and Dungeon Master's Guide (2014).** The names of races, classes and subclasses, the basic numbers and the page numbers follow these books by Wizards of the Coast. All descriptions were written for this app. The app contains no text from the books.
+
+The other parts of this page describe the files of the first app that are still in the repository. Most of them are not used in this app. See [docs/PLAN-5E.md](docs/PLAN-5E.md).
+
+## Rules of the first app
 
 - **Dungeons & Dragonflights.** The classes, races, feats, backgrounds, equipment, companions and new spells for Azeroth come from this fan-made book. The app holds names, numbers and short summaries that were written for the app. Page numbers point to the full text.
 - **Manual of Monsters.** The creatures for the Game Master come from this fan-made book, in the same short form.

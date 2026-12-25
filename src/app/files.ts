@@ -1,11 +1,8 @@
 import { bringIn, fromFile, markBackedUp, toFile } from './store';
+import { safeName, saveUrl } from './save';
 import type { Entry } from '../rules/character';
 
-export const safeName = (s: string) => s.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'character';
-export function saveUrl(url: string, file: string) {
-  const a = Object.assign(document.createElement('a'), { href: url, download: file });
-  document.body.append(a); a.click(); a.remove();
-}
+export { safeName, saveUrl };
 export function download(entries: Entry[], name?: string) {
   const day = new Date().toISOString().slice(0, 10);
   const file = `${name ?? (entries.length === 1 ? safeName(entries[0].name) : 'all-characters')}-${day}.json`;

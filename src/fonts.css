@@ -1,0 +1,16 @@
+/* The fonts of the first app, one for each class. The new app has its own list in src/tavern/tavern.css. */
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'New Rocker'; font-weight: 400; font-display: swap; src: url('../node_modules/@fontsource/new-rocker/files/new-rocker-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Almendra'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/almendra/files/almendra-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rokkitt'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/rokkitt/files/rokkitt-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Philosopher'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/philosopher/files/philosopher-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'El Messiri'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/el-messiri/files/el-messiri-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/cinzel/files/cinzel-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant SC'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/cormorant-sc/files/cormorant-sc-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Grenze'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/grenze/files/grenze-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Skranji'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/skranji/files/skranji-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Metamorphous'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/metamorphous/files/metamorphous-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Germania One'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/germania-one/files/germania-one-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Grenze Gotisch'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/grenze-gotisch/files/grenze-gotisch-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Trade Winds'; font-weight: 400 700; font-display: swap; src: url('../node_modules/@fontsource/trade-winds/files/trade-winds-latin-400-normal.woff2') format('woff2'); }
