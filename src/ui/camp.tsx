@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import type { Profile } from '../app/store';
-import { ART, CAMP, FLAKES, LINES, NOON, PACKING, PLACE, RETURN, SEASON, TALK } from './camp-art';
+import { ART, CAMP, FLAKES, LINES, order, PACKING, PLACE, RETURN, SEASON, TALK } from './camp-art';
 
 type Role = Profile['role'];
 export const ROLES: Record<Role, string> = { gm: 'Game Master', pc: 'Player Character' };
@@ -34,7 +34,7 @@ const Bubble = ({ who, text, out }: { who: Role; text: string; out?: boolean }) 
 export const STILL = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /**
  * The conversation at the fire. At first the two characters talk to each other. They speak one after the other: when the answer appears, the bubble before it stays for a short moment and then goes away.
- * After a conversation it is quiet for a long time (QUIET). After a choice, only the character at the open tent speaks. "poke" starts the next line at once. "greet" is the character that has just come back.
+ * After a conversation it is quiet for a long time (QUIET). Then the next one starts, for as long as nobody chooses a tent. After a choice, only the character at the open tent speaks. "poke" starts the next line at once. "greet" is the character that has just come back.
  * Without movement, the lines do not change.
  */
 type Talk = [Role, string][];
@@ -43,13 +43,12 @@ const reading = (text: string) => 1500 + text.length * 68;
 const TOGETHER = 350, LEAVE = 250;
 /** How long it is quiet between two conversations or comments: the shortest and the longest time. */
 const QUIET = [26_000, 40_000], quiet = () => QUIET[0] + Math.random() * (QUIET[1] - QUIET[0]);
-const mixed = (list: Talk[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function Chatter({ role, poke, greet, noon }: { role: Role | ''; poke: number; greet?: Role; noon: boolean }) {
+function Chatter({ role, poke, greet }: { role: Role | ''; poke: number; greet?: Role }) {
   const [said, setSaid] = useState<Partial<Record<Role, { text: string; out?: boolean }>>>({});
-  const at = useRef({ list: greet ? [RETURN[greet], ...TALK] : TALK, mixed: false, begun: false, next: { gm: 0, pc: 0 }, poke }), still = STILL();
+  const [s] = useState(() => ({ list: [...(greet ? [RETURN[greet]] : []), TALK[0], ...order(TALK.slice(1))], last: TALK[0], begun: false, next: { gm: 0, pc: 0 }, poke })), still = STILL();
   useEffect(() => {
     if (still) return;
-    const s = at.current; let timer = 0;
+    let timer = 0;
     const wait = (ms: number, then: () => void) => { timer = window.setTimeout(then, ms); };
     const play = (talk: Talk, then: () => void, i = 0) => {
       const [who, text] = talk[i], other: Role = who === 'gm' ? 'pc' : 'gm', only = { [who]: { text } }, last = i === talk.length - 1;
@@ -65,14 +64,13 @@ function Chatter({ role, poke, greet, noon }: { role: Role | ''; poke: number; g
     const speak = () => {
       const then = () => wait(quiet(), speak); s.begun = true;
       if (role) { const list = LINES[role]; play([[role, list[s.next[role]++ % list.length]]], then); return; }
-      if (!s.list.length) { s.list = mixed(TALK); s.mixed = true; }
-      const talk = s.list.shift()!; if (!s.mixed && talk === TALK[0]) { s.list = mixed(s.list); s.mixed = true; }
-      play(talk, then);
+      if (!s.list.length) s.list = order(TALK, s.last);
+      s.last = s.list.shift()!; play(s.last, then);
     };
-    setSaid({}); if (noon) wait(2300, () => play(NOON, () => {})); else wait(s.poke !== poke ? 120 : role || (greet && !s.begun) ? 900 : s.begun ? quiet() : 2600, speak);
-    s.poke = poke; if (s.list === TALK) s.list = [...TALK];
+    setSaid({}); wait(s.poke !== poke ? 120 : role || (greet && !s.begun) ? 900 : s.begun ? quiet() : 2600, speak);
+    s.poke = poke;
     return () => window.clearTimeout(timer);
-  }, [role, poke, still, noon]);
+  }, [role, poke, still]);
   const now: typeof said = still ? (role ? { [role]: { text: LINES[role][0] } } : { gm: { text: LINES.gm[0] }, pc: { text: LINES.pc[0] } }) : said;
   return <>{(['gm', 'pc'] as const).map((who) => now[who] && <Bubble key={who} who={who} {...now[who]} />)}</>;
 }
@@ -114,9 +112,8 @@ function Packing({ role, back }: { role: Role; back?: boolean }) {
  * The camp in pixel art, which fills the opening page. The two tents are buttons. When somebody chooses a tent, the view moves closer to it:
  * everything becomes larger, the tent opens in the centre, and the other tent turns grey at the side. The picture is in layers, and far layers move less.
  * "px" is the size of one drawn pixel. "act" is what the character "who" does: it packs the camp, or it comes back and builds it.
- * "noon" shows a short scene for a person who waits: warm light, two wide hats, and something that rolls past.
  */
-export function Camp({ role, choose, controls, px, act, who = 'pc', greet, noon = false }: { role: Role | ''; choose: (r: Role) => void; controls: string; px: number; act?: 'pack' | 'build'; who?: Role; greet?: Role; noon?: boolean }) {
+export function Camp({ role, choose, controls, px, act, who = 'pc', greet }: { role: Role | ''; choose: (r: Role) => void; controls: string; px: number; act?: 'pack' | 'build'; who?: Role; greet?: Role }) {
   const [poke, setPoke] = useState(0);
   return (
     <div className={`camp ${SEASON} ${role ? `near-${role}` : ''}`} style={{ '--px': `${px}px` } as React.CSSProperties}>
@@ -129,7 +126,7 @@ export function Camp({ role, choose, controls, px, act, who = 'pc', greet, noon 
           <div key={r} className={`tent-art ${r} ${role === r ? 'open' : role ? 'away' : ''} ${act && who === r ? 'busy' : ''}`}>
             <Layer of={ART[r].shut} at={PLACE[r]} /><Layer of={ART[r].open} at={PLACE[r]} className="open-door" />
             <svg className="layer kit" viewBox={`0 0 ${CAMP.w} ${CAMP.h}`} focusable="false">
-              <Shapes of={ART.sides[r].back} /><Shapes of={ART.sides[r].who} /><g className="blink"><Shapes of={ART.sides[r].blink} /></g>{noon && <><g className="squint"><Shapes of={ART.squint[r]} /></g><g className="hat"><Shapes of={ART.hats[r]} /></g></>}{r === 'pc' && <g className="steam"><Shapes of={ART.steam} /></g>}<Shapes of={ART.sides[r].front} />
+              <Shapes of={ART.sides[r].back} /><Shapes of={ART.sides[r].who} /><g className="blink"><Shapes of={ART.sides[r].blink} /></g>{r === 'pc' && <g className="steam"><Shapes of={ART.steam} /></g>}<Shapes of={ART.sides[r].front} />
             </svg>
           </div>
         ))}
@@ -137,9 +134,8 @@ export function Camp({ role, choose, controls, px, act, who = 'pc', greet, noon 
           <g transform={move(PLACE.flame)}>{ART.flames.map((f, i) => <g key={i} className="flame"><Shapes of={f} /></g>)}</g>
           <g transform={move(PLACE.fireplace)}><Shapes of={ART.fireplace} /></g>
         </svg>
-        {noon && <div className="roller"><svg viewBox="0 0 18 18" focusable="false"><Shapes of={ART.roller} /></svg></div>}
         {YULE && <div className="snow near" style={{ backgroundImage: flakes[1] }} />}
-        {act ? <Packing role={who} back={act === 'build'} /> : <Chatter role={role} poke={poke} greet={greet} noon={noon} />}
+        {act ? <Packing role={who} back={act === 'build'} /> : <Chatter role={role} poke={poke} greet={greet} />}
       </div>
       {(['gm', 'pc'] as const).map((r) => {
         const on = role === r;

@@ -118,7 +118,7 @@ export function print(art: Art, ink: string, fill: string, detail: Detail = 'fin
   for (const p of solid) if (p.w) line(p.d, ink, p.w + r.line * 2 + r.out); else area(p.d, ink, r.line * 2 + r.out);
   art.forEach((p, i) => {
     const rnd = dice(p.d + i), k = p.k ?? MATS[p.m];
-    if (p.plain !== undefined) { if (tiny && (p.w ?? 2) < 1.4) return; const c = p.plain < 0 ? ink : fill, w = p.w && Math.max(p.w * (fine ? 0.9 : 1.15), fine ? 0.6 : 1.1); if (w) line(p.d, c, w); else area(p.d, c); return; }
+    if (p.plain !== undefined) { if (tiny && (p.w ?? 2) < 1.4) return; const c = p.plain < 0 ? ink : fill, w = p.w && Math.max(p.w * (fine ? 0.9 : 1.15), fine ? 0.6 : 1.1); if (w) line(p.d, c, w); else { flush(); area(p.d, c); } return; }
     if (p.w) {
       // A stick, a rope or a line of light
       line(p.d, ink, p.w + r.line * 1.5); if (!p.glow) line(place(p.d, [1, 0, 0, 1, 0.4, 0.5]), ink, p.w + r.line); line(p.d, fill, p.w * (k > 0.6 ? 0.72 : 1));

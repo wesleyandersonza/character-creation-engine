@@ -5,7 +5,7 @@
  */
 import { cornerIcon } from './icons';
 import type { Palette, Ramp } from './palette';
-import { at, box, disc, graph, Pen, star, type Matrix, type Paint, type Shade, type Shape } from './draw';
+import { at, box, disc, graph, Pen, star, two, type Matrix, type Paint, type Shade, type Shape } from './draw';
 
 const spikes = (n: number, r1: number, r2: number) => star(n, r1, r2);
 /** The small sign of each subclass, on a grid from -6 to 6. */
@@ -23,6 +23,9 @@ export const PIPS: Record<string, string> = {
   drop: 'M0 -6.4C3 -2 4.4 0 4.4 2A4.4 4.4 0 0 1 -4.4 2C-4.4 0 -3 -2 0 -6.4Z', crystal: 'M0 -6.4L3.4 -2V3L0 6.4L-3.4 3V-2Z',
   skull: `M0 -5.6C4 -5.6 5.6 -3 5.6 0C5.6 2 4 3 3 3.4V5.6H-3V3.4C-4 3 -5.6 2 -5.6 0C-5.6 -3 -4 -5.6 0 -5.6Z${disc(1.4, -2.4, -0.4)}${disc(1.4, 2.4, -0.4)}`,
   crescent: 'M-4 6C-6.4 0 -2 -5 5 -6.4C1 -3 0 0 2 4C0 6 -2 6.4 -4 6Z', pyre: 'M0 -6.4L2.4 -2.4L6 -4L4.6 1L5 5L0 6.4L-5 5L-4.6 1L-6 -4L-2.4 -2.4Z',
+  gear: `${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4, at = (r: number, q: number) => `${two(Math.cos(a + q) * r)} ${two(Math.sin(a + q) * r)}`; return `${i ? 'L' : 'M'}${at(4.5, -0.3)}L${at(6.3, -0.2)}L${at(6.3, 0.2)}L${at(4.5, 0.3)}`; }).join('')}Z${disc(2)}`,
+  foot: `M-3.6 -1C-3.2 -3.4 2.6 -2.8 3.6 -0.6C4.4 1.4 2.4 2.4 2.4 4.2C2.4 6.8 -1.6 6.8 -2 4.2C-2.2 2.6 -4 1.4 -3.6 -1Z${disc(1.5, -3.4, -4.4)}${disc(1.15, -0.5, -5)}${disc(1, 1.9, -4.7)}${disc(0.85, 3.9, -3.6)}`,
+  person: `${disc(2.9, 0, -3)}M-5.6 6.2C-5.6 2.4 -3.2 0.9 0 0.9C3.2 0.9 5.6 2.4 5.6 6.2Z`, bug: 'M-0.3 -2.4V6C-2.8 5 -3.2 0.6 -2.2 -2.2ZM0.3 -2.4V6C2.8 5 3.2 0.6 2.2 -2.2ZM-2 -3C-2 -5.6 2 -5.6 2 -3ZM-3 -1L-6.4 -4.4L-5.2 -5L-2.6 -2.4ZM3 -1L6.4 -4.4L5.2 -5L2.6 -2.4ZM-3.3 1.4L-6.4 2.6V3.6L-3.3 2.6ZM3.3 1.4L6.4 2.6V3.6L3.3 2.6Z',
   bat: 'M0 -3L1.4 -5L2 -2C3.4 -4 5 -4 6.6 -3.4C5 -1 5 1 5 3C3.6 1.6 2.4 1.8 1.6 2.6L0 6L-1.6 2.6C-2.4 1.8 -3.6 1.6 -5 3C-5 1 -5 -1 -6.6 -3.4C-5 -4 -3.4 -4 -2 -2L-1.4 -5Z',
 };
 
@@ -351,8 +354,8 @@ export function drawFrame(classId: string, pal: Palette, kind: FrameKind, W: num
     ],
   };
 }
-/** The border as SVG for a box of w by h pixels. "band" is the width of the border in pixels, and "id" must be different for every border on the page. */
-export function frameSvg(classId: string, sub: string | undefined, pal: Palette, kind: FrameKind, w: number, h: number, band: number, id: string): string {
+/** The border as SVG for a box of w by h pixels. "band" is the width of the border in pixels, and "id" must be different for every border on the page. "creature" is the type of an NPC, which decides the sign in the corners. */
+export function frameSvg(classId: string, sub: string | undefined, pal: Palette, kind: FrameKind, w: number, h: number, band: number, id: string, creature?: string): string {
   const k = band / (kind === 'main' ? 48 : 24), f = drawFrame(classId, pal, kind, w / k, h / k);
   const shades = new Map<string, string>(); let defs = '';
   const fill = (x: Paint['fill']) => {
@@ -363,7 +366,7 @@ export function frameSvg(classId: string, sub: string | undefined, pal: Palette,
   };
   const path = (s: Shape) => `<path d="${s.d}" fill="${fill(s.fill)}"${s.even ? ' fill-rule="evenodd"' : ''}${s.stroke ? ` stroke="${s.stroke}" stroke-width="${s.w}"` : ''}${s.round ? ' stroke-linecap="round" stroke-linejoin="round"' : ''}${s.o !== undefined ? ` opacity="${s.o}"` : ''}/>`;
   let out = f.groups.map((g) => (g.shapes.length ? `<g transform="matrix(${g.at.join(' ')})">${g.shapes.map(path).join('')}</g>` : '')).join('');
-  const r = f.seatSize, icon = f.seats.length ? cornerIcon(classId, sub, pal) : '';
+  const r = f.seatSize, icon = f.seats.length ? (creature ? cornerIcon('creature', creature, pal) : cornerIcon(classId, sub, pal)) : '';
   for (const [x, y] of f.seats) out += `<g transform="translate(${x - r} ${y - r}) scale(${(r * 2) / 64})">${icon}</g>`;
   return `<defs>${defs}</defs><g transform="scale(${k})">${out}</g>`;
 }
@@ -374,6 +377,8 @@ export const signSvg = (pal: Palette): string => `<svg xmlns="http://www.w3.org/
 
 /** The shape behind the most important numbers, on a 100 by 108 grid. */
 export const EMBLEMS: Record<string, string> = {
+  // The same plaque for every creature, so that nobody mistakes it for a class.
+  creature: 'M15 3H85C85 10.6 89.4 15 97 15V93C89.4 93 85 97.4 85 105H15C15 97.4 10.6 93 3 93V15C10.6 15 15 10.6 15 3Z',
   druid: 'M50 2C76 18 97 38 94 64C91 92 72 105 50 106C28 105 9 92 6 64C3 38 24 18 50 2Z', hunter: 'M14 4L32 10H68L86 4L96 18L90 36V72L97 90L86 104L68 98H32L14 104L3 90L10 72V36L4 18Z',
   mage: 'M50 2L96 28V80L50 106L4 80V28Z', monk: 'M50 3A48 51 0 1 1 49.9 3Z', paladin: 'M50 2C66 10 82 12 96 10C97 56 84 88 50 106C16 88 3 56 4 10C18 12 34 10 50 2Z',
   priest: 'M50 2C74 12 92 32 94 58V104H6V58C8 32 26 12 50 2Z', rogue: 'M50 1L74 26L98 54L74 82L50 107L26 82L2 54L26 26Z', shaman: 'M18 4H82V14H94V34H98V74H94V94H82V104H18V94H6V74H2V34H6V14H18Z',

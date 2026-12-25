@@ -10,14 +10,15 @@ import type { NpcAction } from '../rules/creatures';
 import { Btn, Deeds, Dialog, Field, Glyph, NumberPad, Panel, rollCheck, rollDamage, say } from '../ui/kit';
 import { openExplanation, Rich, x } from '../ui/explain';
 import { Banner, Columns, ConditionList, Emblem, HitPointBox, Nums } from './Sheet';
-import { splitStyle } from '../theme';
+import { styleOf } from '../theme';
+import { kindOf } from '../rules/kinds';
 import { PdfDialog } from './Pdf';
 import { Share } from './Share';
 
 const nice = (s: string) => s.replace(/([+-])(\d+)$/, (_, q, n) => ` ${q === '-' ? '−' : '+'} ${n}`);
 export function NpcSheet({ n }: { n: Npc }) {
   const [pad, setPad] = useState(false), [share, setShare] = useState(false), [pdf, setPdf] = useState(false);
-  const [cls, sub] = splitStyle(n.style);
+  const { cls, sub } = styleOf(n), kind = kindOf(n.type);
   const put = (p: Partial<Npc>, tag?: string) => save({ ...n, ...p }, tag);
   const name = n.name || 'No name yet';
   const act = (next: Npc, text: string) => { save(next); setPad(false); say(`${text} ${name} has ${next.hpNow} of ${next.hp} hit points.`, () => undo(n.id)); };
@@ -39,7 +40,7 @@ export function NpcSheet({ n }: { n: Npc }) {
   };
   return (
     <div className="sheet npc">
-      <Banner cls={cls} sub={sub} portrait={n.portrait} name={name} lines={[n.role, `${n.size} ${n.type.toLowerCase()}${n.faction ? `. ${n.faction}` : ''}.${n.cr ? ` Challenge ${n.cr}.` : ''}`]}>
+      <Banner cls={cls} sub={sub} kind={kind.id} about={x(`kind-${kind.id}`, { title: kind.name, what: `${kind.text} Some spells and features work only on certain kinds of creatures.`, how: 'The picture on the sheet shows the kind. Choose “Edit” to change it.', see: ['creature'] })} portrait={n.portrait} name={name} lines={[n.role, `${n.size} ${n.type.toLowerCase()}${n.faction ? `. ${n.faction}` : ''}.${n.cr ? ` Challenge ${n.cr}.` : ''}`]}>
         <Deeds list={[
           { label: 'Edit', glyph: 'edit', run: () => go(`npc/${n.id}/edit`), first: true },
           { label: 'Make another one', glyph: 'copy', first: true, run: () => { const c = { ...copyOf(n), hpNow: n.hp, tempHp: 0, conditions: [] }; const m = n.name.match(/^(.*?)(?: (\d+))?$/)!; c.name = `${m[1]} ${Number(m[2] ?? 1) + 1}`; save(c); go(`npc/${c.id}`); say(`You made ${c.name}. It has full hit points.`); } },

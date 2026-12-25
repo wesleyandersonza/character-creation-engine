@@ -6,7 +6,7 @@ import { ABILITIES } from '../rules/types';
 import { ABILITY_NAMES, SKILLS } from '../rules/skills';
 import { getSpell, levelName, type Spell } from '../rules/spells';
 import { EMBLEMS } from '../theme/frames';
-import { palette } from '../theme/palette';
+import { palette, type Palette } from '../theme/palette';
 import { Sheet, type Assets } from './kit';
 
 const KIND: Record<string, string> = { action: 'Action', bonus: 'Bonus action', reaction: 'Reaction', passive: 'Always on', special: 'Special timing', choice: 'Choice' };
@@ -14,7 +14,7 @@ const nice = (s: string) => s.replace(/([+-])(\d+)$/, ' $1 $2');
 const conditionNames = (ids: string[]) => ids.map((i) => CONDITIONS.find((c) => c.id === i)?.name ?? i).join(', ');
 
 function header(s: Sheet, x: number, y: number, w: number, label: string, name: string, second: [string, string]) {
-  if (s.icon) s.page.drawImage(s.icon, { x: x - 1, y: 841.89 - y - 46, width: 46, height: 49.68 });
+  if (s.icon) s.page.drawImage(s.icon, { x: x - 1, y: 841.89 - y - 42.8, width: 43, height: 46.44 });
   const left = x + (s.icon ? 54 : 0), room = w - (left - x);
   s.labelled(label, name, left, y, room * 0.62 - 8, 26, { size: 17 });
   s.labelled(second[0], second[1], left + room * 0.62, y, room * 0.38, 26, { size: 13 });
@@ -157,8 +157,8 @@ export async function heroPdf(c: Character, assets: Assets, long = true): Promis
 }
 
 /** One page for a person or creature that the GM plays. */
-export async function npcPdf(n: Npc, assets: Assets): Promise<Uint8Array> {
-  const [cls, sub] = (n.style || 'warrior').split('/'), pal = palette(cls, sub, 'light');
+export async function npcPdf(n: Npc, assets: Assets, pal: Palette): Promise<Uint8Array> {
+  const cls = (n.style || 'warrior').split('/')[0];
   const s = await Sheet.open({ pal, cls }, assets, `${n.name || 'NPC'}, NPC sheet`);
   let { x, y, w, bottom } = s.start('main');
   header(s, x, y, w, 'Name', n.name, ['Role', n.role]); y += 45;

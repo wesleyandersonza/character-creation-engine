@@ -4,7 +4,7 @@ import { download, readFiles } from '../app/files';
 import { go } from '../app/route';
 import type { Entry } from '../rules/character';
 import { describeClasses, describeRace, derive } from '../rules/engine';
-import { splitStyle, ThemeContext, themeFor } from '../theme';
+import { styleOf, ThemeContext, themeFor } from '../theme';
 import { Btn, Dialog, Glyph, Icon, say } from '../ui/kit';
 import { x } from '../ui/explain';
 import { Frame } from '../ui/frame';
@@ -17,8 +17,8 @@ const openPath = (e: Entry) => (e.kind === 'hero' ? `hero/${e.id}/play` : `npc/$
 function Card({ e }: { e: Entry }) {
   const look = useStore((s) => s.settings);
   const [menu, setMenu] = useState<'' | 'more' | 'share' | 'pdf' | 'remove'>('');
-  const [cls, sub] = e.kind === 'hero' ? [e.classes[0].id, e.classes[0].sub] : splitStyle(e.style);
-  const theme = themeFor(cls, sub, look);
+  const { cls, sub, kind } = styleOf(e);
+  const theme = themeFor(cls, sub, look, kind);
   const name = e.name || 'No name yet';
   const d = e.kind === 'hero' ? derive(e) : null;
   const line = e.kind === 'hero' ? `${describeRace(e)}, ${describeClasses(e)}` : e.role || 'Non-player character';
@@ -28,7 +28,7 @@ function Card({ e }: { e: Entry }) {
     <li className={`card styled cls-${cls}`} style={theme.style} data-style={sub ? `${cls}/${sub}` : cls}>
       <Frame kind="panel" />
       <button type="button" className="card-open" onClick={() => go(openPath(e))}>
-        {e.portrait ? <img src={e.portrait} alt="" className="card-pic" /> : <Icon cls={cls} sub={sub} size={64} />}
+        {e.portrait ? <img src={e.portrait} alt="" className="card-pic" /> : <Icon cls={cls} sub={sub} kind={kind} size={64} />}
         <span className="card-text"><span className="card-name">{name}</span><span>{line}</span><span className="soft">{facts}</span></span>
       </button>
       <Btn glyph="more" onClick={() => setMenu('more')} aria-label={`More choices for ${name}`}>More</Btn>

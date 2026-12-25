@@ -88,7 +88,8 @@ export const GLOSSARY: Record<string, Term> = {
   attunement: t('Attunement', 'Some magic items work only when you form a bond with them during a short rest. You can have a bond with three items at a time.'),
   // GM
   cr: t('Challenge rating', 'Challenge rating (CR) shows how dangerous a creature is. A group of four characters can usually beat one creature with a challenge rating equal to their level.'),
-  npc: t('NPC', 'NPC means non-player character. It is any person or creature that the GM plays.'),
+  npc: t('NPC', 'NPC means non-player character. It is any person or creature that the GM plays.', undefined, ['creature']),
+  creature: t('Kind of creature', 'Every person, animal and monster in the game belongs to a kind, such as humanoid, beast or undead. Some spells and features work only on certain kinds. For example, a spell can protect you from undead.', 'Each kind has its own picture. You see it in the list of NPCs, on the sheet and in the PDF.', ['npc']),
   gm: t('GM', 'GM means Game Master. This person tells the story and plays everyone except the players’ characters. Some books say Dungeon Master (DM).'),
   resistance: t('Resistance, vulnerability and immunity', 'A creature with resistance takes half damage of that type. A creature with vulnerability takes double. A creature with immunity takes none.'),
   size: t('Size', 'Size shows how much space a creature fills. The sizes are Tiny, Small, Medium, Large, Huge and Gargantuan. Most people are Medium.'),

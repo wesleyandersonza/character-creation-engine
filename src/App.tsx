@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { measure } from './app/room';
 import { useRoute, go } from './app/route';
 import { canUndo, clearProblem, undo, useStore } from './app/store';
-import { ThemeContext, themeFor, splitStyle } from './theme';
+import { ThemeContext, themeFor, styleOf } from './theme';
 import { ExplainPanel, InspectLayer, openExplanation, setInspect, useInspect } from './ui/explain';
 import { Btn, clearRolls, hush, MessageLine, RollBox, say, turnPage } from './ui/kit';
 import { download } from './app/files';
@@ -33,12 +33,10 @@ export function App() {
   // The first visit starts with the opening page. Settings and Help stay open for people who need larger text or instructions first.
   const greet = page === 'welcome' || (!profile && page !== 'settings' && page !== 'help');
   const entry = greet ? undefined : entries.find((e) => e.id === id);
-  let cls = 'app', sub: string | undefined;
-  if (entry?.kind === 'hero') { cls = entry.classes[0].id; sub = entry.classes[0].sub; }
-  else if (entry?.kind === 'npc') [cls, sub] = splitStyle(entry.style);
+  const { cls, sub, kind } = entry ? styleOf(entry) : { cls: 'app' };
   // Paper always gets the light colours, because dark ones use a lot of ink.
   const [printing, setPrinting] = useState(false);
-  const theme = themeFor(cls, sub, printing ? { ...look, tone: 'light' } : look);
+  const theme = themeFor(cls, sub, printing ? { ...look, tone: 'light' } : look, kind);
   useEffect(() => {
     const start = () => flushSync(() => setPrinting(true)), end = () => setPrinting(false);
     window.addEventListener('beforeprint', start); window.addEventListener('afterprint', end);

@@ -2,11 +2,12 @@
 import { box, disc, place, star, two } from './draw';
 import { EMBLEMS } from './frames';
 import type { Palette } from './palette';
+import { KIND_ART, KIND_GROUND, KIND_SIGN } from './bestiary';
 import { CLASS_ART, SUB_ART } from './emblems';
 import { dice, flat, inner, print, ticks, type Detail } from './woodcut';
 
 /** How large the emblem is, and the height of its middle. Every frame has another shape, so the free space is different. */
-const FIT: Record<string, [number, number]> = { druid: [1.04, 56], hunter: [1.08, 54], mage: [1.06, 54], monk: [1.08, 54], paladin: [1.02, 50], priest: [1.04, 59], rogue: [0.94, 54], shaman: [1.08, 54], warlock: [1, 54], warrior: [1.1, 54], deathknight: [0.98, 53], demonhunter: [0.98, 51], 'rogue/subtlety': [0.82, 53], 'deathknight/unholy': [0.84, 51], 'warrior/fury': [1.02, 54], 'priest/holy': [1, 59] };
+const FIT: Record<string, [number, number]> = { creature: [1.14, 54], druid: [1.04, 56], hunter: [1.08, 54], mage: [1.06, 54], monk: [1.08, 54], paladin: [1.02, 50], priest: [1.04, 59], rogue: [0.94, 54], shaman: [1.08, 54], warlock: [1, 54], warrior: [1.1, 54], deathknight: [0.98, 53], demonhunter: [0.98, 51], 'rogue/subtlety': [0.82, 53], 'deathknight/unholy': [0.84, 51], 'warrior/fury': [1.02, 54], 'priest/holy': [1, 59] };
 const mid = (k: number): [number, number, number, number, number, number] => [k, 0, 0, k, 50 * (1 - k), 54 * (1 - k)];
 
 /** Small signs in rows. Every second row is moved to the side. */
@@ -30,16 +31,18 @@ const GROUND: Record<string, () => string> = {
   deathknight: () => rows(7.6, 5.6, (i) => ([disc(0.42), disc(0.8), [0, 60, 120].map((d) => bar(d, 0.42, 1.75)).join(''), disc(0.55)][(i * 7) % 4])),
   demonhunter: () => rows(5.4, 6.4, () => 'M1.5 -2.6C1.3 -0.6 0.2 1.4 -1.6 2.6C-1 1 -0.4 -0.9 1.5 -2.6Z'),
 };
-const keyOf = (cls: string, sub?: string) => (sub && SUB_ART[`${cls}/${sub}`] ? `${cls}/${sub}` : '');
+const drawing = (cls: string, sub?: string) => (cls === 'creature' ? KIND_ART[sub ?? ''] : SUB_ART[`${cls}/${sub}`]);
+const keyOf = (cls: string, sub?: string) => (sub && drawing(cls, sub) ? `${cls}/${sub}` : '');
+const artOf = (cls: string, sub?: string) => drawing(cls, sub) ?? CLASS_ART[cls] ?? KIND_ART.humanoid;
 type Two = Pick<Palette, 'cut' | 'tint'>;
 
 /** The complete badge as an SVG picture of 100 by 108. It has only two colours: "cut" for the outlines and "tint" for the areas. */
 export function crest(cls: string, sub: string | undefined, { cut: ink, tint }: Two, detail: Detail): string {
-  const key = keyOf(cls, sub), art = SUB_ART[key] ?? CLASS_ART[cls] ?? CLASS_ART.warrior, shape = cls === 'monk' ? disc(49.4, 50, 54) : EMBLEMS[cls] ?? EMBLEMS.warrior;
+  const key = keyOf(cls, sub), art = artOf(cls, sub), shape = cls === 'monk' ? disc(49.4, 50, 54) : EMBLEMS[cls] ?? EMBLEMS.warrior;
   const fine = detail === 'fine', [k, y] = FIT[key] ?? FIT[cls] ?? [1.06, 54], add = (d: string, c: string) => (d ? `<path d="${d}" fill="${c}"/>` : ''), size = (q: number) => place(shape, mid(q));
   const edge = flat(size(0.955), 2)[0];
   let out = add(shape, ink) + add(size(0.955), tint) + add(ticks(edge, fine ? 1.9 : 3.4, fine ? 1.15 : 1.9, (s) => (fine ? 0.8 : 0) + (s + 1) * 1.9, inner(edge), -0.2, 0.3, dice(cls)), ink) + add(size(0.865), ink);
-  if (fine) out += `${add(size(0.835), tint)}${add(size(0.82), ink)}<clipPath id="f"><path d="${size(0.79)}"/></clipPath><g clip-path="url(#f)">${add((GROUND[cls] ?? GROUND.rogue)(), tint)}</g>`;
+  if (fine) out += `${add(size(0.835), tint)}${add(size(0.82), ink)}<clipPath id="f"><path d="${size(0.79)}"/></clipPath><g clip-path="url(#f)">${add(cls === 'creature' ? rows(...(KIND_GROUND[sub ?? ''] ?? KIND_GROUND.humanoid)) : (GROUND[cls] ?? GROUND.rogue)(), tint)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 108" width="100" height="108">${out}<g transform="translate(${two(50 - 32 * k)} ${two(y - 32 * k)}) scale(${k})">${print(art, ink, tint, detail)}</g></svg>`;
 }
 const known = new Map<string, string>();
@@ -50,4 +53,4 @@ export function crestUrl(cls: string, sub: string | undefined, pal: Two, detail:
   return known.get(key)!;
 }
 /** Only the emblem on its grid of 64 by 64, with few and strong lines, for the corners of a border. */
-export const cornerIcon = (cls: string, sub: string | undefined, pal: Two) => print(SUB_ART[keyOf(cls, sub)] ?? CLASS_ART[cls] ?? CLASS_ART.warrior, pal.cut, pal.tint, 'tiny');
+export const cornerIcon = (cls: string, sub: string | undefined, pal: Two) => print(cls === 'creature' ? KIND_SIGN[sub ?? ''] ?? KIND_SIGN.humanoid : artOf(cls, sub), pal.cut, pal.tint, 'tiny');

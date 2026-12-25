@@ -14,7 +14,7 @@ A few spells in the book's lists are not in the open rules. For these spells, th
 
 ## Artwork
 
-All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`. All sounds were also made for this app as code. They are in `src/sound`, and no recordings are used. The icons of the classes are drawn like woodcuts, with cut lines that the code calculates from each shape. The pixel art of the camp was also drawn for this app, and is in `src/ui/camp-art.ts`. Fennimore the owl, Dobb the orc and everything that they say were also made for this app. They are not characters from a game or a book.
+All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`. All sounds were also made for this app as code. They are in `src/sound`, and no recordings are used. The icons of the classes and of the kinds of creatures are drawn like woodcuts, with cut lines that the code calculates from each shape. The pixel art of the camp was also drawn for this app, and is in `src/ui/camp-art.ts`. Fennimore the owl, Dobb the orc and everything that they say were also made for this app. They are not characters from a game or a book.
 
 ## Fonts
 

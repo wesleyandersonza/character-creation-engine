@@ -35,7 +35,7 @@ export function Help() {
         <p>To stop all movement, choose “No movement on the page” in Settings. To hide the dice, turn off “Show the dice when they roll”.</p>
         </Fold>
         <Fold title={<b>For the Game Master</b>}>
-        <ol><li>Choose “New NPC”. Use a ready-made NPC or an empty page.</li><li>On its sheet, choose “Make another one” to add a second copy, for example Guard 2 and Guard 3. Each one has its own hit points.</li><li>Ask your players to share a file or a link, so that you can read their sheets.</li></ol>
+        <ol><li>Choose “New NPC”. Use a ready-made NPC or an empty page.</li><li>On its sheet, choose “Make another one” to add a second copy, for example Guard 2 and Guard 3. Each one has its own hit points.</li><li>Each kind of creature, such as beast or undead, has its own picture. To choose another kind, open the sheet, choose “Edit” and go to “Kind of creature”.</li><li>Ask your players to share a file or a link, so that you can read their sheets.</li></ol>
         </Fold>
         <Fold title={<b>Exporting and printing a sheet</b>}>
         <ol><li>Open a character or an NPC and choose “Export PDF”. On a phone, this button can be under “More”.</li><li>Choose “Save the PDF” to keep the file, or “Open the PDF to print it”.</li><li>To type in the PDF, open it in a PDF reader or in your browser and choose a box. Save the PDF when you finish.</li></ol>
@@ -44,7 +44,7 @@ export function Help() {
         <Fold title={<b>Where your characters are saved</b>}>
         <p>Your name and your characters are saved in this browser, on this device. They are not sent to a server, and nobody else can see them. If you clear the browser data, or use a private window, they are lost.</p>
         <p>Choose “Save a backup of everything” on the first page. This makes a file that you can keep. To use a character on another device, open that file there.</p>
-        <p>After the first visit, the app also works without an internet connection.</p>
+        <p>After the first visit, the app also works without an internet connection. When there is a connection, the app always opens the newest version. A new version does not change your characters.</p>
         </Fold>
         <Fold title={<b>Changing numbers</b>}>
         <p>The sheet works out every number for you. If your GM gives you a different number, turn on <b>?</b> and choose the number. Then use “Change this number”. A pencil mark shows that the number is yours. Choose “Use the worked-out number” to go back.</p>

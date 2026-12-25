@@ -6,7 +6,7 @@ This is a free, unofficial character sheet app for one-shot games set in Azeroth
 
 The app opens at a camp in the snow, under the title "Yuletide in Azeroth". Choose the tent of the Game Master (GM) or the tent of the Player Character (PC). Then enter your name and choose **Venture forth**. The character packs the camp and walks away, and the pages of the app open. Choose **Camp** at the top of the page with all characters to go back. The character then returns and builds the camp again.
 
-At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc who likes soup. They talk to each other. Choose an open tent again to hear the next line. Something also happens when nobody presses anything for 40 seconds. If you set the app to less movement, the camp stays still.
+At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc who likes soup. They talk to each other, and between two conversations it is quiet for a while. The conversations go on for as long as you stay at the camp. Choose an open tent again to hear the next line. If you set the app to less movement, the camp stays still.
 
 **For players**
 
@@ -19,7 +19,8 @@ At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc w
 **For Game Masters**
 
 - Make NPCs (non-player characters) from a list of ready-made people and creatures, or from an empty page.
-- Change every number, and add attacks and traits.
+- See the kind of a creature at once. Each of the 15 kinds, such as beast, undead or dragon, has its own woodcut. It stands in the list, on the sheet, in the corners of the border and in the PDF.
+- Change every number, and add attacks and traits. To choose another kind, press its button, and the picture changes with it.
 - Make more copies of one NPC. Each copy has its own hit points.
 - Export an NPC as a PDF with one page.
 
@@ -47,6 +48,10 @@ GitHub can host the app free of charge with GitHub Pages. You need to switch thi
 
 After a few minutes, the app is at `https://wesleyandersonza.github.io/character-sheet-manager-5e/`. Every later change to the `main` branch is tested and then published.
 
+### How a new version reaches the browser
+
+The browser keeps a copy of the app, so that it also works without an internet connection. The copy opens only when there is no connection, or when the network does not answer within five seconds. In all other cases, the app asks for the newest version first. A page that stays open for a long time loads the new version when you come back to it or go to another page of the app. Your characters are saved separately, so a new version does not change them. The code is in `src/sw.js` and `src/app/update.ts`.
+
 ## Where characters are saved
 
 The app saves your name and your characters in the browser, on the device. It does not send them anywhere. If you clear the browser data, the characters are lost, so the app reminds you to save a backup file.
@@ -67,7 +72,7 @@ These commands check the app:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Tests the rules, the saving of characters, the quick reference, the PDF files, the borders and the colour contrast of every style |
+| `npm test` | Tests the rules, the saving of characters, the quick reference, the PDF files, the icons, the borders and the colour contrast of every style |
 | `npm run e2e` | Tests the app in a browser, in the sizes of a phone, a tablet and a computer, with accessibility checks. Run `npx playwright install chromium` once before the first test |
 | `npm run build` | Makes the finished app in the `dist` folder |
 | `npm run build:single` | Makes one HTML file in the `dist-single` folder that you can open without a server |
@@ -75,7 +80,7 @@ These commands check the app:
 
 ## How to change the opening page
 
-The season and the words of the opening page are at the top of `src/ui/camp-art.ts`. Set `SEASON` to `'summer'` to get green grass and flowers in place of snow, the decorated tree and the presents. Change `OPENING` to use another title. The lines of the two characters are under `LINES` and `TALK` in the same file.
+The season and the words of the opening page are at the top of `src/ui/camp-art.ts`. Set `SEASON` to `'summer'` to get green grass and flowers in place of snow, the decorated tree and the presents. Change `OPENING` to use another title. The lines of the two characters are in the same file: `TALK` has their conversations, `WAITING` has what they say about a person who has not chosen a tent yet, and `LINES` has what each one says at an open tent.
 
 ## Where things are
 

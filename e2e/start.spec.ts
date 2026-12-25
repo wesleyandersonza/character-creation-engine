@@ -177,19 +177,19 @@ test.describe('with movement on', () => {
     await expect(page.locator('.say.pc p')).toHaveText('Home again. The soup is warm.');
     await expect(page.getByRole('button', { name: 'GM, Game Master' })).toBeVisible();
   });
-  test('a person who waits sees the high noon scene, and any key ends it', async ({ page }) => {
+  test('the conversations go on for as long as a person stays, and each one is new', async ({ page }) => {
     await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
-    await page.clock.install(); await page.goto('/');
-    const scene = page.locator('.stage.noon');
-    // The scene waits until nobody speaks, so it can come some seconds later.
-    const comes = async () => { for (let i = 0; i < 45 && !(await scene.count()); i++) await page.clock.runFor(1000); await expect(scene).toHaveCount(1); };
-    await expect(page.locator('.scroll')).toBeVisible(); await page.clock.runFor(39_000); await expect(scene).toHaveCount(0);
-    await comes(); await expect(page.locator('.hat')).toHaveCount(2);
-    await page.clock.runFor(2400); await expect(page.locator('.say.gm p')).toHaveText('It is high noon...');
-    await page.keyboard.press('Shift'); await expect(scene).toHaveCount(0); await expect(page.locator('.hat')).toHaveCount(0);
-    // It ends by itself, too, and it does not start after somebody chooses a tent.
-    await page.clock.runFor(39_000); await expect(scene).toHaveCount(0); await comes(); await page.clock.runFor(14_000); await expect(scene).toHaveCount(0);
-    await page.getByRole('button', { name: 'GM, Game Master' }).click(); await page.clock.runFor(200_000); await expect(scene).toHaveCount(0);
+    await page.clock.install(); await page.goto('/'); await expect(page.locator('.scroll')).toBeVisible();
+    // Fifteen minutes at the camp, in steps of one second. A conversation ends when nobody speaks.
+    const talks: string[][] = [], quiet: number[] = []; let silence = 0;
+    for (let i = 0; i < 900; i++) {
+      await page.clock.runFor(1000); const now = await page.evaluate(() => [...document.querySelectorAll('.say:not(.out)')].map((s) => `${s.classList[1]}: ${s.textContent}`));
+      if (!now.length) { silence++; continue; }
+      if (silence > 5 || !talks.length) { if (talks.length) quiet.push(silence); talks.push([]); }
+      silence = 0; for (const t of now) if (!talks.at(-1)!.includes(t)) talks.at(-1)!.push(t);
+    }
+    expect(talks.length).toBeGreaterThan(14); expect(new Set(talks.map((t) => t.join())).size).toBe(talks.length);
+    expect(Math.min(...quiet)).toBeGreaterThanOrEqual(24); expect(Math.max(...quiet)).toBeLessThanOrEqual(43);
   });
   test('the clouds pass over the camp', async ({ page }) => {
     await page.goto('/#/welcome');

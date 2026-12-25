@@ -15,7 +15,7 @@ import gotisch from '@fontsource/grenze-gotisch/files/grenze-gotisch-latin-700-n
 import trade from '@fontsource/trade-winds/files/trade-winds-latin-400-normal.woff?url';
 import type { Entry } from '../rules/character';
 import { cornerIcon, crest } from '../theme/icons';
-import { palette } from '../theme/palette';
+import { styleOf, themeFor } from '../theme';
 import type { Assets } from './kit';
 import { heroPdf, npcPdf } from './sheets';
 
@@ -32,10 +32,9 @@ async function paint(src: string, max: number, type: 'image/png' | 'image/jpeg')
   } catch { return undefined; }
 }
 export async function makePdf(e: Entry, long: boolean, plainHeads: boolean): Promise<Blob> {
-  const [cls, sub] = e.kind === 'hero' ? [e.classes[0].id, e.classes[0].sub] : (e.style || 'warrior').split('/');
-  const pal = palette(cls, sub, 'light');
-  const url = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`, corner = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">${cornerIcon(cls, sub, pal)}</svg>`;
-  const [body, bold, head, icon, mark, portrait] = await Promise.all([bytes(bodyUrl), bytes(boldUrl), bytes(plainHeads ? boldUrl : HEADS[cls] ?? germania), paint(url(crest(cls, sub, pal, 'fine')), 720, 'image/png'), paint(url(corner), 220, 'image/png'), e.portrait ? paint(e.portrait, 420, 'image/jpeg') : undefined]);
+  const { cls, sub, kind } = styleOf(e), { pal } = themeFor(cls, sub, { tone: 'light', contrast: false, font: 'plain' }, kind), pic = kind ? ['creature', kind] as const : [cls, sub] as const;
+  const url = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`, corner = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="-8 -8 80 80">${cornerIcon(...pic, pal)}</svg>`;
+  const [body, bold, head, icon, mark, portrait] = await Promise.all([bytes(bodyUrl), bytes(boldUrl), bytes(plainHeads ? boldUrl : HEADS[cls] ?? germania), paint(url(crest(...pic, pal, 'fine')), 720, 'image/png'), paint(url(corner), 220, 'image/png'), e.portrait ? paint(e.portrait, 420, 'image/jpeg') : undefined]);
   const assets: Assets = { body, bold, head, icon, mark, portrait };
-  return new Blob([(e.kind === 'hero' ? await heroPdf(e, assets, long) : await npcPdf(e, assets)) as BlobPart], { type: 'application/pdf' });
+  return new Blob([(e.kind === 'hero' ? await heroPdf(e, assets, long) : await npcPdf(e, assets, pal)) as BlobPart], { type: 'application/pdf' });
 }

@@ -21,7 +21,7 @@ export function Frame({ kind }: { kind: FrameKind }) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  const art = useMemo(() => (theme && theme.classId !== 'app' && box.w && box.h ? frameSvg(theme.classId, theme.sub, theme.pal, kind, box.w, box.h, box.band, id) : ''), [theme, kind, box, id]);
+  const art = useMemo(() => (theme && theme.classId !== 'app' && box.w && box.h ? frameSvg(theme.classId, theme.sub, theme.pal, kind, box.w, box.h, box.band, id, theme.kind) : ''), [theme, kind, box, id]);
   if (theme?.classId === 'app') return null;
   return <svg ref={ref} className={`frame frame-${kind}`} aria-hidden="true" viewBox={`0 0 ${box.w || 1} ${box.h || 1}`} preserveAspectRatio="none" dangerouslySetInnerHTML={{ __html: art }} />;
 }

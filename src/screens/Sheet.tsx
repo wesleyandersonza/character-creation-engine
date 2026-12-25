@@ -6,6 +6,7 @@ import type { Character } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { getBackground } from '../rules/backgrounds';
 import { companionsOf } from '../rules/companions';
+import { kindOf } from '../rules/kinds';
 import { BOOK } from '../rules/source';
 import { derive, describeClasses, describeRace, signed, type AttackRow, type Derived, type FeatureRow, type ResourceRow, type Stat } from '../rules/engine';
 import { damage, deathSave, giveTemp, heal, longRest, shortRest, type Outcome } from '../rules/play';
@@ -192,11 +193,13 @@ function Turn(p: P) {
     </Panel>
   );
 }
-function Forms({ d }: P) {
+/** The name of an animal or a helper, with the picture of its type in the colours of the hero. */
+const CreatureName = ({ c, type, name }: { c: Character; type: string; name: string }) => <span className="fold-title"><Icon cls={c.classes[0].id} kind={kindOf(type).id} size={38} /><b>{name}</b></span>;
+function Forms({ c, d }: P) {
   if (!d.forms.length) return null;
   return (
     <Panel title="Animal forms" tip="When you change shape, use these numbers. Your hit points stay the same.">
-      {d.forms.map((f) => <Fold key={f.id} title={<b>{f.name}</b>}><p>{f.size}. Armour Class <b>{f.ac}</b>. Speed {f.speed}.{f.dc ? ` Save DC ${f.dc}.` : ''}</p><p><Rich text={f.text} /></p>
+      {d.forms.map((f) => <Fold key={f.id} title={<CreatureName c={c} type="Beast" name={f.name} />}><p>{f.size}. Armour Class <b>{f.ac}</b>. Speed {f.speed}.{f.dc ? ` Save DC ${f.dc}.` : ''}</p><p><Rich text={f.text} /></p>
         <ul className="attacks">{f.attacks.map((a) => <Attack key={a.name} a={{ key: f.id + a.name, name: `${f.name}: ${a.name.toLowerCase()}`, hit: a.hit, hitParts: [], dice: a.dice, type: a.type, range: '5 ft', props: [], proficient: true, from: f.name }} />)}</ul></Fold>)}
       <p className="soft">{BOOK}, pages 207 and 208</p>
     </Panel>
@@ -208,7 +211,7 @@ function Companions({ c, d }: P) {
   if (!list.length) return null;
   return (
     <Panel title="Your companions" tip="These helpers fight beside you. Their numbers grow with your level. Write their hit points in your notes when they take damage.">
-      {list.map((s) => <Fold key={s.name} title={<b>{s.name}</b>}>
+      {list.map((s) => <Fold key={s.name} title={<CreatureName c={c} type={s.type} name={s.name} />}>
         <p>{s.role}. Armour Class <b>{s.ac}</b>. Hit points <b>{s.hp}</b>. Speed {s.speed}.</p>
         <p>{ABILITIES.map((a) => `${ABILITY_NAMES[a]} ${signed(s.saves[a] ?? Math.floor((s.scores[a] - 10) / 2))}`).join(', ')} on saving throws.{s.resist && ` It takes half damage from: ${s.resist.toLowerCase()}.`}{s.immune && ` It takes no damage from: ${s.immune.replace(/\.$/, '').replace(/^./, (q) => q.toLowerCase())}.`}</p>
         <ul className="attacks">{s.actions.filter((a) => a.dice).map((a) => <Attack key={a.name} a={{ key: s.name + a.name, name: `${s.name}: ${a.name.toLowerCase()}`, hit: a.hit ?? 0, hitParts: [], dice: a.dice!, type: a.type ?? '', range: a.text.match(/(\d+) feet/)?.[1] + ' ft', props: [], proficient: true, from: s.name, note: a.text }} />)}</ul>
@@ -341,12 +344,14 @@ function LevelDialog(p: P & { close: () => void }) {
 // ---- The whole sheet ----
 /** Two columns when there is enough room, for example on a tablet. "side" says which column is wider. */
 export const Columns = ({ children, side = '' }: { children: [ReactNode, ReactNode]; side?: '' | 'left' | 'right' }) => <div className="columns-box"><div className={`columns ${side}`}><div>{children[0]}</div><div>{children[1]}</div></div></div>;
-export function Banner({ cls, sub, name, lines, portrait, children }: { cls: string; sub?: string; name: string; lines: string[]; portrait?: string; children?: ReactNode }) {
+/** "kind" is the type of a creature, and "about" lets the "?" button explain the last line. */
+export function Banner({ cls, sub, kind, name, lines, about, portrait, children }: { cls: string; sub?: string; kind?: string; name: string; lines: string[]; about?: { 'data-x': string }; portrait?: string; children?: ReactNode }) {
+  const text = lines.filter(Boolean);
   return (
     <header className="banner">
       <Frame kind="main" />
-      {portrait ? <img src={portrait} alt={`Picture of ${name}`} className="banner-pic" /> : <Icon cls={cls} sub={sub} size={96} />}
-      <div className="banner-text"><h1>{name}</h1>{lines.filter(Boolean).map((l) => <p key={l}>{l}</p>)}</div>
+      {portrait ? <img src={portrait} alt={`Picture of ${name}`} className="banner-pic" /> : <Icon cls={cls} sub={sub} kind={kind} size={96} />}
+      <div className="banner-text"><h1>{name}</h1>{text.map((l, i) => <p key={l} {...(i === text.length - 1 ? about : undefined)}>{l}</p>)}</div>
       <div className="row banner-act">{children}</div>
     </header>
   );

@@ -25,9 +25,6 @@ const Scroll = ({ gone }: { gone: boolean }) => (
     <i className="rod" /><i className="rod right" />
   </div></div>
 );
-/** A person who presses nothing for this long sees the high noon scene. It lasts for NOON_TIME, and it can come again after a longer wait. */
-const WAIT = 40_000, WAIT_AGAIN = 180_000, NOON_TIME = 13_000;
-
 /**
  * The first screen. It shows only the two tents. After a choice, it says what the role does and asks what to call the person.
  * When a person comes back, their character walks to the empty place at the fire and builds the camp again.
@@ -61,15 +58,6 @@ export function Welcome() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setAct('pack');
   };
-  const [noon, setNoon] = useState(false);
-  useEffect(() => {
-    if (role || act || STILL()) return;
-    let timer = 0;
-    const plan = (ms: number) => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (document.hidden) { plan(WAIT); return; } if (document.querySelector('.say')) { plan(3000); return; } setNoon(true); timer = window.setTimeout(() => { setNoon(false); plan(WAIT_AGAIN); }, NOON_TIME); }, ms); };
-    const press = () => { setNoon(false); plan(WAIT); };
-    plan(WAIT); window.addEventListener('keydown', press); window.addEventListener('pointerdown', press);
-    return () => { window.clearTimeout(timer); setNoon(false); window.removeEventListener('keydown', press); window.removeEventListener('pointerdown', press); };
-  }, [role, act]);
   const choose = (r: Role) => {
     setRole(r); setMissing(false);
     // On a small screen the panel can open below the edge, so the page follows it when the movement has ended.
@@ -78,10 +66,10 @@ export function Welcome() {
   };
   const theme = role ? themeFor(...ABOUT[role].style, look) : null;
   return (
-    <form className={`stage ${role ? 'chosen' : ''} ${old && !act ? 'known' : ''} ${act === 'pack' ? 'packing' : act ? 'building' : ''} ${noon ? 'noon' : ''}`} style={{ '--px': `${px}px` } as CSSProperties} onSubmit={(e) => { e.preventDefault(); done(); }} noValidate>
+    <form className={`stage ${role ? 'chosen' : ''} ${old && !act ? 'known' : ''} ${act === 'pack' ? 'packing' : act ? 'building' : ''}`} style={{ '--px': `${px}px` } as CSSProperties} onSubmit={(e) => { e.preventDefault(); done(); }} noValidate>
       <h1 className="sr">{OPENING.title.join(' ')}</h1>
       <p className="sr">Choose the tent of the Game Master or the tent of the Player Character.</p>
-      <Camp px={px} role={role} choose={choose} controls="choice" act={act} who={act === 'pack' && role ? role : old?.role ?? 'pc'} greet={old?.role} noon={noon} />
+      <Camp px={px} role={role} choose={choose} controls="choice" act={act} who={act === 'pack' && role ? role : old?.role ?? 'pc'} greet={old?.role} />
       {act !== 'build' && <Scroll gone={!!role} />}
       <div className={`choice ${role ? 'open' : ''}`} id="choice" ref={panel}><div>
         {role && theme && (

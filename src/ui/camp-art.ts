@@ -146,15 +146,10 @@ const gift = (w: number, h: number, c: string, deep: string, band: string) => ma
 /** Snow that falls. The picture repeats, so it has to fit to itself. */
 export const FLAKES = { w: 120, h: 110 };
 const flakes = (n: number, big: boolean, seed: number) => { const p = new Pixels(FLAKES.w, FLAKES.h); for (let i = 0; i < n; i++) { const x = 2 + Math.round(odd(i + seed) * (FLAKES.w - 6)), y = 2 + Math.round(((i + odd(i + seed + 40)) / n) * (FLAKES.h - 6)); p.rect(x, y, big ? 2 : 1, big ? 2 : 1, '#ffffff'); } return p; };
-/** The high noon scene: two wide hats, two serious looks, and something that rolls past. */
-const wideHat = (c: string, deep: string, band: string) => made(30, 12, (p) => { p.rect(9, 1, 12, 7, c); p.rect(9, 1, 5, 1, deep); p.rect(16, 1, 5, 1, deep); p.rect(13, 2, 4, 1, deep); p.rect(9, 6, 12, 2, band); p.rect(2, 8, 26, 2, c); p.rect(1, 7, 3, 1, c); p.rect(26, 7, 3, 1, c); p.rect(3, 10, 24, 1, deep); });
-const roller = YULE
-  ? made(18, 18, (p) => { p.oval(8.5, 8.5, 7, 7, (x, y, d) => (d > 0.7 && x + y > 17 ? '#c3d3ee' : x + y > 20 ? SNOW2 : SNOW)); p.line(4, 7, 8, 4, '#c3d3ee'); p.line(8, 12, 13, 9, '#c3d3ee'); p.set(6, 11, '#c3d3ee'); })
-  : made(18, 18, (p) => { p.oval(8.5, 8.5, 7, 7, (x, y) => (Math.sin(x * 1.9 + y) + Math.cos(y * 1.7 - x) > 0.2 ? '#d9b48d' : Math.sin(x * 2.3 - y * 1.4) > 0.3 ? '#b98d68' : undefined)); });
 /** Three clouds. The styles let them pass slowly across the sky. */
 const puff = (w: number, h: number, parts: [number, number, number, number][]) => { const q = new Pixels(w, h), base = h - 3; for (const [x, y, rx, ry] of parts) q.oval(x, y, rx, ry, '#ffffff'); q.rect(parts[0][0] - 3, base, parts.at(-1)![0] - parts[0][0] + 6, 1, '#e2e4f6'); return { w, h, shapes: q.outline('#cfd3ee').shapes() }; };
 const clouds = () => [puff(34, 14, [[10, 9, 6, 4], [17, 7, 6, 5.4], [23, 9, 5, 3.6]]), puff(54, 21, [[11, 15, 8, 4.6], [20, 11, 8, 7.4], [31, 9, 9, 7.6], [43, 14, 8, 5.4]]), puff(26, 11, [[8, 7, 5, 3], [14, 5.5, 5, 4], [19, 7, 4, 2.6]])];
-/** The sun stands at the side. At high noon it moves to the middle (the styles use the same numbers). */
+/** The sun stands at the side. */
 const SUN = [18, 16];
 function sun(): Pixels { const p = new Pixels(CAMP.w, 30); p.oval(SUN[0], SUN[1], 6.4, 6.4, '#fdf0c4'); p.oval(SUN[0] - 1, SUN[1] - 1, 4, 4, '#fff8df'); return p; }
 /** Stars, for the dark background. */
@@ -222,20 +217,13 @@ const SIDES = {
   gm: { back: on([scrolls, -1, 50]), who: on([owl(false), 23, 41]), blink: on([owl(true), 23, 41]), front: on([map, 21, 68], [wing, 23, 66], [wing, 44, 66], [compass, 55, 65], [dividers, 8, 71]) },
   pc: { back: on([bedroll, 147, 57]), who: on([orc(false), 124, 41]), blink: on([orc(true), 124, 41]), front: on([pouch, 106, 66], [rations, 127, 70]) },
 };
-/** Half closed eyes for the high noon scene. */
-function squint(gm: boolean): Pixels {
-  const p = new Pixels(32, 36);
-  if (gm) for (const x of [9, 18]) { p.rect(x - 3, 7, 7, 3, '#c4a081'); p.rect(x - 3, 10, 7, 1, INK); p.rect(x - 2, 13, 5, 1, '#c4a081'); }
-  else for (const x of [11, 19]) { p.rect(x - 1, 12, 4, 1, '#94c0ac'); p.rect(x - 1, 13, 4, 1, INK); p.rect(x - 1, 15, 4, 1, '#78a692'); }
-  return p;
-}
 type Who = 'gm' | 'pc';
 /** What a character says alone, when its tent is open. The first line is the opening line. */
 export const LINES: Record<Who, string[]> = {
-  gm: ['So, you touch the chest with your bare hand?', 'Are you sure about that?', 'Roll for initiative, please.', 'I drew this map. Mostly.', 'The bridge is safe. I think.', 'I used to be an adventurer like you...', 'That door was closed before.', 'Make a saving throw.', 'Good plan. Mine is better.', 'Nobody ever reads the sign.'],
-  pc: ['I have darkvision!', 'I check for traps.', 'Soup first. Dragon later.', 'I rolled a one. I fell over.', 'My axe is for firewood.', 'Is it time for a long rest?', 'Who packed the rocks? Me.', 'I guard the cheese.', 'Is it far? My feet ask.'],
+  gm: ['So, you touch the chest with your bare hand?', 'Are you sure about that?', 'Roll for initiative, please.', 'I drew this map. Mostly.', 'The bridge is safe. I think.', 'I used to be an adventurer like you...', 'That door was closed before.', 'Make a saving throw.', 'Good plan. Mine is better.', 'Nobody ever reads the sign.', 'The baker has a dragon voice today.', 'I wrote ten pages about this door.'],
+  pc: ['I have darkvision!', 'I check for traps.', 'Soup first. Dragon later.', 'I rolled a one. I fell over.', 'My axe is for firewood.', 'Is it time for a long rest?', 'Who packed the rocks? Me.', 'I guard the cheese.', 'Is it far? My feet ask.', 'My axe is called Susan.', 'I hide. Do not look at my hat.'],
 };
-/** What they say to each other. The first conversation is always the opening. The others follow in a new order each time. */
+/** What they say to each other. The first conversation is always the opening. The others follow in a new order each time, and they never end. */
 export const TALK: [Who, string][][] = [
   [['pc', 'I have darkvision!'], ['gm', 'So, you touch the chest with your bare hand?'], ['pc', 'With a stick. A long stick.'], ['gm', 'The chest eats the stick.']],
   [['gm', 'I used to be an adventurer like you...'], ['pc', 'And then what happened?'], ['gm', 'Somebody had to run the game.']],
@@ -248,16 +236,62 @@ export const TALK: [Who, string][][] = [
   [['pc', 'I rolled a one.'], ['gm', 'Your axe is now in the tree.']],
   [['gm', 'Are you sure about that?'], ['pc', 'I was, until you asked.']],
   [['pc', 'I carried the tent. Twice.'], ['gm', 'I drew the map. Mostly.']],
+  [['pc', 'The soup is ready.'], ['gm', 'What is in it?'], ['pc', 'Soup.'], ['gm', 'And what else?'], ['pc', 'Courage.']],
+  [['gm', 'Why is a spoon in my map case?'], ['pc', 'It is the emergency spoon.'], ['gm', 'For which emergency?'], ['pc', 'Surprise soup.']],
+  [['pc', 'What is this dark spot on the map?'], ['gm', 'A swamp without an end.'], ['pc', 'It smells like soup.'], ['gm', 'It is soup.']],
+  [['pc', 'Your map is upside down.'], ['gm', 'No. The mountains are.']],
+  [['gm', 'We are lost.'], ['pc', 'We have not left yet.'], ['gm', 'Then we are lost early.']],
+  [['pc', 'I gave my axe a name.'], ['gm', 'A frightening one?'], ['pc', 'Susan.'], ['gm', 'That is very frightening.']],
+  [['gm', 'Why do you whisper to your dice?'], ['pc', 'They had a hard day.'], ['gm', 'Does it help?'], ['pc', 'I rolled a three.'], ['gm', 'They need a hug, too.']],
+  [['pc', 'A snail wants to join our group.'], ['gm', 'What can it do?'], ['pc', 'It brings its own tent.'], ['gm', 'It is hired.']],
+  [['gm', 'Did you hear an owl?'], ['pc', 'You are an owl.'], ['gm', 'Then everything is fine.']],
+  [['pc', 'Why are you awake every night?'], ['gm', 'I am an owl.'], ['pc', 'I thought you guard us.'], ['gm', 'That, too.']],
+  [['pc', 'That star looks like a potato.'], ['gm', 'You say that about every star.'], ['pc', 'It is a beautiful sky.']],
+  [['pc', 'This chair is nice and warm.'], ['gm', 'We did not bring a chair.'], ['pc', 'It is purring.'], ['gm', 'Stand up very slowly.']],
+  [['pc', 'I hide behind the tree.'], ['gm', 'I can see your hat.'], ['pc', 'That is another hat.']],
+  [['gm', 'What is the plan?'], ['pc', 'We knock.'], ['gm', 'And then?'], ['pc', 'We say sorry about the door.']],
+  [['pc', 'I need a long rest.'], ['gm', 'You woke up a minute ago.'], ['pc', 'It was a long minute.']],
+  [['gm', 'Shall I do the dragon voice?'], ['pc', 'It sounds like the baker.'], ['gm', 'They are cousins.']],
+  [['pc', 'What is the name of the guard?'], ['gm', 'Guard... Guardson.'], ['pc', 'You made that up.'], ['gm', 'Now Guardson is sad.']],
+  [['gm', 'I wrote ten pages about this castle.'], ['pc', 'We go to the beach.'], ['gm', 'I like this beach. It has a castle.']],
+  [['gm', 'A dark cave lies before you.'], ['pc', 'Is anybody home?'], ['gm', 'The echo says no.'], ['pc', 'Thank you, echo.']],
+  [['pc', 'Can I talk to the rock?'], ['gm', 'You can try.'], ['pc', 'It is a very good listener.']],
+  [['gm', 'The king thanks you.'], ['pc', 'Does he have snacks?'], ['gm', 'He has a kingdom.'], ['pc', 'So, no snacks.']],
+  [['pc', 'I speak three languages.'], ['gm', 'Which ones?'], ['pc', 'Orcish, Common and Goose.'], ['gm', 'The goose says you are rude.']],
+  [['gm', 'You find a magic ring.'], ['pc', 'What does it do?'], ['gm', 'It keeps your finger warm.'], ['pc', 'I take ten.']],
   ...(YULE ? [
     [['gm', 'Happy Yuletide, Dobb.'], ['pc', 'I knitted you a sock.'], ['gm', 'Only one?'], ['pc', 'It was a short road.']],
     [['pc', 'Is that present a mimic?'], ['gm', 'Open it and see.'], ['pc', 'You open it.']],
     [['gm', 'Snow covers the road.'], ['pc', 'I build a snow orc.']],
+    [['gm', 'What do you wish for?'], ['pc', 'A dragon.'], ['gm', 'A small one?'], ['pc', 'A polite one.']],
+    [['gm', 'Where is your other scarf?'], ['pc', 'The snow orc has it.'], ['gm', 'Did he win it?'], ['pc', 'He looked cold.']],
+    [['gm', 'There is a boot in the tree.'], ['pc', 'I decorated it.'], ['gm', 'With your boot?'], ['pc', 'It is my best boot.']],
+    [['pc', 'I wrapped a present for you.'], ['gm', 'It looks like a spoon.'], ['pc', 'You will never guess.']],
   ] as [Who, string][][] : []),
   [['gm', 'The bridge is safe. I think.']], [['pc', 'Soup first. Dragon later.']], [['gm', 'Nobody ever reads the sign.']], [['pc', 'Who packed the rocks? Me.']],
 ];
-/** The first words after a character comes back and builds the camp again, and the words of the high noon scene. */
+/** What they say about a person who looks at the camp for some time and has not chosen a tent. */
+export const WAITING: [Who, string][][] = [
+  [['gm', 'Somebody is looking at us.'], ['pc', 'Wave. Be friendly.'], ['gm', 'I have wings. I always wave.']],
+  [['pc', 'They are still there.'], ['gm', 'Choosing a tent takes time.'], ['pc', 'My tent has soup.'], ['gm', 'My tent has the answers.'], ['pc', 'Soup is an answer.']],
+  [['pc', 'Did they fall asleep?'], ['gm', 'Say something. Quietly.'], ['pc', 'SOUP!'], ['gm', 'That was not quiet.']],
+  [['gm', 'Take your time, friend.'], ['pc', 'The fire stays warm.'], ['gm', 'And the soup?'], ['pc', 'There was soup.']],
+  [['pc', 'Shall I juggle for them?'], ['gm', 'Please, not the axe.'], ['pc', 'Then the cheese.'], ['gm', 'You ate the cheese.'], ['pc', 'It is a very short show.']],
+  [['gm', 'Maybe they want a story.'], ['pc', 'Once there was a soup.'], ['gm', 'And then?'], ['pc', 'It was delicious. The end.']],
+];
+/**
+ * A new order for the conversations. Every third one is about the person who waits, for as long as there is a new one.
+ * "last" is the one before it, so that nobody says the same thing twice in a row.
+ */
+export function order(talks: [Who, string][][], last?: [Who, string][]): [Who, string][][] {
+  const mix = <T>(list: T[]) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const a = mix(talks), b = mix(WAITING), out: [Who, string][][] = [];
+  while (a.length || b.length) out.push(...a.splice(0, 2), ...b.splice(0, 1));
+  if (out.length > 1 && out[0] === last) out.push(out.shift()!);
+  return out;
+}
+/** The first words after a character comes back and builds the camp again. */
 export const RETURN: Record<Who, [Who, string][]> = { gm: [['gm', 'Welcome back. Where were we?'], ['pc', 'We were at the soup.']], pc: [['pc', 'Home again. The soup is warm.'], ['gm', 'Then the story can go on.']] };
-export const NOON: [Who, string][] = [['gm', 'It is high noon...'], ['pc', 'Lunch time?'], ['gm', '...Yes. Lunch time.']];
 function fireplace(): Pixels {
   const p = new Pixels(30, 14);
   p.line(4, 11, 24, 5, WOOD3); p.line(4, 10, 24, 4, WOOD); p.line(5, 9, 24, 3, WOOD2); p.line(5, 4, 25, 11, WOOD3); p.line(5, 3, 25, 10, WOOD); p.line(6, 3, 25, 9, WOOD2); p.outline(LINE);
@@ -348,8 +382,7 @@ export const PACKING = {
 };
 export const ART = {
   tree: yuleTree().shapes(), star: star.shapes(), lights: [0, 1].map((n) => lights(n).shapes()), gifts: YULE ? on([gift(9, 7, ROSE, '#d98585', '#fff3c9'), 68, 53], [gift(7, 9, BLUE, '#86a5da', GOLD), 98, 51], [gift(9, 6, '#a6d8ae', '#86bd92', '#f4b8a4'), 101, 56]) : [],
-  flakes: [flakes(17, false, 3).shapes(), flakes(11, true, 71).shapes()], roller: roller.shapes(),
-  hats: { gm: on([wideHat('#c9a27c', '#a98567', '#8fc3c4'), 22, 34]), pc: on([wideHat('#a08a9c', '#80708c', '#f3ab86'), 125, 36]) }, squint: { gm: on([squint(true), 23, 41]), pc: on([squint(false), 124, 41]) },
+  flakes: [flakes(17, false, 3).shapes(), flakes(11, true, 71).shapes()],
   clouds: clouds(), sun: sun().shapes(), stars: stars().shapes(SIDE, 160), hills: hills().shapes(SIDE), ground: ground().shapes(SIDE), earth: earth().shapes(), sides: SIDES, steam: steam().shapes(), fireplace: fireplace().shapes(), flames: [0, 1, 2].map((s) => flame(s).shapes()),
   gm: { shut: tent(GM, 'GM', false, false).shapes(), open: tent(GM, 'GM', true, false).shapes() }, pc: { shut: tent(PC, 'PC', false, true).shapes(), open: tent(PC, 'PC', true, true).shapes() },
 };

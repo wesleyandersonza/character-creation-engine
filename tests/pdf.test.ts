@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { blankNpc, npcTemplates } from '../src/rules/character';
 import { derive } from '../src/rules/engine';
 import { quickHero } from '../src/rules/quick';
+import { palette } from '../src/theme/palette';
 import { heroPdf, npcPdf } from '../src/pdf/sheets';
 
 const font = (n: string) => new Uint8Array(readFileSync(`node_modules/@fontsource/${n}.woff`));
@@ -43,6 +44,6 @@ describe('PDF', () => {
   it.each([['warrior', 'fury', 1], ['shaman', 'elemental', 20], ['warlock', 'demonology', 20], ['monk', 'brewmaster', 11]])('fits a %s %s of level %i', async (c, s, l) => { await boxes(await heroPdf(quickHero(c, s, l), assets)); });
   it('works for an empty name and for an NPC', async () => {
     await boxes(await heroPdf({ ...quickHero('mage', 'frost', 3), name: '' }, assets, false));
-    for (const t of [undefined, ...npcTemplates.slice(0, 4)]) { const n = t ? blankNpc(t) : blankNpc(), form = (await boxes(await npcPdf(n, assets))).getForm(); expect(form.getTextField('Name').getText() ?? '').toBe(n.name); expect(form.getTextField('Armour Class').getText()).toBe(String(n.ac)); }
+    for (const t of [undefined, ...npcTemplates.slice(0, 4)]) { const n = t ? blankNpc(t) : blankNpc(), form = (await boxes(await npcPdf(n, assets, palette('warrior', undefined, 'light')))).getForm(); expect(form.getTextField('Name').getText() ?? '').toBe(n.name); expect(form.getTextField('Armour Class').getText()).toBe(String(n.ac)); }
   });
 });

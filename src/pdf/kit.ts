@@ -62,7 +62,7 @@ export class Sheet {
     const f = drawFrame(this.look.cls, this.look.pal, kind, (W - 2 * m) / k, (H - 2 * m) / k);
     // The first group is the coloured paper. A printed page stays white.
     for (const g of f.groups.slice(1)) this.shapes(g.shapes, g.at, [k, 0, 0, -k, m, H - m]);
-    if (this.mark) for (const [x, y] of f.seats) { const r = f.seatSize * k; this.page.drawImage(this.mark, { x: m + x * k - r, y: H - m - y * k - r, width: 2 * r, height: 2 * r }); }
+    if (this.mark) for (const [x, y] of f.seats) { const r = f.seatSize * k * 1.25; this.page.drawImage(this.mark, { x: m + x * k - r, y: H - m - y * k - r, width: 2 * r, height: 2 * r }); }
     const pad = m + band + (kind === 'main' ? 7 : 8);
     return { x: pad, y: pad, w: W - 2 * pad, bottom: H - pad };
   }

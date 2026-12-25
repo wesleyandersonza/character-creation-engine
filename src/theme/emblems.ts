@@ -9,53 +9,53 @@ const blade = (len: number, w: number, m: Mat = 'steel', tip = w * 1.5, groove =
   ...(groove ? [p(`M0 ${-len + tip * 1.5}V-3`, m, { plain: -0.55, w: w * 0.2 })] : []),
 ];
 const grip = (len: number, w = 4.4, m: Mat = 'leather'): Art => [p(box(-w / 2, 0, w, len), m), ...Array.from({ length: Math.floor(len / 3) }, (_, i) => p(`M${-w / 2} ${2.4 + i * 3}L${w / 2} ${1.2 + i * 3}`, m, { plain: -0.8, w: 0.8 }))];
-const gem = (r: number, m: Mat): Art => [ball(0, 0, r, m), p(disc(r * 0.26, -r * 0.34, -r * 0.4), 'paper', { plain: 0.9 })];
+export const gem = (r: number, m: Mat): Art => [ball(0, 0, r, m), p(disc(r * 0.26, -r * 0.34, -r * 0.4), 'paper', { plain: 0.9 })];
 const dagger = (m: Mat = 'steel', hilt: Mat = 'gold', stone: Mat = 'red'): Art => [
   ...put(grip(10, 4), 0, 3), p('M0 -30C-6 -23 -7 -16 -5.4 -9L-6 0H0Z', m, { n: 180 }), p('M0 -30C6 -23 7 -16 5.4 -9L6 0H0Z', m, { n: 0 }), p('M0 -22V-3', m, { plain: -0.6, w: 1.1 }),
   p('M-13 -5C-11 -2 -8 -1.4 -5 -1.4H5C8 -1.4 11 -2 13 -5C14 0 11 4 6 4H-6C-11 4 -14 0 -13 -5Z', hilt), ball(0, 15.4, 3.5, hilt), ...put(gem(1.8, stone), 0, 1.2),
 ];
 /** A star with flat sides, like a cut stone. "second" is the material of the right half. */
-const gemStar = (n: number, r1: number, r2: number, m: Mat, second: Mat = m, turn = 0): Art => Array.from({ length: n }, (_, i) => {
+export const gemStar = (n: number, r1: number, r2: number, m: Mat, second: Mat = m, turn = 0): Art => Array.from({ length: n }, (_, i) => {
   const a = turn + (360 / n) * i - 90, at = (r: number, d: number) => `${(r * Math.cos((d * Math.PI) / 180)).toFixed(2)} ${(r * Math.sin((d * Math.PI) / 180)).toFixed(2)}`, half = 180 / n;
   const side = (q: number) => (Math.cos(((a + q * 8) * Math.PI) / 180) > 0.001 ? second : m);
   return [p(`M0 0L${at(r1, a)}L${at(r2, a - half)}Z`, side(-1), { n: a - 72 }), p(`M0 0L${at(r1, a)}L${at(r2, a + half)}Z`, side(1), { n: a + 72 })];
 }).flat();
 const rays = (n: number, r1: number, r2: number, m: Mat): Art => [p(star(n, r1, r2), m)];
-const rivet = (x: number, y: number, m: Mat = 'gold', r = 1.5) => ball(x, y, r, m);
-const petal = (len: number, w: number, m: Mat): Art => [p(`M0 0C${-w} ${-len * 0.25} ${-w} ${-len * 0.66} 0 ${-len}Z`, m, { n: 180, a: 222 }), p(`M0 0C${w} ${-len * 0.25} ${w} ${-len * 0.66} 0 ${-len}Z`, m, { n: 0, a: -42 })];
-const leafy = (len: number, w: number, m: Mat): Art => [...petal(len, w, m), p(`M0 0V${-len * 0.9}M0 ${-len * 0.16}L${-w * 0.62} ${-len * 0.4}M0 ${-len * 0.34}L${-w * 0.6} ${-len * 0.57}M0 ${-len * 0.52}L${-w * 0.44} ${-len * 0.71}M0 ${-len * 0.68}L${-w * 0.24} ${-len * 0.82}`, m, { plain: -0.7, w: 1 })];
+export const rivet = (x: number, y: number, m: Mat = 'gold', r = 1.5) => ball(x, y, r, m);
+export const petal = (len: number, w: number, m: Mat): Art => [p(`M0 0C${-w} ${-len * 0.25} ${-w} ${-len * 0.66} 0 ${-len}Z`, m, { n: 180, a: 222 }), p(`M0 0C${w} ${-len * 0.25} ${w} ${-len * 0.66} 0 ${-len}Z`, m, { n: 0, a: -42 })];
+export const leafy = (len: number, w: number, m: Mat): Art => [...petal(len, w, m), p(`M0 0V${-len * 0.9}M0 ${-len * 0.16}L${-w * 0.62} ${-len * 0.4}M0 ${-len * 0.34}L${-w * 0.6} ${-len * 0.57}M0 ${-len * 0.52}L${-w * 0.44} ${-len * 0.71}M0 ${-len * 0.68}L${-w * 0.24} ${-len * 0.82}`, m, { plain: -0.7, w: 1 })];
 const band = (rx: number, w: number, m: Mat): Art => [p(`M${-rx} 0A${rx} ${rx} 0 1 1 ${rx} 0A${rx} ${rx} 0 1 1 ${-rx} 0M${-rx + w} 0A${rx - w} ${rx - w} 0 1 0 ${rx - w} 0A${rx - w} ${rx - w} 0 1 0 ${-rx + w} 0Z`, m)];
 const halfBand = (rx: number, w: number, m: Mat): Art => [p(`M${-rx} 0A${rx} ${rx} 0 0 0 ${rx} 0H${rx - w}A${rx - w} ${rx - w} 0 0 1 ${-rx + w} 0Z`, m)];
 
 /** Half of a ring that is seen from the side. The lower half is in front. */
-const ringHalf = (r: number, w: number, m: Mat, flat: number, deg: number, x = 32, y = 32): Art => put(halfBand(r, w, m).map((q) => ({ ...q, d: place(q.d, [1, 0, 0, flat, 0, 0]) })), x, y, 1, deg);
+export const ringHalf = (r: number, w: number, m: Mat, flat: number, deg: number, x = 32, y = 32): Art => put(halfBand(r, w, m).map((q) => ({ ...q, d: place(q.d, [1, 0, 0, flat, 0, 0]) })), x, y, 1, deg);
 /** A flame. It stands on 0, 28 and its tip is at 0, -31. "rich" adds more tongues and the lines that lead to them. */
-const fire = (m: Mat, rich = true): Art => rich ? [
+export const fire = (m: Mat, rich = true): Art => rich ? [
   p('M2 -31C1 -22 6 -17 10 -12C12 -15 12 -19 11 -23C17 -17 21 -7 20 4C22 2 23 0 23 -3C27 8 24 19 16 25C11 28.6 5 29.6 0 29.6C-6 29.6 -12 28.4 -16.6 24.6C-24 18 -25.6 8 -21.6 -4C-21 0 -19.6 2 -17.6 3.6C-19 -5 -16 -12 -11.6 -19C-11.4 -14 -10 -11 -7.6 -9C-7 -17 -3 -25 2 -31Z', m, { k: 0.3, a: 62 }),
   p('M-17 21C-21.4 14 -21.6 7 -20.4 2M-13 22C-16.6 12 -15.6 -1 -11.2 -12.6M17 21C21 14 22 8 22 3M13 22C17.4 12 17 -4 13 -15.6M-3 -11C-2.4 -17 -0.4 -22 1.4 -25.6', m, { plain: -0.8, w: 1.1 }),
   p('M1 -15C2 -7 9.6 -2 10.4 8C11 19 6 25.6 0 25.6C-6.6 25.6 -11.4 19 -10.4 9C-9.8 4 -7 1 -6 -3.4C-4 -1.4 -3 1 -3 3C-1 -2 1.6 -8 1 -15Z', m, { glow: true }), p('M-6.4 19C-8 14 -7 9 -5 5M6.6 19C8 13 6.6 7 3.6 1.4', m, { plain: -0.8, w: 0.9 }),
   p('M0 4.6C2 9 4.8 11.4 4.2 17C3.6 21 1.8 22.6 0 22.6C-2.6 22.6 -4.8 20.6 -4.4 16.4C-4 13 -1.2 10.4 0 4.6Z', m, { glow: true }),
 ] : [p('M1 -31C4 -20 15 -15 19 -4C24 10 17 28 0 29C-17 28 -24 11 -18 -3C-16 -8 -13 -11 -12 -17C-7 -14 -5 -10 -5 -6C0 -12 3 -21 1 -31Z', m, { k: 0.3 }), p('M0 -2C2 4 7 8 6 17C5 22 2 24 0 24C-3 24 -7 21 -6.4 15C-6 10 -1 6 0 -2Z', m, { glow: true })];
-const drop = (x: number, y: number, k: number, m: Mat, more: Partial<Part> = {}): Art => put([p('M0 -12C4 -5 9 0 9 6C9 11.6 5 15 0 15C-5 15 -9 11.6 -9 6C-9 0 -4 -5 0 -12Z', m, more)], x, y, k);
-const pill = (x: number, y: number, w: number, h: number, r: number) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
+export const drop = (x: number, y: number, k: number, m: Mat, more: Partial<Part> = {}): Art => put([p('M0 -12C4 -5 9 0 9 6C9 11.6 5 15 0 15C-5 15 -9 11.6 -9 6C-9 0 -4 -5 0 -12Z', m, more)], x, y, k);
+export const pill = (x: number, y: number, w: number, h: number, r: number) => `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`;
 /** An axe with one blade. The middle of the handle is at 0, 0, and the blade looks to the right. */
 const axe = (m: Mat, haft: Mat, trim: Mat): Art => [
   p('M0 -27V31', haft, { w: 4.4 }), p('M0 14V31', 'leather', { w: 4.8 }), p('M-2.4 17L2.4 15.6M-2.4 21L2.4 19.6M-2.4 25L2.4 23.6', 'leather', { plain: -0.9, w: 0.9 }),
   p('M-3 -22L-13 -16.4L-3 -11Z', m, { n: 190 }), p('M2 -25C10 -27 16 -31 21 -35C27 -24 27 -9 20 3C15 -3 9 -7 2 -8Z', m), p('M21 -31C24.4 -22 24.4 -11 19.6 -1', m, { plain: 0.98, w: 1.6 }), p(box(-4, -26, 8, 19), trim), rivet(0, -20, 'gold', 1.5), rivet(0, -13, 'gold', 1.5), ball(0, 31, 3.2, trim),
 ];
 /** Short rays of light around a point, between two circles. */
-const glory = (x: number, y: number, r1: number, r2: number, n = 12): Art => [p(Array.from({ length: n }, (_, i) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2, b = 0.85 / r1, r = i % 2 ? r2 - (r2 - r1) * 0.35 : r2, at = (q: number, t: number) => `${(x + q * Math.cos(t)).toFixed(2)} ${(y + q * Math.sin(t)).toFixed(2)}`; return `M${at(r1, a - b)}L${at(r, a)}L${at(r1, a + b)}Z`; }).join(''), 'light', { plain: 1, lit: true })];
+export const glory = (x: number, y: number, r1: number, r2: number, n = 12): Art => [p(Array.from({ length: n }, (_, i) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2, b = 0.85 / r1, r = i % 2 ? r2 - (r2 - r1) * 0.35 : r2, at = (q: number, t: number) => `${(x + q * Math.cos(t)).toFixed(2)} ${(y + q * Math.sin(t)).toFixed(2)}`; return `M${at(r1, a - b)}L${at(r, a)}L${at(r1, a + b)}Z`; }).join(''), 'light', { plain: 1, lit: true })];
 /** The lines of a face, as in old prints of the sun and the moon. The nose is at 0, 0, and the face fits in a circle of 9. */
 const face: Art = [
   p('M-6.6 -2.6C-5 -4.6 -2.8 -4.4 -1.4 -2.8C-1.2 -0.6 -1.6 0.8 -2 1.8C-1.4 2.9 1.4 2.9 2 1.8C1.6 0.8 1.2 -0.6 1.4 -2.8C2.8 -4.4 5 -4.6 6.6 -2.6M-5.6 -0.8C-4.6 -1.9 -3.2 -1.8 -2.4 -0.8C-3.4 0 -4.8 0 -5.6 -0.8ZM5.6 -0.8C4.6 -1.9 3.2 -1.8 2.4 -0.8C3.4 0 4.8 0 5.6 -0.8Z', 'shade', { plain: -1, w: 0.8, fine: true }),
   p('M-3 4.8C-1.4 4.3 -0.6 4.7 0 5C0.6 4.7 1.4 4.3 3 4.8C1.6 6.4 -1.6 6.4 -3 4.8Z', 'shade', { plain: -1, fine: true }), p(`${disc(0.75, -4, -0.9)}${disc(0.75, 4, -0.9)}`, 'shade', { plain: -1, fine: true }), p('M-6.8 2.6C-6.4 3.8 -5.8 4.6 -4.8 5.2M6.8 2.6C6.4 3.8 5.8 4.6 4.8 5.2', 'shade', { plain: -1, w: 0.6, fine: true }),
 ];
 /** A dark dot in an eye. */
-const pupil = (x: number, y: number, r = 1.4): Part => p(disc(r, x, y), 'shade', { plain: -1 });
+export const pupil = (x: number, y: number, r = 1.4): Part => p(disc(r, x, y), 'shade', { plain: -1 });
 /** Lightning from the top to the bottom. */
 const bolt = (m: Mat): Art => [p('M4 -20L-12 3H-1L-7 21L13 -5H2L10 -20Z', m, { glow: true })];
 /** One wing, for the left side. Its root is at 0, 0. */
-const wing = (m: Mat, k = 1): Art => put([-108, -88, -68, -48, -28].flatMap((d, i) => put(petal([21, 26, 30, 31, 29][i], 5.4, m), i * 0.6, -i * 2.2, 1, d)).concat(put(petal(17, 6.4, m), 0, 0, 1, -62)), 0, 0, k);
+export const wing = (m: Mat, k = 1): Art => put([-108, -88, -68, -48, -28].flatMap((d, i) => put(petal([21, 26, 30, 31, 29][i], 5.4, m), i * 0.6, -i * 2.2, 1, d)).concat(put(petal(17, 6.4, m), 0, 0, 1, -62)), 0, 0, k);
 
 export const CLASS_ART: Record<string, Art> = {
   // Antlers around a living leaf

@@ -17,6 +17,24 @@ test('a GM finds a creature by kind, challenge rating and name', async ({ page }
   await page.getByRole('button', { name: 'Use Dire wolf' }).click(); await expect(page.getByRole('heading', { level: 1, name: 'Dire wolf' })).toBeVisible();
   await expect(page.getByText('Manual of Monsters, page')).toBeVisible();
 });
+test('each kind of creature has its own picture, and the picture follows the kind', async ({ page }) => {
+  await page.goto('/#/new-npc');
+  const pic = (where: string) => page.locator(`${where} img.icon`), src = (where: string) => pic(where).first().getAttribute('src');
+  await page.getByLabel('Find by name').fill('raptor'); await expect(pic('.add-list li').first()).toHaveAttribute('data-kind', 'beast');
+  await page.getByRole('button', { name: 'Use Raptor', exact: true }).click(); await expect(pic('.banner')).toHaveAttribute('data-kind', 'beast'); const beast = await src('.banner');
+  // The "?" button explains the kind.
+  await page.getByRole('button', { name: /Explain/ }).click(); await page.getByText('Medium beast. Challenge 1.').click(); await expect(page.locator('.explain')).toContainText('An animal, such as a wolf'); await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Stop explaining' }).click();
+  await page.goto(page.url().replace(/$/, '/edit'));
+  const kinds = page.getByRole('group', { name: 'Kind of creature' }), look = page.getByRole('group', { name: 'Style', exact: true }), pressed = (g: typeof kinds, name: string) => expect(g.getByRole('button', { name: new RegExp(`^${name}`) })).toHaveAttribute('aria-pressed', 'true');
+  await expect(kinds.getByRole('button')).toHaveCount(15); await pressed(kinds, 'Beast'); await pressed(look, 'Hunter');
+  // A new kind brings its own colours, until the GM chooses other ones.
+  await kinds.getByRole('button', { name: 'Undead' }).click(); await pressed(kinds, 'Undead'); await pressed(look, 'Death Knight');
+  await look.getByRole('button', { name: 'Mage', exact: true }).click(); await kinds.getByRole('button', { name: 'Plant' }).click(); await pressed(look, 'Mage');
+  await page.getByLabel('People, tribe or family').pressSequentially('old forest');
+  await page.getByRole('button', { name: 'Open the sheet' }).first().click();
+  await expect(page.getByText('Medium plant (old forest). Challenge 1.')).toBeVisible(); await expect(pic('.banner')).toHaveAttribute('data-kind', 'plant'); expect(await src('.banner')).not.toBe(beast);
+  await page.goto('/'); await expect(pic('.card')).toHaveAttribute('data-kind', 'plant');
+});
 test('a companion gets numbers for the level of its hero', async ({ page }) => {
   await page.goto('/#/new-npc');
   await page.getByRole('button', { name: 'Companions and demons' }).click();

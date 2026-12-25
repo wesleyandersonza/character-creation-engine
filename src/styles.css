@@ -147,6 +147,9 @@ footer { margin-top: 2.5rem; }
 /* Pictures to choose from */
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); gap: var(--gap); }
 .picks.small { grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
+/* The kinds of creatures: a picture above a name, so that many of them fit on a phone. */
+.picks.kinds { grid-template-columns: repeat(auto-fill, minmax(min(5.2rem, 100%), 1fr)); gap: .5rem; } .kinds .pick { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; text-align: center; padding: .5rem .1rem; gap: .2rem; } .kinds .pick > .icon { grid-area: auto; width: 3.5rem; height: auto; }
+.kinds .pick > b { grid-area: auto; font-size: .86rem; font-family: var(--body-font); overflow-wrap: normal; } .kinds .pick { position: relative; } .kinds .pick[aria-pressed='true'] b::after { content: '✓'; position: absolute; top: .1rem; right: .35rem; font-weight: 700; } .picks + p { margin-top: .6rem; } .btn.toggle .icon { margin: -.2rem 0 -.2rem -.3rem; }
 .pick { display: grid; align-content: start; justify-items: start; gap: .25rem; text-align: left; padding: .9rem; min-height: var(--tap); border: 1.5px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); line-height: 1.4; }
 .pick b { font-size: 1.15rem; font-family: var(--head-font); line-height: 1.2; } .pick > span { color: var(--soft); } .pick > .tag { color: var(--ink); }
 .pick[aria-pressed='true'] { border-color: var(--accent-ink); background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
@@ -216,7 +219,7 @@ span.num { border-color: var(--hair); }
 /* Small numbers with the name on the left and the buttons on the right */
 .coins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 0 1.5rem; margin-bottom: .5rem; }
 .coins .stepper { flex-wrap: nowrap; margin: 0; padding: .4rem 0; border-top: 1px solid var(--hair); } .coins .stepper-label { flex: 1 1 auto; font-weight: 400; min-width: 0; } .coins .stepper output { min-width: 2.6rem; }
-.add-list li { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .55rem 0; border-top: 1px solid var(--hair); max-width: none; } .add-list li > div > * { display: block; } .add-list .btn { flex: none; }
+.add-list li { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .55rem 0; border-top: 1px solid var(--hair); max-width: none; } .add-list li > div { flex: 1; min-width: 0; } .add-list li > div > * { display: block; } .add-list .icon { flex: none; } .add-list .btn { flex: none; }
 .portrait { display: grid; gap: .75rem; margin-bottom: .75rem; } .portrait img { max-width: 14rem; max-height: 14rem; border: 2px solid var(--accent-line); }
 .sum { border-collapse: collapse; margin: .5rem 0; min-width: min(20rem, 100%); } .sum th { text-align: left; font-weight: 400; padding: .3rem 1.5rem .3rem 0; } .sum td { text-align: right; font-weight: 700; } .sum .total > * { border-top: 1.5px solid var(--line); font-weight: 700; }
 
@@ -296,6 +299,7 @@ span.num { border-color: var(--hair); }
 /* Very little room, for example a small phone with very large text: everything is in one column, and only the "?" stays on the screen. */
 :where(.micro) {
   .big, .topic, .pick, .card-open, .vitals, .attack { grid-template-columns: minmax(0, 1fr); } .big > *, .topic > *, .pick > :not(.icon), .pick .icon, .vitals .nums-box { grid-area: auto !important; }
+  .kinds .pick { padding: .3rem .1rem; } .kinds .pick > .icon { width: 2.8rem; }
   .card, .card-open { flex-direction: column; align-items: stretch; } .stick, .inspect-bar { position: static; } .app { --foot: 0px; } .app:has(.tabs) { --foot: calc(max(58px, var(--tap)) + 1px); }
   .vitals .nums, .mini .row { grid-template-columns: minmax(0, 1fr); } .vitals .nums > *, .vitals .nums[data-n] > :nth-child(n) { grid-column: auto; }
   .card-text > *, .card-open { max-width: 100%; min-width: 0; overflow-wrap: anywhere; } .step-line { flex-wrap: wrap; } .step-line .btn { flex: 1 1 100%; }
@@ -411,13 +415,6 @@ span.num { border-color: var(--hair); }
 .snow { position: absolute; left: calc(50% - 60vw); width: 120vw; top: calc(-55 * var(--px) - 75vh); height: calc(150vh + 110 * var(--px)); background-size: calc(120 * var(--px)) calc(110 * var(--px)); image-rendering: pixelated; pointer-events: none; animation: snow 19s linear infinite, sway 7s ease-in-out infinite alternate; } .snow.near { animation-duration: 11s, 5s; }
 @keyframes snow { to { transform: translateY(calc(110 * var(--px))); } } @keyframes sway { from { translate: -1.6vw 0; } to { translate: 1.6vw 0; } }
 .light { animation: light 2.2s steps(1) infinite; } .light + .light { animation-delay: -1.1s; } @keyframes light { 0% { opacity: 1; } 50%, 100% { opacity: .3; } }
-/* High noon, for a person who waits: two bars like in an old film, warm light, a large sun, two hats, and something that rolls past. */
-.view::after { content: ''; position: absolute; z-index: 1; left: calc(50% - 60vw); width: 120vw; top: calc(60 * var(--px) - 130vh); height: 260vh; background: radial-gradient(circle at 50% calc(50% - 44 * var(--px)), #fff1bccc 0, #ffd98499 calc(34 * var(--px)), #f7ae6b73 calc(120 * var(--px)), #ec936473); opacity: 0; pointer-events: none; transition: opacity 1.6s ease; } .noon .view::after { opacity: 1; }
-.stage::before, .stage::after { content: ''; position: absolute; z-index: 5; left: 0; right: 0; height: 9vh; background: #4a3f55; pointer-events: none; transition: transform 1s cubic-bezier(.3, .8, .3, 1); } .stage::before { top: 0; transform: translateY(-102%); } .stage::after { bottom: 0; transform: translateY(102%); } .stage.noon::before, .stage.noon::after { transform: none; }
-.noon .heading { opacity: 0; } .sun { transform-origin: 10.227% 14.545%; transition-duration: 2.4s; } .noon .sun { transform: translateX(39.773%) scale(2.5); }
-.hat { animation: hat 13s linear both; } .pc .hat { animation-delay: .35s; } @keyframes hat { 0%, 8% { transform: translateY(-90px); animation-timing-function: cubic-bezier(.4, 0, .9, .6); } 11.5% { transform: none; animation-timing-function: ease-out; } 12.5% { transform: translateY(-3px); animation-timing-function: ease-in; } 13.5%, 91% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .9, .5); } 95%, 100% { transform: translateY(-90px); } }
-.squint { animation: squint 13s steps(1) both; } @keyframes squint { 0% { opacity: 0; } 16% { opacity: 1; } 88%, 100% { opacity: 0; } }
-.roller { position: absolute; z-index: 1; left: calc(50% - 9 * var(--px)); top: calc(86 * var(--px)); width: calc(18 * var(--px)); animation: roll 5.6s linear 4.2s both; } .roller svg { display: block; animation: over 1.4s linear 4.2s 4, hops .7s ease-in-out 4.2s 8 alternate; } @keyframes roll { from { transform: translateX(calc(-54vw - 10 * var(--px))); } to { transform: translateX(calc(54vw + 10 * var(--px))); } } @keyframes over { to { rotate: 1turn; } } @keyframes hops { to { translate: 0 calc(-5 * var(--px)); } }
 /* Packing up: the cloud covers the tent (0 to 1.7 s), the character stands with a pack, and then walks to the hills (2.1 to 3.4 s). */
 .packing .choice, .packing .topbar, .at-camp:has(.packing) .topbar { opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility .3s; }
 .packing .tent { pointer-events: none; }

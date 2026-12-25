@@ -85,7 +85,7 @@ export interface Palette {
 export const styleKey = (classId: string, sub?: string) => (sub && SUB_TONE[`${classId}/${sub}`] ? `${classId}/${sub}` : classId);
 
 /** "strong" is a setting for people who need more contrast. */
-export function palette(classId: string, sub: string | undefined, tone: Tone, strong = false): Palette {
+export function palette(classId: string, sub: string | undefined, tone: Tone, strong = false, sign?: string): Palette {
   const c = CLASS_TONE[classId] ?? CLASS_TONE.warrior, st = sub ? SUB_TONE[`${classId}/${sub}`] : undefined;
   const t: Tone = tone === 'dark' ? 'dark' : 'light', light = t === 'light', dir = light ? -1 : 1, [, C, H] = c.hi;
   // The grey has a very small part of the highlight in it, so that both belong together.
@@ -104,7 +104,7 @@ export function palette(classId: string, sub: string | undefined, tone: Tone, st
     shade: light ? `rgb(${rgbOf(grey(0.45, 0.02))} / .18)` : 'rgb(0 0 0 / .28)', veil: light ? `rgb(${rgbOf(grey(0.42, 0.02))} / .5)` : 'rgb(0 0 0 / .5)',
     accent, onAccent, accentInk, accentLine: fit([light ? 0.72 : 0.7, C * 1.2, H], grounds, strong ? 6 : 3.05, dir), accentSoft: light ? hex([0.965, C * 0.22, H]) : hex([strong ? 0.28 : 0.42, C * 0.45, H]),
     good, onGood, goodInk: fit([light ? 0.54 : 0.84, 0.09, 152], grounds, 4.6, dir), bad, onBad, badInk: fit([light ? 0.55 : 0.82, 0.12, 20], grounds, 4.6, dir),
-    cut: hex([strong ? 0.24 : light ? 0.36 : 0.25, Math.min(light ? 0.065 : 0.05, C * 0.8), c.cut ?? H]), tint: hex(strong ? [0.95, C * 0.45, H] : [c.hi[0] + (light ? 0.035 : 0.01), C * 0.85, H]), pip: st?.pip ?? 'dot',
+    cut: hex([strong ? 0.24 : light ? 0.36 : 0.25, Math.min(light ? 0.065 : 0.05, C * 0.8), c.cut ?? H]), tint: hex(strong ? [0.95, C * 0.45, H] : [c.hi[0] + (light ? 0.035 : 0.01), C * 0.85, H]), pip: sign ?? st?.pip ?? 'dot',
     art: { m: ramp(0.86, 0.011, c.quiet), n: ramp(c.hi[0] - 0.02, C, H), a: ramp(0.76, Math.min(0.1, sc * 0.65), sh), edge: hex(light ? [0.58, 0.016, c.quiet] : [0.24, 0.015, c.quiet]) },
   };
 }

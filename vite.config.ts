@@ -9,8 +9,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     ...(mode === 'single' ? [viteSingleFile()] : [VitePWA({
-      registerType: 'autoUpdate', injectRegister: false,
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,woff,svg,png,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      // The app has its own service worker, which always asks for the newest version first.
+      strategies: 'injectManifest', srcDir: 'src', filename: 'sw.js', injectRegister: false,
+      injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,woff,svg,png,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
       manifest: {
         name: 'Azeroth Character Sheets', short_name: 'Azeroth Sheets', description: 'Character sheets and NPCs for one-shot games.', lang: 'en-GB',
         start_url: './', scope: './', display: 'standalone', background_color: '#f7f7f7', theme_color: '#f7f7f7',

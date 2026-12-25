@@ -68,9 +68,10 @@ export function rollDamage(label: string, dice: string, critical = false, type =
 export const showRoll = (roll: Roll, after?: () => void, type = '') => put({ roll, bonus: 0, after }, type);
 
 // ---- Pictures ----
-export function Icon({ cls, sub, size = 48, label }: { cls: string; sub?: string; size?: number | string; label?: string }) {
+/** The woodcut of a class or subclass. With "kind" it shows that type of creature in the colours of the class. */
+export function Icon({ cls, sub, kind, size = 48, label }: { cls: string; sub?: string; kind?: string; size?: number | string; label?: string }) {
   const look = useStore((s) => s.settings), id = getSubclass(cls, sub)?.id;
-  return <img className="icon" src={crestUrl(cls, id, themeFor(cls, id, look).pal, typeof size === 'number' && size >= 84 ? 'fine' : 'small')} width={size} height={size} alt={label ?? ''} draggable={false} decoding="async" />;
+  return <img className="icon" data-kind={kind} src={crestUrl(kind ? 'creature' : cls, kind ?? id, themeFor(cls, id, look).pal, typeof size === 'number' && size >= 84 ? 'fine' : 'small')} width={size} height={size} alt={label ?? ''} draggable={false} decoding="async" />;
 }
 const UI: Record<string, string> = {
   dice: 'M12 1.8L21 7V17L12 22.2L3 17V7ZM12 6.6L7 14.8H17ZM12 6.6V2.4M7 14.8L3.4 16.8M17 14.8L20.6 16.8',
@@ -135,12 +136,12 @@ export function Select({ label, value, set, options, hint, k, hide }: { label: s
   );
 }
 /** A row of large buttons of which one is chosen. */
-export function Pick<T extends string>({ label, value, set, options, k }: { label: string; value: T; set: (v: T) => void; options: { value: T; label: string }[]; k?: string }) {
+export function Pick<T extends string>({ label, value, set, options, k }: { label: string; value: T; set: (v: T) => void; options: { value: T; label: string; pic?: ReactNode }[]; k?: string }) {
   const id = useId();
   return (
     <div className="field" role="group" aria-labelledby={id} {...(k ? x(k) : {})}>
       <span id={id} className="label">{label}</span>
-      <div className="row">{options.map((o) => <button key={o.value} type="button" className="btn toggle" aria-pressed={o.value === value} onClick={() => set(o.value)}>{o.label}</button>)}</div>
+      <div className="row">{options.map((o) => <button key={o.value} type="button" className="btn toggle" aria-pressed={o.value === value} onClick={() => set(o.value)}>{o.pic}{o.label}</button>)}</div>
     </div>
   );
 }

@@ -21,5 +21,5 @@ export const RULE_GROUPS: { title: string; keys: string[] }[] = [
   { title: 'Health and rest', keys: ['hp', 'temp-hp', 'hit-dice', 'death-saves', 'stable', 'bloodied', 'short-rest', 'long-rest', 'exhaustion'] },
   { title: 'Magic', keys: ['spell', 'cantrip', 'slot', 'concentration', 'spell-dc', 'spell-attack', 'prepared', 'known', 'ritual', 'components', 'shadow-magic', 'mana', 'attunement'] },
   { title: 'Your character', keys: ['race', 'class', 'subclass', 'background', 'alignment', 'level', 'xp', 'asi', 'feat', 'passive-perception', 'size', 'multiclass', 'prestige', 'standard-array', 'point-buy', 'override'] },
-  { title: 'For the Game Master', keys: ['gm', 'npc', 'cr'] },
+  { title: 'For the Game Master', keys: ['gm', 'npc', 'creature', 'cr'] },
 ];

@@ -6,6 +6,8 @@ import { drawFrame, EMBLEMS, frameSvg, PIPS, signSvg } from '../src/theme/frames
 import { parse } from '../src/theme/draw';
 import { cornerIcon, crest } from '../src/theme/icons';
 import { CLASS_ART, SUB_ART } from '../src/theme/emblems';
+import { KIND_ART, KIND_GROUND, KIND_SIGN } from '../src/theme/bestiary';
+import { KINDS } from '../src/rules/kinds';
 
 const styles = CLASSES.flatMap((c) => [[c.id, undefined] as const, ...c.subclasses.map((s) => [c.id, s.id] as const)]);
 describe('styles', () => {
@@ -46,6 +48,26 @@ describe('styles', () => {
       expect(contrast(p.accentLine, p.panel), `${name} bars`).toBeGreaterThanOrEqual(3);
       if (!strong) for (const h of [p.ink, p.page, p.panel, p.field, p.accent, p.onAccent, p.accentInk, p.accentSoft]) expect(['#000000', '#ffffff'], `${name} has no pure black or white`).not.toContain(h);
     }
+  });
+});
+describe('kinds of creatures', () => {
+  const pal = { cut: '#112233', tint: '#ddeeff' };
+  it('has a woodcut, a pattern, a corner and a small sign for every kind', () => {
+    for (const k of KINDS) { const [cls, sub] = k.look.split('/'); expect(KIND_ART[k.id], k.id).toBeDefined(); expect(KIND_GROUND[k.id], k.id).toBeDefined(); expect(KIND_SIGN[k.id], k.id).toBeDefined(); expect(PIPS[k.sign], k.id).toBeDefined(); expect(styles.some(([c, s]) => c === cls && s === sub), k.look).toBe(true); }
+    for (const list of [Object.keys(KIND_ART), Object.keys(KIND_SIGN), Object.keys(KIND_GROUND)]) expect(list.sort()).toEqual(KINDS.map((k) => k.id).sort());
+    expect(new Set(KINDS.map((k) => k.sign)).size).toBe(KINDS.length);
+  });
+  it('never shares a picture with a class or with another kind, and has only two colours', () => {
+    for (const detail of ['fine', 'small'] as const) {
+      const all = [...styles.map(([c, s]) => crest(c, s, pal, detail)), ...KINDS.map((k) => crest('creature', k.id, pal, detail))];
+      expect(new Set(all).size).toBe(styles.length + KINDS.length);
+      for (const [i, svg] of all.slice(styles.length).entries()) { expect(new Set(svg.match(/#[0-9a-f]{3,6}\b/gi)), KINDS[i].id).toEqual(new Set([pal.cut, pal.tint])); expect(svg, KINDS[i].id).not.toMatch(/NaN|undefined|Infinity/); expect(svg.length, KINDS[i].id).toBeLessThan(detail === 'fine' ? 130_000 : 45_000); }
+    }
+    expect(new Set([...styles.map(([c, s]) => cornerIcon(c, s, pal)), ...KINDS.map((k) => cornerIcon('creature', k.id, pal))]).size).toBe(styles.length + KINDS.length);
+  });
+  it('puts the sign of the kind in the corners and in the pattern of the border', () => {
+    const draw = (kind?: string) => frameSvg('hunter', undefined, palette('hunter', undefined, 'light', false, KINDS.find((k) => k.id === kind)?.sign), 'main', 900, 300, 40, 'x', kind);
+    expect(draw('beast')).not.toBe(draw()); expect(draw('beast')).not.toBe(draw('swarm')); expect(draw('beast')).toContain(cornerIcon('creature', 'beast', palette('hunter', undefined, 'light')));
   });
 });
 describe('colours', () => {
