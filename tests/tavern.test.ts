@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLASSES, getClass, getRace, guess, RACE_LIST, RACES, recommend, SAMPLE, subFor } from '../src/tavern/basics';
+import { CLASSES, getClass, getRace, guess, RACE_LIST, RACES, subFor } from '../src/tavern/basics';
 import { WORDS } from '../src/tavern/words';
 
 describe('the basics of 5th edition', () => {
@@ -13,12 +13,7 @@ describe('the basics of 5th edition', () => {
   });
   it('explains words that point to other words that exist', () => { for (const [k, w] of Object.entries(WORDS)) for (const s of w.see ?? []) expect(WORDS[s], `${k} > ${s}`).toBeDefined(); });
 });
-describe('the three ways', () => {
-  it('can lead to every class in the game', () => {
-    const best = new Set<string>();
-    SAMPLE[0].choices.forEach((_, a) => SAMPLE[1].choices.forEach((__, b) => SAMPLE[2].choices.forEach((___, c) => { const r = recommend([a, b, c]); expect(r.length).toBeGreaterThanOrEqual(3); r.slice(0, 3).forEach((x) => best.add(x)); r.forEach((x) => expect(getClass(x), x).toBeDefined()); })));
-    expect([...best].sort()).toEqual(CLASSES.map((c) => c.id).sort());
-  });
+describe('the quick guess', () => {
   it('guesses a complete character that fits the wishes', () => {
     for (const way of ['any', 'weapons', 'magic', 'both'] as const) for (const ease of ['any', 'easy'] as const) for (const level of [1, 2, 3, 20]) for (const r of [0, 0.35, 0.7, 0.999]) {
       const g = guess({ way, ease, level }, () => r), c = getClass(g.cls)!;

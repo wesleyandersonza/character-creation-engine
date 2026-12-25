@@ -4,7 +4,7 @@ import { DECORS, decorFor, type DecorId } from './art/decor';
 import { KEEPS } from './art/people';
 import { hueOf } from './art/room';
 import { dice } from './art/px';
-import { getClass, getRace, subFor } from './basics';
+import { getClass, getRace, getSub, subFor } from './basics';
 import { getBackground } from './rules/backgrounds';
 import { getThing } from './rules/gear';
 import { ABILITIES, ALIGNMENTS, EMPTY, type Build, type Item, type Scores } from './rules/model';
@@ -15,7 +15,7 @@ export type Way = 'game' | 'story' | 'guess';
 export interface Hero extends Build {
   id: string; name: string;
   /** The campaign of this character. Without one, the character sits on the ground floor. */
-  campaign: string | null; role: Role; notes: string; made: number; updated: number;
+  campaign: string | null; role: Role; /** The subclass that the adventure suggested, for the level at which the class chooses one. */ wish: string; notes: string; made: number; updated: number;
 }
 /** What a Game Master can say about a campaign. */
 export interface Context { name: string; gm: string; /** The level of new characters. */ level: number; story: string; decor: DecorId }
@@ -44,7 +44,7 @@ function core(r: Record<string, unknown>) {
   const base = obj(r.base), whole = (x: unknown, min: number, max: number, d: number) => Math.min(max, Math.max(min, Math.round(num(x, d)))), one = <T extends string>(x: unknown, l: readonly T[]) => l.find((v) => v === x) ?? l[0];
   const picks = Object.fromEntries(Object.entries(obj(r.picks)).slice(0, 200).map(([k, v]) => [k.slice(0, 40), Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 100).map((x: string) => x.slice(0, 60)) : []]));
   const gear = (Array.isArray(r.gear) ? r.gear : []).slice(0, 400).map(obj).flatMap((i): Item[] => { const id = str(i.id, 60), name = str(i.name, 120).trim(), n = whole(i.n, 1, 9999, 1); return id === 'own' ? (name ? [{ id, n, name }] : []) : getThing(id) ? [{ id, n, ...(i.worn === true && getThing(id)!.armor ? { worn: true } : {}) }] : []; });
-  return { name: str(r.name, 80), race: getRace(str(r.race, 40))?.id ?? '', cls, sub: subFor(cls, str(r.sub, 40), lvl), level: lvl,
+  return { wish: getSub(cls, str(r.wish, 40))?.id ?? '', name: str(r.name, 80), race: getRace(str(r.race, 40))?.id ?? '', cls, sub: subFor(cls, str(r.sub, 40), lvl), level: lvl,
     base: ABILITIES.every((a) => typeof base[a] === 'number') ? Object.fromEntries(ABILITIES.map((a) => [a, whole(base[a], 1, 30, 10)])) as Scores : null, method: one(r.method, ['array', 'points', 'dice', 'own'] as const),
     background: getBackground(str(r.background, 40))?.id ?? '', picks, align: ALIGNMENTS.find((a) => a.id === r.align)?.id ?? '', traits: str(r.traits, 5000), ideal: str(r.ideal, 5000), bond: str(r.bond, 5000), flaw: str(r.flaw, 5000), funds: one(r.funds, ['kit', 'gold'] as const), gear, purse: whole(r.purse, 0, 1e9, 0), campaign: str(r.campaign, 80) || null, role: r.role === 'backup' ? 'backup' as const : 'main' as const };
 }
@@ -149,8 +149,8 @@ export const heroesOn = (s: Data, floor: string) => s.heroes.filter((h) => floor
 export const floorOf = (s: Data, h: Hero) => (s.campaigns.some((c) => c.id === h.campaign) ? h.campaign! : GROUND);
 /** The draft gives its id to the character, because the look of a character in the pictures comes from the id. */
 export function addHero(x: Partial<Draft> & Pick<Draft, 'name' | 'race' | 'cls'>): Hero {
-  const d = { ...EMPTY, campaign: null, role: 'main' as const, ...x };
-  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), ...build(d), ...kitOf(d), name: d.name.trim(), sub: subFor(d.cls, d.sub, d.level), campaign: d.campaign, role: d.campaign ? d.role : 'main', notes: '', made: now, updated: now };
+  const d = { ...EMPTY, campaign: null, role: 'main' as const, wish: '', ...x };
+  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), ...build(d), ...kitOf(d), name: d.name.trim(), sub: subFor(d.cls, d.sub, d.level), campaign: d.campaign, role: d.campaign ? d.role : 'main', wish: getSub(d.cls, d.wish)?.id ?? '', notes: '', made: now, updated: now };
   commit({ heroes: [...state.heroes, h] });
   void navigator.storage?.persist?.().catch(() => false);
   return h;
@@ -167,7 +167,7 @@ export function setDraft(draft: Draft | null) {
 }
 /** Only the choices of a character, without its name and place. */
 export const build = (d: Build): Build => Object.fromEntries((['sub', ...Object.keys(EMPTY)] as (keyof Build)[]).map((k) => [k, d[k]])) as unknown as Build;
-export const newDraft = (way: Way, campaign: string | null): Draft => ({ ...EMPTY, level: state.campaigns.find((c) => c.id === campaign)?.level ?? 1, id: uid(), way, answers: [], name: '', campaign, role: 'main' });
+export const newDraft = (way: Way, campaign: string | null): Draft => ({ ...EMPTY, level: state.campaigns.find((c) => c.id === campaign)?.level ?? 1, id: uid(), way, answers: [], name: '', campaign, role: 'main', wish: '' });
 
 // ---- Files ----
 export const toFile = (heroes: Hero[]) => JSON.stringify({ app: 'character-creation-engine', version: 2, saved: new Date().toISOString(), campaigns: state.campaigns.filter((c) => heroes.length === state.heroes.length || heroes.some((h) => h.campaign === c.id)), heroes }, null, 1);

@@ -39,13 +39,15 @@ test('a player tells a story, rests, and goes on an adventure', async ({ page })
   await expect(page).toHaveURL(/#\/sheet\//); await press(page, 'Story'); await page.getByLabel('Notes').fill('Likes birds.'); await press(page, 'Equipment'); await press(page, 'Story'); await expect(page.getByLabel('Notes')).toHaveValue('Likes birds.');
   await press(page, 'Back to the tavern'); await title(page, 'Ground floor');
 });
-test('a player plays the game and gets a class', async ({ page }) => {
-  await page.goto('/#/floor/ground/bar'); await press(page, /^Let’s play a game/);
-  await press(page, /^I ask what it looks like/); await expect(page.getByText(/^“A reader!/)).toBeVisible(); await press(page, /^I look for hidden signs/);
-  // The bar offers the unfinished game again, at the right question.
-  await press(page, 'Back to the bar'); await press(page, /^Go on with the game/); await press(page, /There is a price for power/);
-  await title(page, 'The barkeep has an idea'); await expect(page.getByText(/you are a wizard/)).toBeVisible(); await press(page, /^Wizard/); await press(page, 'Go on as a wizard');
-  await page.getByLabel('Race', { exact: true }).selectOption('Human'); await press(page, 'Choose a name for me'); await press(page, 'Make this character'); await title(page, /the Wizard$/);
+test('a player travels through the grey valley and becomes a wizard', async ({ page }) => {
+  await page.goto('/#/floor/ground/bar'); await press(page, /^Let’s play a game/); await title(page, 'The grey morning'); await press(page, /^I pick up the lantern/); await expect(page.getByText(/^“?.*Look first, and then walk/)).toBeVisible(); await press(page, /^I raise my hand/);
+  // The bar offers the unfinished adventure again, at the right scene. An answer can also change.
+  await press(page, 'Back to the bar'); await press(page, /^Go on with the game/); await title(page, 'Four roads'); await press(page, 'Scene before'); await title(page, 'The broken cart'); await press(page, /^I raise my hand/);
+  for (const [t, a] of [['Four roads', /^The road to the tower/], ['The tower without a door', /^I read the small signs/], ['The silent library', /^I copy every important page/], ['The apprentice', /^I test the liquid/], ['The storm on the roof', /^I draw a circle/], ['The lake that shows your face', /^A small, happy face/], ['The door to yesterday', /^A quiet room/], ['The Grey King', /^Magic with power/], ['Shield or fire', /^A larger fire/]] as const) { await title(page, t); await press(page, a); }
+  await title(page, 'The colours come back'); await expect(page.getByText(/You are a wizard!/)).toBeVisible(); await expect(page.getByText('School of Evocation')).toBeVisible(); await expect(page.getByText('Rock gnome').or(page.getByText('Forest gnome'))).toBeVisible(); await press(page, 'Yes, that is me');
+  await expect(page.getByText('All choices are made')).toBeVisible(); await press(page, 'Choose a name for me'); await press(page, 'Make this character'); await title(page, /the Wizard$/);
+  // At level 2, the barkeep remembers the path of the adventure.
+  await press(page, /^Adventure/); await press(page, 'Level up'); await press(page, 'Go up to level 2'); await press(page, 'Choose School of Evocation'); await press(page, 'Done: go to the sheet'); await expect(page.getByText(/level 2, School of Evocation/)).toBeVisible();
 });
 test('the numbers can be explained, the equipment can change, and saved choices can be changed', async ({ page }) => {
   await page.goto('/#/floor/ground/bar'); await press(page, /^Take a guess\.\.\./); await press(page, 'Take a guess'); await page.getByLabel('Class', { exact: true }).selectOption('Fighter'); await page.getByLabel('Race', { exact: true }).selectOption('Human'); await expect(page.getByText('All choices are made')).toBeVisible();
@@ -144,7 +146,7 @@ for (const look of [{ name: 'parchment', s: {} }, { name: 'soft dark', s: { tone
       put('draft', { ...h, way: 'story', answers: [] });
     }, { s: look.s, h: HERO, full: FULL });
     for (const u of ['', 'floor/ground', 'floor/c1', 'floor/c1/bar', 'floor/c1/hero/h1', 'floor/c1/arrive/h1', 'floor/c1/book', 'floor/c1/board', 'floor/c1/board/decor', 'floor/c1/board/keep', 'floor/c1/board/file', 'floor/c1/new', 'stairs', 'codex', 'codex/fight', 'codex/spells', 'codex/classes/wizard', 'codex/spells/fireball', 'codex/ponder', 'codex/ponder/heal', 'new/story/race', 'new/story/class', 'new/story/scores', 'new/story/background', 'new/story/equipment', 'new/story/spells', 'new/story/finish', 'edit/h1/scores', 'sheet/h1', 'sheet/h1/features', 'sheet/h1/spells', 'sheet/h1/equipment', 'sheet/h1/story', 'sheet/h2', 'sheet/h2/equipment', 'up/h1', 'edit/h4/class', 'edit/h4/spells', 'sheet/h4/spells', 'sheet/h4/features', 'settings', 'help']) { await page.goto(`/#/${u}`); await page.getByRole('heading', { level: 1 }).waitFor(); await check(page, u || 'street'); }
-    await page.goto('/#/floor/c1/bar'); await press(page, /^Let’s play a game/); await check(page, 'game'); for (let i = 0; i < 3; i++) await page.locator('.answer').first().click(); await check(page, 'result');
+    await page.goto('/#/floor/c1/bar'); await press(page, /^Let’s play a game/); await check(page, 'game'); for (let i = 0; i < 9; i++) await page.locator('.answer').nth(i % 3).click(); await check(page, 'last scene'); while (await page.locator('.answer').count()) { await page.locator('.answer').first().click(); await page.waitForTimeout(150); } await title(page, 'The colours come back'); await check(page, 'result');
     await page.goto('/#/floor/c1/bar'); await press(page, /^Take a guess/); await check(page, 'guess');
   });
 }

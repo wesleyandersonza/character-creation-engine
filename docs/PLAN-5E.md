@@ -85,7 +85,7 @@ flowchart TD
 | New floor | `floor/<campaign>/new` | A new campaign by name, or from the file of a Game Master | |
 | Plan of all floors | `stairs` | A picture of each floor | |
 | At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
-| Let's play a game | `new/game/1` | Questions, replies and a suggestion for the class | Three sample questions stand for the complete adventure. A suggestion for the subclass is missing |
+| Let's play a game | `new/game/1` to `new/game/result` | 44 scenes on four roads, with replies of the barkeep, grey pictures with one gold thing, and a result with class, subclass, race, background and alignment | |
 | Let me tell you a story | `new/story/race` | A plain page with every choice, for all levels, with spells and feats | |
 | Take a guess | `new/guess/wishes` | A complete character that fits the hints, from level 1 to 20 | |
 | Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role | |
@@ -118,9 +118,9 @@ Three decisions about campaigns:
 1. **Rules for level 1: ready.**
 2. **Spells: ready.** 361 spells, the 8 class lists, and the step for choosing spells.
 3. **Levels 2 to 20: ready, except for more than one class.** Features, subclasses, ability score improvements, feats, the variant human and level up. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
-4. **The complete game:** scenes, choices and replies that lead to a class and a subclass. This is the next stage.
+4. **The complete game: ready.** The barkeep also remembers the suggested subclass until the level at which the class chooses one.
 5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
-6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are missing, and also a picture for each scene of the game.
+6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are missing.
 7. **Much later:** the wall of fallen heroes and the wall of legends.
 8. **An app for Game Masters:** it opens the PDF or the file of a player and brings the character to the table, with race, class, clothes and face. The PDF already carries everything that it needs. The README describes the form.
 

@@ -7,6 +7,7 @@ import { barkeep, KEEPS, MID, type Looks } from './art/people';
 import { BAR, drawRoom, OUT, RW, SEATS, seatsFor, SPOTS, TOP, VH as RH, type Actor, type SpotId } from './art/room';
 import { DOOR, drawFront, drawStreet, FH, FW, SH, SW } from './art/street';
 import { drawPortal } from './art/portal';
+import { drawTale, GOLD, PLACE_NAMES, TH, THING_WORDS, TW } from './art/tale';
 import { drawWalk, WH } from './art/walk';
 import { go } from '../app/route';
 import { GROUND, heroesOn, lookOf, titleOf, useTavern, type Hero } from './store';
@@ -162,6 +163,16 @@ export function WalkScene({ h }: { h: Hero }) {
   const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), from = useRef(0);
   useLoop(ref, (t) => { const { g, w, h: high } = fit(ref.current!), wide = Math.max(60, Math.round((w / high) * WH)); let p = paper.current; if (!p || p.c.width !== wide) p = paper.current = sheet(wide, WH); from.current ||= t; drawWalk(p.g, wide, t - from.current, h, still()); g.drawImage(p.c, 0, 0, w, high); return false; }, [h.race, h.cls, h.id]);
   return <canvas ref={ref} className="scene" role="img" aria-label={`${titleOf(h)} walks on a road through hills and forests.`} />;
+}
+
+/** A scene of the adventure. The gold thing stays in the middle of the free part of the picture: beside the text on a wide screen, and above it on a narrow one. */
+export function TaleScene({ place, thing, back }: { place: string; thing: string; back: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), bloom = useRef(0); useEffect(() => { if (!back) bloom.current = 0; }, [back]);
+  useLoop(ref, (t, dt) => {
+    const { g, w, h } = fit(ref.current!), p = paper.current ??= sheet(TW, TH); bloom.current = back ? (still() ? 1 : Math.min(1, bloom.current + dt / 2.4)) : 0; drawTale(p.g, t, place, thing, ease(bloom.current));
+    const { w: vw, h: vh } = cover(TW, TH, w, h, 1), side = ref.current!.clientWidth >= 1000, x = Math.max(0, Math.min(TW - vw, GOLD.x - vw * (side ? 0.26 : 0.5))), y = Math.max(0, Math.min(TH - vh, GOLD.y + 14 - vh / 2)); g.drawImage(p.c, x, y, vw, vh, 0, 0, w, h); return back && bloom.current < 1;
+  }, [place, thing, back]);
+  return <section className="scene-box" aria-label="Picture of the adventure"><canvas ref={ref} className="scene" role="img" aria-label={back ? 'The colours come back into the hall of the Grey King.' : `A grey picture: ${PLACE_NAMES[place]}. Only one thing is gold: ${THING_WORDS[thing] ?? thing}.`} /></section>;
 }
 
 let diving = false;

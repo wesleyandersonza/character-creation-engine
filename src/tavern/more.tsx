@@ -35,7 +35,7 @@ export function HelpPage() {
         <li><b>The stairs</b> on the left go up, and the stairs on the right go down. Each campaign has its own floor. Characters without a campaign sit on the ground floor.</li>
         <li><b>The notice board</b> has the story of the campaign. There you can also change the decor and the barkeep, or open a campaign file from your Game Master.</li></ul></Box>
       <Box title="Words and rules that you do not know"><p>Choose the <b>?</b> at the top left. Then choose anything with a dotted outline to read what it means.</p><p>The codex has all races, classes, spells and objects, and the rules for playing. Choose <b>Ponder</b> to ask a question.</p><Btn glyph="spells" onClick={() => go('codex')}>Open the codex</Btn></Box>
-      <Box title="What is still missing"><p>The app is under construction. The complete adventure of “Let’s play a game...” is missing. A character can have only one class.</p></Box>
+      <Box title="What is still missing"><p>The app is under construction. A character can have only one class, and the special options of the Dungeon Master’s Guide are missing.</p></Box>
       <Box title="Sources"><p>The names, numbers and page numbers follow the {BOOK}. The short texts and all pictures were made for this app. This is a free, unofficial aid for personal use. It is not made, approved or sponsored by Wizards of the Coast.</p></Box>
       <Btn glyph="star" onClick={() => { setTour(true); go(''); }}>Show the tour again</Btn>{' '}<Btn look="main" onClick={back}>Done</Btn>{' '}<Btn onClick={() => go('')}>Go to the first page</Btn>
     </>

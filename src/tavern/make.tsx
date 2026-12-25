@@ -3,9 +3,11 @@ import { useState, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { Btn, Field, Foot, Pick, say, Stepper } from '../ui/controls';
 import { x } from '../ui/explain';
-import { getClass, guess, NAMES, recommend, SAMPLE, subFor, type Wish } from './basics';
+import { getClass, guess, NAMES, getRace, getSub, subFor, type Wish } from './basics';
 import { Box, CampaignSelect, ClassSelect, floorName, lineOf, RaceSelect, SubSelect, titleOf } from './bits';
-import { EMPTY } from './rules/model';
+import { isOver, LENGTH, result, walk, type Result } from './game/play';
+import { getBackground } from './rules/backgrounds';
+import { ALIGNMENTS, EMPTY } from './rules/model';
 import { fillOpen, kitOf, kitTodo, work } from './rules/work';
 import { KEEPS } from './art/people';
 import { SPOTS } from './art/room';
@@ -14,7 +16,7 @@ import { ClassCard, Glance, StepBody, STEPS, stepsFor, type StepId } from './ste
 import { addHero, floorOf, getState, GROUND, lookOf, newDraft, setDraft, useTavern, type Draft, type Hero, type Way } from './store';
 
 const WAY: Record<Way, { name: string; line: string; first: string; again: string }> = {
-  game: { name: 'Let’s play a game...', line: 'Answer a few questions about a small adventure. The barkeep then suggests a class for you.', first: 'new/game/1', again: 'the game' },
+  game: { name: 'Let’s play a game...', line: 'Travel through a valley that has lost its colours. Your choices show who you are.', first: 'new/game/1', again: 'the game' },
   story: { name: 'Let me tell you a story...', line: 'Build your character step by step, and make every choice yourself.', first: 'new/story/race', again: 'your story' },
   guess: { name: 'Take a guess...', line: 'Choose what matters to you. The barkeep does the rest.', first: 'new/guess/wishes', again: 'the guess' },
 };
@@ -33,7 +35,7 @@ export function Bar({ floor }: { floor: string }) {
       <h1 className="sr">At the bar</h1>
       <p className="speech"><b>{keep.name}</b>“A new face! {floor === GROUND ? '' : `Someone for ${floorName(floor, campaigns)}, I think. `}How do you want to tell me who you are?”</p>
       <div className="replies" data-tour="ways">
-        {resume && <button type="button" className="reply" onClick={() => go(resume.way === 'game' && resume.answers.length < SAMPLE.length ? `new/game/${resume.answers.length + 1}` : resume.cls && resume.race ? `new/${resume.way}/finish` : resume.way === 'game' ? 'new/game/result' : resume.way === 'story' && resume.race ? 'new/story/class' : WAY[resume.way].first)}><b>Go on with {WAY[resume.way].again}</b><span>You have an unfinished character. If you start again, the app forgets it.</span></button>}
+        {resume && <button type="button" className="reply" onClick={() => go(resume.way === 'game' && !resume.race ? gameStep(resume) : resume.cls && resume.race ? `new/${resume.way}/finish` : resume.way === 'story' && resume.race ? 'new/story/class' : WAY[resume.way].first)}><b>Go on with {WAY[resume.way].again}</b><span>You have an unfinished character. If you start again, the app forgets it.</span></button>}
         {(['game', 'story', 'guess'] as const).map((w) => <button key={w} type="button" className="reply" onClick={() => startWay(w, floor)}><b>{WAY[w].name}</b><span>{WAY[w].line}</span></button>)}
         <button type="button" className="reply" onClick={() => go(`floor/${floor}`)}><b>Back to the room</b></button>
       </div>
@@ -49,31 +51,44 @@ const change = (d: Draft, part: Partial<Draft>) => {
 const cancel = (d: Draft) => <Btn look="quiet" onClick={() => go(`floor/${d.campaign ?? GROUND}/bar`)}>Back to the bar</Btn>;
 
 // ---- 1. "Let's play a game" ----
+/** The address of the scene that is open now. */
+const gameStep = (d: Draft) => { const s = walk(d.answers); return isOver(s) ? 'new/game/result' : `new/game/${s.length}`; };
+/** The picture for a page of the game: a scene, or the hall in which the colours come back. */
+export function talePicture(d: Draft, step = ''): { place: string; thing: string; back: boolean } | null {
+  const s = walk(d.answers); if (step === 'result') return isOver(s) ? { place: s.at(-1)!.scene.place, thing: 'crown', back: true } : null;
+  const at = s[(Number(step) || 1) - 1]?.scene; return at ? { place: at.place, thing: at.thing, back: false } : null;
+}
 function Game({ d, step }: { d: Draft; step: string }) {
-  const no = Number(step), q = SAMPLE[no - 1];
-  if (q && no <= d.answers.length + 1) {
-    const last = SAMPLE[no - 2]?.choices[d.answers[no - 2]];
-    const answer = (i: number) => { change(d, { answers: [...d.answers.slice(0, no - 1), i], cls: '' }); go(no < SAMPLE.length ? `new/game/${no + 1}` : 'new/game/result'); };
+  const steps = walk(d.answers), over = isOver(steps), no = Number(step) || 1, at = steps[no - 1], keep = KEEPS[useTavern((s) => lookOf(s, d.campaign ?? GROUND).who)];
+  if (step !== 'result' && at) {
+    const q = at.scene, last = steps[no - 2]?.choice, total = Math.max(LENGTH, steps.length), gone = no - 1;
+    const answer = (i: number) => { const answers = [...d.answers.slice(0, gone), i], n = { ...d, answers, cls: '', race: '', sub: undefined, background: '', picks: {}, base: null, gear: [], purse: 0, wish: '' }; setDraft(n); go(gameStep(n)); };
     return (
-      <section className="talk">
-        <h1 className="small-head">{WAY.game.name}</h1>
-        <p className="soft">Question {no} of {SAMPLE.length}. These are sample questions. The complete adventure comes in a later stage.</p>
-        {last && <p className="speech">“{last.reply}”</p>}
-        <h2>{q.ask}</h2><p>{q.scene}</p>
-        <div className="replies">{q.choices.map((c, i) => <button key={c.text} type="button" className="reply answer" aria-pressed={d.answers[no - 1] === i} onClick={() => answer(i)}>{c.text}</button>)}</div>
-        <div className="row">{no > 1 && <Btn onClick={() => go(`new/game/${no - 1}`)}>Question before</Btn>}{cancel(d)}</div>
+      <section className="talk tale">
+        <div className="gold-way" role="img" aria-label={`Scene ${no} of about ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={i < gone ? 'gone' : i === gone ? 'now' : ''} />)}</div>
+        {last ? <p className="speech"><b>{keep.name}</b>“{last.reply}”</p> : <p className="speech"><b>{keep.name}</b>“Close your eyes, and listen. The world has lost its colours. Always look for the gold.”</p>}
+        <h1 className="small-head">{q.title}</h1><p>{q.text}</p>
+        <h2>{q.ask}</h2>
+        <div className="replies">{q.choices.map((c, i) => <button key={c.text} type="button" className="reply answer" aria-pressed={d.answers[gone] === i} onClick={() => answer(i)}>{c.text}</button>)}</div>
+        <div className="row">{no > 1 && <Btn onClick={() => go(`new/game/${no - 1}`)}>Scene before</Btn>}{cancel(d)}</div>
       </section>
     );
   }
-  if (d.answers.length < SAMPLE.length) return <Lost to={`new/game/${d.answers.length + 1}`} text="Some questions are still open." word="Go to the next question" />;
-  const best = recommend(d.answers).slice(0, 3), reply = SAMPLE.at(-1)!.choices[d.answers.at(-1)!]?.reply;
+  if (!over) return <Lost to={gameStep(d)} text="The adventure is not over yet." word="Go on with the adventure" />;
+  return <Ending d={d} r={result(steps)} reply={steps.at(-1)!.choice!.reply} who={keep.name} back={`new/game/${steps.length}`} />;
+}
+/** The colours come back, and the barkeep says who the player is. */
+function Ending({ d, r, reply, who, back }: { d: Draft; r: Result; reply: string; who: string; back: string }) {
+  const [cls, setCls] = useState(r.cls), c = getClass(cls)!, mine = cls === r.cls, sub = mine ? getSub(cls, r.sub)! : undefined, early = d.level < c.subAt, article = (w: string) => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
+  const make = () => { const wish = sub?.id ?? '', n = { ...d, ...EMPTY, level: d.level, cls, race: r.race, background: r.background, align: r.align, wish, sub: subFor(cls, wish, d.level) }; setDraft(fillOpen(n) as Draft); go('new/game/finish'); };
   return (
-    <section className="talk">
-      <h1>The barkeep has an idea</h1>
-      <p className="speech">“{reply} Let me think. I would say that you are a {getClass(best[0])!.name.toLowerCase()}.”</p>
-      <h2 {...x('class')}>Classes that fit your answers</h2><p>The first class fits best. You can also choose one of the others.</p>
-      <div className="picks">{best.map((id) => <ClassCard key={id} id={id} on={d.cls === id} pick={() => change(d, { cls: id })} />)}</div>
-      <div className="row between"><Btn onClick={() => go(`new/game/${SAMPLE.length}`)}>Question before</Btn><Btn look="main" disabled={!d.cls} onClick={() => go('new/game/finish')}>{d.cls ? `Go on as a ${getClass(d.cls)!.name.toLowerCase()}` : 'Choose a class first'}</Btn></div>
+    <section className="talk tale">
+      <h1>The colours come back</h1>
+      <p className="speech"><b>{who}</b>“{reply} And then you took the gold crown, and all the colours flew back into the valley. Now I know who you are. You are {article(c.name.toLowerCase())}!”</p>
+      <dl className="facts wide"><div><dt>Class</dt><dd>{c.name}</dd></div>{sub && <div><dt>{early ? `Subclass, from level ${c.subAt}` : 'Subclass'}</dt><dd>{sub.name}</dd></div>}<div><dt>Race</dt><dd>{getRace(r.race)!.name}</dd></div><div><dt>Background</dt><dd>{getBackground(r.background)!.name}</dd></div><div><dt>Alignment</dt><dd>{ALIGNMENTS.find((a) => a.id === r.align)!.name}</dd></div></dl>
+      <h2 {...x('class')}>Classes that fit your story</h2><p>The first class fits best. You can also choose one of the others.</p>
+      <div className="picks">{[r.cls, ...r.others].map((id) => <ClassCard key={id} id={id} on={cls === id} pick={() => setCls(id)} />)}</div>
+      <div className="row between"><Btn onClick={() => go(back)}>Scene before</Btn><Btn onClick={() => { setDraft({ ...newDraft('game', d.campaign), id: d.id }); go('new/game/1'); }}>Play again</Btn><Btn look="main" onClick={make}>Yes, that is me</Btn></div>
     </section>
   );
 }
@@ -116,7 +131,7 @@ function Finish({ d }: { d: Draft }) {
   const make = () => { const h = addHero(d); setDraft(null); go(`floor/${floorOf(getState(), h)}/arrive/${h.id}`, true); };
   const back = { game: 'new/game/result', story: `new/story/${stepsFor(d).at(-1)!.id}`, guess: 'new/guess/wishes' }[d.way], todo = d.race && d.cls ? [...work(d).todo, ...kitTodo(d)] : [], auto = d.way !== 'story';
   // Outside the story, the barkeep looks after the small choices when the race, the class or the level changes.
-  const main = (part: Partial<Draft>) => { const n = { ...d, ...part, ...(auto && part.cls && d.method === 'array' ? { base: null } : {}) }; if (auto && n.race && n.cls) setDraft(fillOpen({ ...n, sub: subFor(n.cls, n.sub, n.level) }) as Draft); else change(d, n); };
+  const main = (part: Partial<Draft>) => { const n = { ...d, ...part, ...(auto && part.cls && d.method === 'array' ? { base: null } : {}) }; if (auto && n.race && n.cls) setDraft(fillOpen({ ...n, sub: subFor(n.cls, n.sub ?? n.wish, n.level) }) as Draft); else change(d, n); };
   return (
     <>
       <h1>Who are you?</h1>

@@ -8,12 +8,12 @@ import { floorName } from './bits';
 import { saveFile } from './files';
 import { CATS, getEntry } from './codex';
 import { CodexEntry, CodexHome, CodexList, Ponder } from './CodexPages';
-import { Arrive, arriveSpots, Bar, barSpots, Make } from './make';
+import { Arrive, arriveSpots, Bar, barSpots, Make, talePicture } from './make';
 import { Close, Edit, LevelUp, Sheet } from './hero';
 import { HelpPage, SettingsPage } from './more';
 import { Board, Book, Floor, NewFloor, roomSpots, Stairs, Street } from './places';
 import { SEATS } from './art/room';
-import { CodexScene, RoomScene, still, seating, type Focus, type SpotNear } from './Scene';
+import { CodexScene, RoomScene, still, TaleScene, seating, type Focus, type SpotNear } from './Scene';
 import { Tour } from './Tour';
 import { STEPS } from './steps';
 import { floorOf, GROUND, heroesOn, lookOf, setTour, titleOf, undo, useTavern } from './store';
@@ -62,10 +62,11 @@ export function App() {
   // The picture of the room stays while the person goes from the tables to the bar or to a character. So its view can move there.
   const d = s.draft, close: Record<string, SpotNear> = { book: 'book', board: 'board', new: 'up' };
   const focus: Focus | null = page === 'floor' && known ? (!part ? { at: 'floor' } : part === 'bar' ? { at: 'bar' } : close[part] ? { at: 'floor', near: close[part] } : hero && (part === 'hero' || part === 'arrive') ? { at: part, id: extra } : null)
-    : page === 'new' && id !== 'story' && d?.way === id && (part === 'finish' || !STEPS.some((q) => q.id === part)) ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
+    : page === 'new' && id !== 'story' && (id !== 'game' || part === 'finish') && d?.way === id && (part === 'finish' || !STEPS.some((q) => q.id === part)) ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
 
+  const tale = page === 'new' && id === 'game' && d?.way === 'game' && part !== 'finish' && !STEPS.some((q) => q.id === part) ? talePicture(d, part) : null;
   // The whole tavern is one picture that fills the screen. Only the story, the changes and the sheet are plain pages.
-  const wide = page === '' || page === 'codex' || !!focus, tour = s.tour && page === 'floor' && known, seat = tour && !part ? seating(heroesOn(s, id), id)[0] : undefined, who = lookOf(s, floor).who;
+  const wide = page === '' || page === 'codex' || !!focus || !!tale, tour = s.tour && page === 'floor' && known, seat = tour && !part ? seating(heroesOn(s, id), id)[0] : undefined, who = lookOf(s, floor).who;
   const spots = useMemo(() => (page !== 'floor' || !known ? [] : !part ? roomSpots(s, id, who, tour ? seat?.h.id ?? 'keep' : '') : part === 'bar' ? barSpots(id) : part === 'arrive' && hero ? arriveSpots(hero) : []), [page, known, id, part, hero, s.heroes, s.campaigns, who, tour, seat?.h.id]);
   const guide = !tour ? null : !part ? { target: '[data-tour=spot]', text: seat ? `${seat.h.name} sits at the table now. Every character gets a chair. Choose ${seat.h.name}.` : 'This is the barkeep. The barkeep makes new characters with you. Choose the barkeep.' } : part === 'bar' ? { target: '[data-tour=ways]', text: 'There are three ways to make a character. Choose the one that you like.' } : part === 'arrive' ? { target: '[data-tour=rest]', text: 'Your character is ready. Choose Rest to find a chair.' } : part === 'hero' ? { target: '[data-tour=leave]', text: 'Choose Adventure to open the character sheet.' } : null;
   useEffect(() => { if (page === 'sheet') setTour(false); }, [page]);
@@ -90,7 +91,7 @@ export function App() {
   }, [inspect]);
 
   return (
-    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', page === 'floor' && !part ? 'whole-room' : '', page === 'codex' ? 'codex' : '', moved ? 'moved' : ''].join(' ')}>
+    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', page === 'floor' && !part ? 'whole-room' : '', page === 'codex' ? 'codex' : '', tale ? 'telling' : '', moved ? 'moved' : ''].join(' ')}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
         <div className="row tight"><button type="button" className="btn ask" aria-label="Explain" aria-expanded={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span aria-hidden="true">?</span></button>{page !== '' && !(page === 'floor' && !part) && <Btn glyph="home" onClick={() => go(`floor/${floor}`)}>To the room</Btn>}</div>
@@ -100,6 +101,7 @@ export function App() {
       </header>
       {s.problem && <div className="problem" data-tool role="alert"><p>This device could not save your last change. Its storage may be full or switched off. Save a file now, so that nothing is lost.</p><Btn look="main" onClick={() => saveFile(s.heroes, 'tavern')}>Save everything as a file</Btn></div>}
       {focus && <RoomScene key={floor} floor={floor} focus={focus} spots={spots} aim={seat ? SEATS[seat.seat].x : undefined} />}
+      {tale && <TaleScene {...tale} />}
       {page === 'codex' && <CodexScene floor={floor} turn={`${id}/${part}`} busy={busy} />}
       {guide && <Tour target={guide.target} text={guide.text} />}
       <main className="page" id="main" ref={main} tabIndex={-1} key={place}>{body}</main>

@@ -56,37 +56,6 @@ export const subFor = (cls: string, sub: string | undefined, level: number) => {
 /** Names that were made up for this app. */
 export const NAMES = ['Alda', 'Bramwell', 'Corrin', 'Dessa', 'Edrik', 'Fenna', 'Garrow', 'Hestia', 'Ismark', 'Jorun', 'Kestrel', 'Lioba', 'Maren', 'Nyle', 'Orsolya', 'Perrin', 'Quilla', 'Rowan', 'Sorrel', 'Tamsin', 'Ulric', 'Verity', 'Wendell', 'Yarrow'];
 
-// ---- "Let's play a game" ----
-export interface Choice { text: string; reply: string; to: string[] }
-export interface Question { scene: string; ask: string; choices: Choice[] }
-/** Three sample questions, to try the order of the pages. The complete story replaces them in a later stage. */
-export const SAMPLE: Question[] = [
-  { scene: 'The rain is heavy tonight. A stranger runs in and shouts that something with large claws is outside.', ask: 'What do you do?', choices: [
-    { text: 'I take the nearest heavy thing and go outside.', reply: 'You do not wait for a plan, I see. Please bring back my chair.', to: ['barbarian', 'fighter', 'paladin'] },
-    { text: 'I put out the candles and watch from the window.', reply: 'Quiet feet and open eyes. Such people live longer.', to: ['rogue', 'ranger', 'monk'] },
-    { text: 'I ask what it looks like. I may have read about it.', reply: 'A reader! Then you also know why the old books have burn marks.', to: ['wizard', 'cleric', 'bard'] },
-    { text: 'I feel the storm in my hands, and I raise them.', reply: 'My hair stands up when you do that. This magic did not come from a school.', to: ['sorcerer', 'warlock', 'druid'] },
-  ] },
-  { scene: 'The stranger is safe and puts a small locked box on the bar. Nobody has the key.', ask: 'How do you open it?', choices: [
-    { text: 'I hit it until it opens.', reply: 'That also works. Mind the glasses.', to: ['barbarian', 'fighter', 'sorcerer'] },
-    { text: 'I have a small tool for this.', reply: 'I did not see that tool, and I will not ask where you found it.', to: ['rogue', 'bard', 'ranger'] },
-    { text: 'I ask a higher power whether we should open it.', reply: 'A careful heart. The gods like to be asked first.', to: ['cleric', 'paladin', 'druid'] },
-    { text: 'I look for hidden signs and read them aloud.', reply: 'The candles turned blue. I hope that you meant to do that.', to: ['wizard', 'warlock', 'monk'] },
-  ] },
-  { scene: 'The box holds a map. A friend wants to follow it, but the friend is hurt.', ask: 'What do you say?', choices: [
-    { text: '“Stay behind me. Nothing will reach you.”', reply: 'I would feel safe behind you too.', to: ['paladin', 'fighter', 'barbarian'] },
-    { text: '“Sit down. I can heal this.”', reply: 'Good hands are worth more than gold in this house.', to: ['cleric', 'druid', 'bard'] },
-    { text: '“Rest here. I will go ahead and look.”', reply: 'One goes ahead, and all come back. That is how it should be.', to: ['ranger', 'rogue', 'monk'] },
-    { text: '“There is a price for power. I will pay it.”', reply: 'I have heard that before. It is an interesting life, and an expensive one.', to: ['warlock', 'sorcerer', 'wizard'] },
-  ] },
-];
-/** The classes that fit the answers best, best first. Equal classes stay in the order of the first answer. */
-export function recommend(answers: number[]): string[] {
-  const points = new Map<string, number>();
-  answers.forEach((a, i) => SAMPLE[i]?.choices[a]?.to.forEach((c, place) => points.set(c, (points.get(c) ?? 0) + 3 - place)));
-  return [...points].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-}
-
 // ---- "Take a guess" ----
 export interface Wish { way: 'any' | 'weapons' | 'magic' | 'both'; ease: 'any' | 'easy'; level: number }
 /** Builds a random character that fits the wishes. */
