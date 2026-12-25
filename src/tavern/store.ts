@@ -11,7 +11,7 @@ export interface Hero {
 }
 /** Each campaign is one floor of the tavern. */
 export interface Campaign { id: string; name: string; made: number }
-export type Draft = Omit<Hero, 'id' | 'made' | 'updated' | 'notes'> & { way: Way; answers: number[] };
+export type Draft = Omit<Hero, 'made' | 'updated' | 'notes'> & { way: Way; answers: number[] };
 export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left' }
 export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right' };
 
@@ -44,7 +44,7 @@ export function readCampaign(x: unknown): Campaign | null {
 }
 function readDraft(): Draft | null {
   const r = obj(parse(localStorage.getItem(DRAFT)));
-  return r.way === 'game' || r.way === 'story' || r.way === 'guess' ? { ...core(r), way: r.way, answers: Array.isArray(r.answers) ? r.answers.filter((a) => typeof a === 'number').slice(0, 50) : [] } : null;
+  return r.way === 'game' || r.way === 'story' || r.way === 'guess' ? { ...core(r), id: str(r.id, 80) || uid(), way: r.way, answers: Array.isArray(r.answers) ? r.answers.filter((a) => typeof a === 'number').slice(0, 50) : [] } : null;
 }
 function readSettings(): Settings {
   const r = obj(parse(localStorage.getItem(SETTINGS))), yes = (k: string) => r[k] === true;
@@ -120,8 +120,9 @@ export const removeCampaign = (id: string) => commit({ campaigns: state.campaign
 /** The characters of one floor. Someone whose campaign is not on this device sits on the ground floor. */
 export const heroesOn = (s: Data, floor: string) => s.heroes.filter((h) => floorOf(s, h) === floor).sort((a, b) => a.made - b.made);
 export const floorOf = (s: Data, h: Hero) => (s.campaigns.some((c) => c.id === h.campaign) ? h.campaign! : GROUND);
-export function addHero(d: Omit<Draft, 'way' | 'answers'>): Hero {
-  const now = Date.now(), h: Hero = { id: uid(), name: d.name.trim(), race: d.race, cls: d.cls, sub: subFor(d.cls, d.sub, d.level), level: d.level, campaign: d.campaign, role: d.campaign ? d.role : 'main', notes: '', made: now, updated: now };
+/** The draft gives its id to the character, because the look of a character in the pictures comes from the id. */
+export function addHero(d: Omit<Draft, 'way' | 'answers' | 'id'> & { id?: string }): Hero {
+  const now = Date.now(), h: Hero = { id: d.id && !state.heroes.some((x) => x.id === d.id) ? d.id : uid(), name: d.name.trim(), race: d.race, cls: d.cls, sub: subFor(d.cls, d.sub, d.level), level: d.level, campaign: d.campaign, role: d.campaign ? d.role : 'main', notes: '', made: now, updated: now };
   commit({ heroes: [...state.heroes, h] });
   void navigator.storage?.persist?.().catch(() => false);
   return h;
@@ -136,7 +137,7 @@ export function setDraft(draft: Draft | null) {
   safe(() => (draft ? localStorage.setItem(DRAFT, JSON.stringify(draft)) : localStorage.removeItem(DRAFT)), undefined);
   set({ draft });
 }
-export const newDraft = (way: Way, campaign: string | null): Draft => ({ way, answers: [], name: '', race: '', cls: '', level: 1, campaign, role: 'main' });
+export const newDraft = (way: Way, campaign: string | null): Draft => ({ id: uid(), way, answers: [], name: '', race: '', cls: '', level: 1, campaign, role: 'main' });
 
 // ---- Files ----
 export const toFile = (heroes: Hero[]) => JSON.stringify({ app: 'character-creation-engine', version: 2, saved: new Date().toISOString(), campaigns: state.campaigns.filter((c) => heroes.length === state.heroes.length || heroes.some((h) => h.campaign === c.id)), heroes }, null, 1);

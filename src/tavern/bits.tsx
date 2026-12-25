@@ -1,18 +1,17 @@
 import type { ReactNode } from 'react';
 import { getClass, getRace, getSub, RACE_LIST, CLASSES } from './basics';
 import { floorOf, floors, GROUND, titleOf, useTavern, type Campaign, type Hero } from './store';
+import { Cut } from './Cut';
 import { Select } from '../ui/controls';
 import { x } from '../ui/explain';
 
-/** An empty frame for a picture that will be drawn later. The text says what the picture will show. */
-export const Art = ({ children, className = '' }: { children: ReactNode; className?: string }) => <p className={`art ${className}`}><span>{children}</span></p>;
 /** A part of a page that has a place in the menu, but no function yet. */
 export const Later = ({ children }: { children: ReactNode }) => <div className="later"><p><b>This part comes in a later stage.</b></p>{children}</div>;
 export function Box({ title, k, children, action }: { title: string; k?: string; children: ReactNode; action?: ReactNode }) {
   return <section className="panel"><div className="panel-head"><h2 {...(k ? x(k) : {})}>{title}</h2>{action}</div>{children}</section>;
 }
-/** A simple sign for a character, until the new pictures are ready. */
-export const Token = ({ h }: { h: Pick<Hero, 'name'> }) => <span className="token" aria-hidden="true">{[...h.name.trim()][0]?.toUpperCase() ?? '?'}</span>;
+/** The sign of a character: the woodcut of the class. */
+export const Token = ({ h }: { h: Pick<Hero, 'cls'> }) => <span className="token"><Cut name={h.cls} /></span>;
 
 export const floorName = (id: string, list: Campaign[]) => (id === GROUND ? 'Ground floor' : list.find((c) => c.id === id)?.name ?? 'Ground floor');
 /** "High elf, level 3, School of Evocation" */

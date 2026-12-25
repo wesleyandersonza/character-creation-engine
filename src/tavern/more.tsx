@@ -39,8 +39,8 @@ export function HelpPage() {
         <li><b>The long table</b> has a chair for each character. Choose a character to open the sheet, to change the character or to move it to another campaign.</li>
         <li><b>The staircase</b> takes you to your campaigns. Each campaign has its own floor. Characters without a campaign sit on the ground floor.</li><li><b>Undo</b> takes back your last changes.</li></ul></Box>
       <Box title="Words that you do not know"><p>Choose the <b>?</b> button. Then choose anything with a dotted outline to read what it means.</p></Box>
-      <Box title="What is still missing"><p>The app is under construction. The pages work, but the rules for ability scores, backgrounds, equipment and spells are not here yet. The pictures come after that.</p></Box>
-      <Box title="Sources"><p>The names, numbers and page numbers follow the {BOOK}. The short texts were written for this app. This is a free, unofficial aid for personal use. It is not made, approved or sponsored by Wizards of the Coast.</p></Box>
+      <Box title="What is still missing"><p>The app is under construction. The rules for ability scores, backgrounds, equipment and spells are not here yet, and the complete adventure of “Let’s play a game...” is missing.</p></Box>
+      <Box title="Sources"><p>The names, numbers and page numbers follow the {BOOK}. The short texts and all pictures were made for this app. This is a free, unofficial aid for personal use. It is not made, approved or sponsored by Wizards of the Coast.</p></Box>
       <Btn look="main" onClick={back}>Done</Btn>{' '}<Btn onClick={() => go('')}>Go to the first page</Btn>
     </>
   );

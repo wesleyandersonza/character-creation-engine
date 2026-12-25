@@ -76,19 +76,19 @@ flowchart TD
   Sheet -->|tavern| Floor
 ```
 
-| Page | Address after `#/` | Works now | Placeholder |
+| Page | Address after `#/` | Works now | Still missing |
 | --- | --- | --- | --- |
-| Street | (empty) | The door | Picture and opening scene |
-| Floor | `floor/ground`, `floor/<campaign>` | Long table, table for backup characters, barkeep, stairs, door | Pictures of the room and the characters |
-| Staircase | `stairs` | Start, rename and close campaigns | Picture |
-| At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | Picture of the barkeep |
+| Street | (empty) | The tavern in the evening. The door opens, and the view goes inside | |
+| Floor | `floor/ground`, `floor/<campaign>` | The room with 13 chairs at the long table and 5 for backup characters, the barkeep, the stairs and the door | More than 18 characters are in the list below the picture, but not in the picture |
+| Staircase | `stairs` | Start, rename and close campaigns. Each floor shows its table | |
+| At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
 | Let's play a game | `new/game/1` | Questions, replies and a suggestion for the class | Three sample questions stand for the complete adventure. A suggestion for the subclass is missing. |
-| Let me tell you a story | `new/story/race` | Race, class, level and subclass | Ability scores, background, equipment and spells |
+| Let me tell you a story | `new/story/race` | Race, class, level and subclass, with a woodcut for each race and class | Ability scores, background, equipment and spells |
 | Take a guess | `new/guess/wishes` | Random race, class, subclass and name that fit the hints | The rest of the character |
-| Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role | |
-| New character at the bar | `floor/<campaign>/arrive/<character>` | Rest or adventure | Scene |
-| Close view | `floor/<campaign>/hero/<character>` | Change, move, copy, save and remove | Scene |
-| Character sheet | `sheet/<character>/<part>` | Level, Hit Die, page numbers and notes | All other numbers, and the walking picture |
+| Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role. The character stands at the bar and changes with every choice | |
+| New character at the bar | `floor/<campaign>/arrive/<character>` | Rest, and walk to a chair, or adventure, and leave through the door | |
+| Close view | `floor/<campaign>/hero/<character>` | Change, move, copy, save and remove | |
+| Character sheet | `sheet/<character>/<part>` | The character walks through the world. Level, Hit Die, page numbers and notes | All other numbers |
 
 Three decisions about campaigns:
 
@@ -103,7 +103,7 @@ Three decisions about campaigns:
 3. **Levels 2 to 20:** features, subclasses, ability score improvements, feats, multiclassing and level up.
 4. **The complete game:** scenes, choices and replies that lead to a class and a subclass.
 5. **Sheet, PDF and sharing.**
-6. **Style:** icons in the chosen style, the tavern in pixel art, scenes and the walking picture.
+6. **Style:** the woodcuts of the classes and races, the tavern in pixel art, the scenes and the walking picture are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are still missing, and also a picture for each scene of the game.
 7. **Much later:** the wall of fallen heroes and the wall of legends.
 
 ## 5. Files that no page uses any more

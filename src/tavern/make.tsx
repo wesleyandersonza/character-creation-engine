@@ -3,7 +3,9 @@ import { useState, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { Btn, Field, Foot, Glyph, Pick, say, Stepper } from '../ui/controls';
 import { CLASSES, EASE, getClass, guess, NAMES, RACE_LIST, recommend, SAMPLE, subFor, WAYS, type Wish } from './basics';
-import { Art, Box, CampaignSelect, ClassSelect, floorName, Later, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
+import { Box, CampaignSelect, ClassSelect, floorName, Later, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
+import { Cut } from './Cut';
+import { act } from './Scene';
 import { addHero, floorOf, getState, GROUND, newDraft, setDraft, useTavern, type Draft, type Hero, type Way } from './store';
 
 const WAY: Record<Way, { name: string; line: string; first: string; again: string }> = {
@@ -18,7 +20,6 @@ export function Bar({ floor }: { floor: string }) {
   return (
     <>
       <h1>At the bar</h1>
-      <Art>Picture: the barkeep behind the bar</Art>
       <p className="says">“A new face! {floor === GROUND ? '' : `Someone for ${floorName(floor, campaigns)}, I think. `}Tell me who you are.”</p>
       {resume && <div className="note"><p><b>You have an unfinished character.</b> If you start again, the app forgets it.</p><Btn look="main" onClick={() => go(resume.way === 'game' && resume.answers.length < SAMPLE.length ? `new/game/${resume.answers.length + 1}` : resume.cls && resume.race ? `new/${resume.way}/finish` : resume.way === 'game' ? 'new/game/result' : resume.way === 'story' && resume.race ? 'new/story/class' : WAY[resume.way].first)}>Go on with {WAY[resume.way].again}</Btn></div>}
       <div className="start">{(['game', 'story', 'guess'] as const).map((w) => <button key={w} type="button" className="big" onClick={() => start(w)}><Glyph name={{ game: 'dice', story: 'book', guess: 'star' }[w]} /><b>{WAY[w].name}</b><span>{WAY[w].line}</span></button>)}</div>
@@ -45,7 +46,6 @@ function Game({ d, step }: { d: Draft; step: string }) {
         <h1>{WAY.game.name}</h1>
         <p className="soft">Question {no} of {SAMPLE.length}. These are sample questions. The complete adventure comes in a later stage.</p>
         {last && <p className="says">“{last.reply}”</p>}
-        <Art>Picture: a scene for this question</Art>
         <Box title={q.ask}><p>{q.scene}</p><div className="stack">{q.choices.map((c, i) => <button key={c.text} type="button" className="btn answer" aria-pressed={d.answers[no - 1] === i} onClick={() => answer(i)}>{c.text}</button>)}</div></Box>
         <div className="row">{no > 1 && <Btn onClick={() => go(`new/game/${no - 1}`)}>Question before</Btn>}{cancel(d)}</div>
       </>
@@ -63,7 +63,7 @@ function Game({ d, step }: { d: Draft; step: string }) {
     </>
   );
 }
-const ClassCard = ({ id, on, pick }: { id: string; on: boolean; pick: () => void }) => { const c = getClass(id)!; return <button type="button" className="pick" aria-pressed={on} onClick={pick}><b>{c.name}</b><span>{c.line}</span><span className="tag">{WAYS[c.way]}</span><span className="tag">{EASE[c.ease]}</span></button>; };
+const ClassCard = ({ id, on, pick }: { id: string; on: boolean; pick: () => void }) => { const c = getClass(id)!; return <button type="button" className="pick" aria-pressed={on} onClick={pick}><Cut name={id} /><b>{c.name}</b><span>{c.line}</span><span className="tag">{WAYS[c.way]}</span><span className="tag">{EASE[c.ease]}</span></button>; };
 
 // ---- 2. "Let me tell you a story" ----
 const STEPS = [{ id: 'race', name: 'Race' }, { id: 'class', name: 'Class' }, { id: 'scores', name: 'Ability scores' }, { id: 'background', name: 'Background' }, { id: 'equipment', name: 'Equipment' }, { id: 'spells', name: 'Spells' }, { id: 'finish', name: 'Finish' }];
@@ -81,7 +81,7 @@ function Story({ d, step }: { d: Draft; step: string }) {
       <h1>{WAY.story.name}</h1>
       <p className="step-count">Step {at + 1} of {STEPS.length}: <b>{s.name}</b></p>
       <nav className="steps" aria-label="Steps">{STEPS.map((t) => <button key={t.id} type="button" className="btn toggle" aria-current={t.id === s.id ? 'step' : undefined} onClick={() => go(`new/story/${t.id}`)}>{t.name}</button>)}</nav>
-      {s.id === 'race' && <Box title="Which people do you come from?" k="race"><div className="picks">{RACE_LIST.map((r) => <button key={r.id} type="button" className="pick" aria-pressed={d.race === r.id} onClick={() => change(d, { race: r.id })}><b>{r.name}</b><span>{r.line}</span></button>)}</div></Box>}
+      {s.id === 'race' && <Box title="Which people do you come from?" k="race"><div className="picks">{RACE_LIST.map((r) => <button key={r.id} type="button" className="pick" aria-pressed={d.race === r.id} onClick={() => change(d, { race: r.id })}><Cut name={r.id} /><b>{r.name}</b><span>{r.line}</span></button>)}</div></Box>}
       {s.id === 'class' && <><Box title="What do you do best?" k="class"><div className="picks">{CLASSES.map((c) => <ClassCard key={c.id} id={c.id} on={d.cls === c.id} pick={() => change(d, { cls: c.id })} />)}</div></Box>
         <Box title="Level and subclass" k="level"><Stepper label="Level" k="level" value={d.level} set={(level) => change(d, { level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={d.cls} level={d.level} value={d.sub} set={(sub) => change(d, { sub })} /></Box></>}
       {later && <Box title={later.title} k={s.id}><Later><p>Here you will be able to:</p><ul>{later.list.map((l) => <li key={l}>{l}</li>)}</ul></Later></Box>}
@@ -140,12 +140,11 @@ export function Arrive({ h, floor }: { h: Hero; floor: string }) {
   return (
     <>
       <h1>{titleOf(h)}</h1>
-      <Art>Picture: the view moves back, and {h.name} stands at the bar</Art>
-      <div className="figure"><Token h={h} /><p>{lineOf(h)}</p></div>
+      <div className="figure"><Token h={h} /><span className="token"><Cut name={h.race} /></span><p>{lineOf(h)}</p></div>
       <p className="says">“Welcome, {h.name}. Do you want to sit down, or is there an adventure waiting?”</p>
       <div className="start">
-        <button type="button" className="big" onClick={() => { say(`${h.name} sits down at the ${h.role === 'backup' ? 'table for backup characters' : 'long table'}.`); go(`floor/${floor}`, true); }}><Glyph name="person" /><b>Rest</b><span>Sit down at the table with the others.</span></button>
-        <button type="button" className="big" onClick={() => go(`sheet/${h.id}`)}><Glyph name="road" /><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
+        <button type="button" className="big" onClick={async () => { await act(h, 'sit'); say(`${h.name} sits down at the ${h.role === 'backup' ? 'table for backup characters' : 'long table'}.`); go(`floor/${floor}`, true); }}><Glyph name="person" /><b>Rest</b><span>Sit down at the table with the others.</span></button>
+        <button type="button" className="big" onClick={async () => { await act(h, 'leave'); go(`sheet/${h.id}`); }}><Glyph name="road" /><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
       </div>
     </>
   );

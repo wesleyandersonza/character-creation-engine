@@ -52,6 +52,10 @@ describe('what the tavern remembers', () => {
     s.undo(); expect(s.getState().campaigns).toEqual([c]); expect(s.heroesOn(s.getState(), c.id)[0].role).toBe('backup');
     expect((await load()).getState().campaigns).toHaveLength(1);
   });
+  it('keeps the look of a character from the draft on, and never uses an id twice', async () => {
+    const s = await load(), d = { ...s.newDraft('guess', null), ...someone }; s.setDraft(d); expect((await load()).getState().draft?.id).toBe(d.id);
+    expect(s.addHero(d).id).toBe(d.id); expect(s.addHero(d).id).not.toBe(d.id);
+  });
   it('counts quick typing as one step', async () => {
     const s = await load(), h = s.addHero(someone); for (const n of ['R', 'Ra', 'Rad']) s.changeHero(h.id, { name: n }, 'name');
     s.undo(); expect(s.getState().heroes[0].name).toBe('Radagast');

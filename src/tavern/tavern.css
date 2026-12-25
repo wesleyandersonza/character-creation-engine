@@ -18,14 +18,23 @@
 :root.strong { --ink: #271c0c; --soft: #46371f; --line: #5d4a2c; --hair: #8f7a5a; --accent-line: #6b4d1a; --accent-ink: #573b0f; }
 :root.dusk.strong { --ink: #fff8e8; --soft: #ece0c6; --line: #d3c19d; --hair: #a08c6b; --accent-line: #dcc08e; --accent-ink: #f0d9ab; }
 
-/* The place of a picture that is not drawn yet */
-.art { display: grid; place-items: center; min-height: 7rem; max-width: none; margin: 0 0 1rem; padding: 1rem; border: 1.5px dashed var(--line); border-radius: var(--r); color: var(--soft); text-align: center; background: var(--field); }
 .later { padding: 1rem; border: 1.5px dashed var(--line); border-radius: var(--r); } .later ul { margin-top: .5rem; padding-left: 1.4rem; } .facts + .later, .plain-list + .later { margin-top: 1rem; }
 .says { font-size: 1.2rem; margin: 0 0 1rem; padding: .25rem 0 .25rem 1rem; border-left: 4px solid var(--accent-line); }
-h1 + .art { margin-top: .75rem; }
 .here { align-self: center; color: var(--soft); } .step-count { margin: .4rem 0 .75rem; }
-.token { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border: 1.5px solid var(--accent-line); border-radius: 50%; background: var(--accent-soft); font: 700 1.4rem/1 var(--head-font); }
-.figure { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; font-size: 1.15rem; } .figure .token { width: 4.5rem; height: 4.5rem; font-size: 2.2rem; }
+.token { display: grid; place-items: center; flex: none; width: 3.4rem; height: 3.4rem; border: 1.5px solid var(--accent-line); border-radius: 50%; background: var(--panel); font: 700 1.4rem/1 var(--head-font); }
+/* A woodcut is a mask, so that it has the colour of the text. */
+.cut { display: block; flex: none; width: 4.6rem; height: 4.6rem; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; } .cut.large { width: 6rem; height: 6rem; } .token .cut { width: 2.5rem; height: 2.5rem; }
+@media (forced-colors: active) { .cut { forced-color-adjust: none; background: CanvasText; } }
+.hello { display: flex; align-items: center; gap: 1rem; margin: .25rem 0 1rem; } .hello > div { flex: 1; min-width: 0; } .hello .lead { margin-bottom: 0; } .narrow .hello .cut { width: 4rem; height: 4rem; } .narrow .hello .cut ~ .cut, .tiny .hello .cut { display: none; }
+
+h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
+/* The pixel art keeps its hard edges */
+.scene { display: block; width: 100%; image-rendering: pixelated; border-radius: 10px; background: #2b1c1c; } .scene.can { cursor: pointer; } .app:has(.scene-box) .topbar { max-width: 88rem; }
+.scene-box { position: relative; margin: .75rem auto; max-width: min(100%, calc(62vh * 16 / 9)); } .scene-box .scene { aspect-ratio: 16 / 9; } .scene-box.part .scene { aspect-ratio: 16 / 6.4; } .narrow .scene-box.part .scene { aspect-ratio: 16 / 8; }
+.street-scene { aspect-ratio: 16 / 9; max-width: calc(66vh * 16 / 9); margin: 0 auto; } .enter { display: flex; margin: 1rem auto 0; min-width: min(16rem, 100%); font-size: 1.15rem; }
+.scene-name { position: absolute; z-index: 2; translate: -50% calc(-100% - 14px); padding: .25rem .7rem; border: 1.5px solid var(--accent-line); border-radius: 6px; background: var(--panel); color: var(--ink); font: 700 1.05rem/1.3 var(--head-font); white-space: nowrap; pointer-events: none; }
+.topbar, .scene-box { view-transition-class: stays; } .scene-box { view-transition-name: room; } ::view-transition-old(room) { display: none; } ::view-transition-new(room) { animation: none; } ::view-transition-group(room) { animation-duration: .3s; }
+.figure { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; font-size: 1.15rem; } .figure .token { width: 4.5rem; height: 4.5rem; font-size: 2.2rem; } .figure > div, .figure > p { min-width: 0; }
 .btn.answer { justify-content: flex-start; text-align: left; font-weight: 400; padding: .8rem 1rem; background: var(--panel); } .btn.answer[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent-ink); }
 .big .glyph { grid-row: 1 / span 2; }
 
@@ -35,21 +44,19 @@ h1 + .art { margin-top: .75rem; }
 .seat { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: max(4.5rem, var(--tap)); padding: .6rem .75rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-align: left; line-height: 1.3; }
 .seat > span:last-child, .seat span > * { min-width: 0; } .seat b, .seat .soft { display: block; } .seat b { font: 700 1.2rem/1.2 var(--head-font); }
 @media (hover: hover) { .spot:hover, .seat:hover, .btn.answer:hover { border-color: var(--accent-ink); box-shadow: 0 0 0 1.5px var(--accent-line); } }
-.front { position: relative; margin: 1rem auto; max-width: 60rem; } .front .art { min-height: min(24rem, 55vh); margin: 0; align-items: start; }
-.door { position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0; width: min(15rem, 80%); background: var(--accent-soft); border-color: var(--accent-line); }
 
-/* The room: one column on a phone. With more space, the stairs are on the left and the door is on the right. */
-.room { display: grid; gap: var(--gap); grid-template: 'bar bar' 'table table' 'small small' 'stairs exit' / minmax(0, 1fr) minmax(0, 1fr); }
-.keep { grid-area: bar; background: var(--accent-soft); border-color: var(--accent-line); } .stairs { grid-area: stairs; } .exit { grid-area: exit; }
-.table { grid-area: table; min-width: 0; padding: 1rem; border: 1.5px solid var(--accent-line); border-radius: 16px; background: var(--field); } .table.small { grid-area: small; }
-.seats { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: .6rem; } .seats li { max-width: none; }
-.chair { display: grid; place-items: center; min-height: 4.5rem; border: 1.5px dashed var(--hair); border-radius: 10px; color: var(--soft); }
-.narrow .chair { min-height: 2.6rem; } .narrow .chair:nth-of-type(n + 4) { display: none; }
-.side .room { grid-template: 'stairs bar exit' auto 'stairs table exit' 1fr 'stairs small exit' auto / 13rem minmax(0, 1fr) 13rem; }
-.levels { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .75rem; max-width: 46rem; } .levels li { display: grid; gap: .5rem; max-width: none; }
-.level { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; gap: 0 1rem; min-height: 4.5rem; } .level .token { grid-row: 1 / span 2; } .level[aria-current] { background: var(--accent-soft); border-color: var(--accent-line); }
-.mid .levels li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+/* The ways out of the room, and the tables */
+.room { display: grid; gap: var(--gap); } .ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); } .tiny .ways { grid-template-columns: minmax(0, 1fr); } .narrow .ways .spot > span:not(.cut) { display: none; } .narrow .ways .spot { padding: .6rem .25rem; } .ways .cut { width: 3rem; height: 3rem; }
+.keep { background: var(--accent-soft); border-color: var(--accent-line); }
+.table { min-width: 0; padding: 1rem; border: 1.5px solid var(--accent-line); border-radius: 16px; background: var(--field); }
+.seats { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: .6rem; } .seats li { max-width: none; } .seats .seat { height: 100%; }
+.levels { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1rem; max-width: 52rem; } .levels li { display: grid; gap: .5rem; max-width: none; }
+.level { width: 100%; grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; gap: 0 1rem; padding: .5rem; } .level .token { grid-row: 2 / span 2; margin: .5rem 0 .25rem .5rem; } .level .scene { grid-column: 1 / -1; aspect-ratio: 400 / 110; } .level b { margin-top: .5rem; } .level[aria-current] { background: var(--accent-soft); border-color: var(--accent-line); box-shadow: 0 0 0 1.5px var(--accent-line); }
 
 /* The strip at the top of a sheet: the tavern on the far left, and the way through the world */
-.strip { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 2fr); gap: .5rem; margin-bottom: 1rem; } .tiny .strip { grid-template-columns: minmax(0, 1fr); } .strip .art { margin: 0; min-height: 5rem; } .strip .spot { min-height: 5rem; padding: .5rem; } .strip .spot > span { font-size: .95rem; }
+.strip { display: flex; gap: .5rem; margin-bottom: 1rem; height: 9rem; min-height: 144px; } .narrow .strip { height: 7rem; min-height: 112px; } .strip > .scene { flex: 1; min-width: 0; height: 100%; }
+.front-small { position: relative; flex: none; height: 100%; aspect-ratio: 84 / 72; padding: 0; border: 0; border-radius: 10px; background: #2b1c1c; color: var(--ink); overflow: hidden; } .front-small .scene { height: 100%; }
+.front-small b { position: absolute; inset: auto 0 0; padding: .2rem .3rem; background: var(--panel); font: 700 .95rem/1.2 var(--body-font); } .front-small:hover b { background: var(--accent-soft); } .tiny .strip { height: auto; flex-direction: column; } .tiny .front-small { width: 100%; height: auto; } .tiny .strip > .scene { flex: none; height: 144px; }
 .steps .btn { flex: 0 1 auto; }
+/* On a phone, the woodcut stands beside the text, so that the list stays short. */
+.narrow .pick:has(.cut) { grid-template-columns: auto minmax(0, 1fr); column-gap: .9rem; } .narrow .pick:has(.cut) > .cut { grid-area: 1 / 1 / span 5 / 2; align-self: center; } .narrow .pick:has(.cut) > :not(.cut) { grid-column: 2; } .micro .pick:has(.cut) { grid-template-columns: minmax(0, 1fr); } .micro .pick:has(.cut) > :is(.cut, :not(.cut)) { grid-area: auto; }

@@ -9,6 +9,7 @@ import { Arrive, Bar, Make } from './make';
 import { Close, saveFile, Sheet } from './hero';
 import { HelpPage, SettingsPage } from './more';
 import { Floor, Stairs, Street } from './places';
+import { RoomScene, type Focus } from './Scene';
 import { floorOf, GROUND, titleOf, undo, useTavern } from './store';
 import { WORDS } from './words';
 
@@ -47,6 +48,10 @@ export function App() {
   };
   const [title, body] = screen() ?? ['Not here', <><h1>Nobody is here</h1><p className="lead">This character or campaign is not on this device. It may have been removed, or saved in another browser.</p><Btn look="main" onClick={() => go(`floor/${floor}`, true)}>Go into the tavern</Btn></>];
 
+  // The picture of the room stays while the person goes from the tables to the bar or to a character. So its view can move there.
+  const d = s.draft, focus: Focus | null = page === 'floor' && known ? (!part ? { at: 'floor' } : part === 'bar' ? { at: 'bar' } : hero && (part === 'hero' || part === 'arrive') ? { at: part, id: extra } : null)
+    : page === 'new' && d?.way === id && (id !== 'story' || part === 'finish') ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
+
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('font-size', `${look.text}%`); root.classList.toggle('calm', look.calm); root.classList.toggle('dusk', look.tone === 'dark'); root.classList.toggle('strong', look.contrast); measure();
@@ -78,6 +83,7 @@ export function App() {
       </header>
       {inspect && <div className="inspect-bar" data-tool role="status"><p><b>Explanations are on.</b> Choose anything with a dotted outline to read what it means.</p><Btn look="main" onClick={() => setInspect(false)}>Turn off</Btn></div>}
       {s.problem && <div className="problem" data-tool role="alert"><p>This device could not save your last change. Its storage may be full or switched off. Save a file now, so that nothing is lost.</p><Btn look="main" onClick={() => saveFile(s.heroes, 'tavern')}>Save everything as a file</Btn></div>}
+      {focus && <RoomScene key={floor} floor={floor} focus={focus} />}
       <main className="page" id="main" ref={main} tabIndex={-1} key={place}>{body}</main>
       <div className="dock" data-tool>
         <div className="dock-info"><MessageLine /><ExplainPanel /></div>

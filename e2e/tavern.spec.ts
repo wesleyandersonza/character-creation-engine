@@ -27,7 +27,7 @@ test('a player tells a story, rests, and goes on an adventure', async ({ page })
   await press(page, 'Make this character'); await title(page, 'Radagast the Wizard'); await expect(page.getByText('High elf, level 2, School of Evocation')).toBeVisible();
   await press(page, /^Rest/); await title(page, 'Ground floor'); await press(page, /Radagast the Wizard/); await press(page, /^Adventure/);
   await expect(page).toHaveURL(/#\/sheet\//); await press(page, 'Story'); await page.getByLabel('Notes').fill('Likes birds.'); await press(page, 'Equipment'); await press(page, 'Story'); await expect(page.getByLabel('Notes')).toHaveValue('Likes birds.');
-  await press(page, /^Tavern/); await title(page, 'Ground floor');
+  await press(page, 'Back to the tavern'); await title(page, 'Ground floor');
 });
 test('a player plays the game and gets a class', async ({ page }) => {
   await page.goto('/#/floor/ground/bar'); await press(page, /^Let’s play a game/);
@@ -61,6 +61,20 @@ test('the ? button explains a word, and unknown addresses have a way back', asyn
   await page.goto('/#/floor/ground'); await press(page, 'Explain'); await press(page, /^Staircase/); await expect(page.getByRole('dialog', { name: 'Campaign' })).toBeVisible(); await press(page, 'Stop explaining');
   for (const u of ['sheet/none', 'floor/none', 'new/other', 'xyz', 'floor/ground/hero/none']) { await page.goto(`/#/${u}`); await title(page, 'Nobody is here'); }
   await press(page, 'Go into the tavern'); await title(page, 'Ground floor'); await page.goto('/#/new/story/class'); await press(page, 'Go to the bar'); await title(page, 'At the bar');
+});
+
+test.describe('with movement', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+  /** Chooses a place in the picture. x and y are parts of its size. */
+  const pick = async (page: Page, x: number, y: number) => { const b = (await page.locator('canvas.scene').first().boundingBox())!; await page.mouse.click(b.x + b.width * x, b.y + b.height * y); };
+  test('the picture leads through the door to the barkeep, the table and the road', async ({ page }) => {
+    const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/'); await title(page, 'The tavern'); await page.waitForTimeout(400); await pick(page, 193 / 400, 160 / 225); await title(page, 'Ground floor');
+    await page.waitForTimeout(500); await pick(page, 157 / 400, 90 / 225); await title(page, 'At the bar'); await page.goBack(); await title(page, 'Ground floor'); await guessOne(page, 'Alda');
+    // A new character walks from the bar to the first chair, and the picture knows who sits there.
+    await page.waitForTimeout(600); await press(page, /^Rest/); await title(page, 'Ground floor'); await page.waitForTimeout(1500); await pick(page, 150 / 400, 165 / 225); await title(page, /^Alda the /);
+    await page.waitForTimeout(600); await press(page, /^Adventure/); await expect(page).toHaveURL(/#\/sheet\//, { timeout: 8000 }); await page.waitForTimeout(500); expect(errors).toEqual([]);
+  });
 });
 
 const HERO = { id: 'h1', name: 'Radagast', race: 'elf/high', cls: 'wizard', sub: 'necromancy', level: 3, campaign: 'c1', role: 'main', notes: '', made: 1, updated: 1 };

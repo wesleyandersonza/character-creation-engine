@@ -6,6 +6,10 @@ This is an unofficial aid for personal use. It is not made, approved or sponsore
 
 - **Player's Handbook and Dungeon Master's Guide (2014).** The names of races, classes and subclasses, the basic numbers and the page numbers follow these books by Wizards of the Coast. All descriptions were written for this app. The app contains no text from the books.
 
+## Pictures of this app
+
+All pictures were made for this app as code. The woodcuts of the classes, the races and the mug are drawn by `scripts/icons`. The pixel art of the tavern, the people and the landscape is drawn by `src/tavern/art`. Nothing is copied from a book, a game or a collection of pictures. The headings use the font Almendra, and the text uses Atkinson Hyperlegible.
+
 The other parts of this page describe the files of the first app that are still in the repository. Most of them are not used in this app. See [docs/PLAN-5E.md](docs/PLAN-5E.md).
 
 ## Rules of the first app

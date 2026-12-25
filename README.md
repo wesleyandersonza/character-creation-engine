@@ -2,7 +2,7 @@
 
 This is a free, unofficial app for players of 5th edition games. It makes characters and keeps them together, in a tavern with one floor for each campaign. It is for personal use, and it is not for sale.
 
-**The app is under construction.** The pages and the saving of characters work. The rules for ability scores, backgrounds, equipment and spells come next, and the pictures come after that. Read [docs/PLAN-5E.md](docs/PLAN-5E.md) for the plan, and for a comparison with the first app.
+**The app is under construction.** The pages and the saving of characters work. The pictures of the tavern and the icons are ready. The rules for ability scores, backgrounds, equipment and spells come next. Read [docs/PLAN-5E.md](docs/PLAN-5E.md) for the plan, and for a comparison with the first app.
 
 The repository started as a copy of [character-sheet-manager-5e](https://github.com/wesleyandersonza/character-sheet-manager-5e), an app for games in Azeroth. The two apps are separate, and each one saves its own characters. This app cannot open the characters of the first app, because the rules are different.
 
@@ -16,6 +16,7 @@ The repository started as a copy of [character-sheet-manager-5e](https://github.
 - **The long table** has a chair for each character. Choose a character to open the sheet, or to change, copy, save, move or remove the character.
 - **The staircase** goes to your campaigns. You can make as many campaigns and characters as you like. A character can be the main character or a backup character in a campaign. Characters without a campaign sit on the ground floor.
 - **Undo** takes back your last changes.
+- **The pictures** show the tavern as pixel art. You can choose the door, the barkeep, the staircase and every character in the picture, or use the buttons below it. The race, the class and a few details of each character change how the character looks. Without movement, each picture stays still.
 - **The ? button** explains any word with a dotted outline.
 - The settings change the text size, the size of the buttons, the side of the **?** button, the contrast, the background and the movement.
 
@@ -55,6 +56,8 @@ These commands check and build the app:
 | Folder | Contents |
 | --- | --- |
 | `src/tavern` | The new app: the pages, the 5th edition basics, the saving and the colours |
+| `src/tavern/art` | The pixel art. The code draws every picture, so there are no picture files |
+| `src/tavern/icons` | The woodcuts of the classes and races. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |
 | `docs/PLAN-5E.md` | The comparison, the plan, and the list of files from the first app that no page uses any more |

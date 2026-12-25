@@ -5,8 +5,10 @@ import { go } from '../app/route';
 import { Btn, Dialog, Field, Glyph, say, Stepper } from '../ui/controls';
 import { x } from '../ui/explain';
 import { BOOK, getClass, getRace, getSub, subFor } from './basics';
-import { Art, Belongs, Box, ClassSelect, Later, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
+import { Belongs, Box, ClassSelect, Later, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
+import { Cut } from './Cut';
 import { Place } from './make';
+import { act, FrontPicture, WalkScene } from './Scene';
 import { changeHero, copyHero, floorOf, getState, removeHero, toFile, undo, useTavern, type Hero } from './store';
 
 export function saveFile(heroes: Hero[], name: string) {
@@ -27,10 +29,9 @@ export function Close({ h, floor }: { h: Hero; floor: string }) {
   return (
     <>
       <h1>{titleOf(h)}</h1>
-      <Art>Picture: the view moves closer to {h.name} at the table</Art>
-      <div className="figure"><Token h={h} /><div><p>{lineOf(h)}</p><p className="soft"><Belongs h={h} /></p></div></div>
+      <div className="figure"><Token h={h} /><span className="token"><Cut name={h.race} /></span><div><p>{lineOf(h)}</p><p className="soft"><Belongs h={h} /></p></div></div>
       <div className="start">
-        <button type="button" className="big" onClick={() => go(`sheet/${h.id}`)}><Glyph name="road" /><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
+        <button type="button" className="big" onClick={async () => { await act(h, 'leave'); go(`sheet/${h.id}`); }}><Glyph name="road" /><b>Adventure</b><span>Go through the door on the right, and open the character sheet.</span></button>
         <button type="button" className="big" onClick={() => go(`floor/${floor}`)}><Glyph name="person" /><b>Stay at the table</b><span>Go back to the room.</span></button>
       </div>
       <Box title="Manage this character">
@@ -63,15 +64,14 @@ const SOON: Record<string, string> = {
   equipment: 'Here you will see weapons, armour, other objects and coins.',
 };
 export function Sheet({ h, part }: { h: Hero; part?: string }) {
-  const at = PARTS.find((p) => p.id === part)?.id ?? 'numbers', c = getClass(h.cls)!, floor = floorOf(useTavern((s) => s), h), sub = getSub(h.cls, h.sub);
+  const at = PARTS.find((p) => p.id === part)?.id ?? 'numbers', c = getClass(h.cls)!, floor = floorOf(useTavern((s) => s), h), sub = getSub(h.cls, h.sub), [near, setNear] = useState(false);
   return (
     <>
       <div className="strip">
-        <button type="button" className="spot front-small" onClick={() => go(`floor/${floor}`)}><Glyph name="home" /><b>Tavern</b><span>Go back inside.</span></button>
-        <Art>Picture: {h.name} leaves the tavern and walks through hills and forests</Art>
+        <button type="button" className="front-small" onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)} onClick={() => go(`floor/${floor}`)}><FrontPicture hover={near} /><b>Back to the tavern</b></button>
+        <WalkScene h={h} />
       </div>
-      <h1>{titleOf(h)}</h1>
-      <p className="lead">{lineOf(h)}. <Belongs h={h} />.</p>
+      <div className="hello"><Cut name={h.cls} size="large" /><div><h1>{titleOf(h)}</h1><p className="lead">{lineOf(h)}. <Belongs h={h} />.</p></div><Cut name={h.race} size="large" /></div>
       <nav className="steps" aria-label="Parts of the sheet">{PARTS.map((p) => <button key={p.id} type="button" className="btn toggle" aria-current={p.id === at ? 'page' : undefined} onClick={() => go(`sheet/${h.id}/${p.id}`, true)}>{p.name}</button>)}</nav>
       <Box title={PARTS.find((p) => p.id === at)!.name} k={{ numbers: 'scores', features: 'class', spells: 'spells', equipment: 'equipment', story: 'background' }[at]}>
         {at === 'numbers' && <dl className="facts"><div {...x('level')}><dt>Level</dt><dd>{h.level}</dd></div><div {...x('hitdie')}><dt>Hit Die</dt><dd>d{c.die}</dd></div></dl>}
