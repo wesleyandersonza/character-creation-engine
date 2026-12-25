@@ -1,4 +1,5 @@
 /** The front of the tavern on a warm evening. */
+import { haloBox } from './halo';
 import { beam, boards, dice, dot, hex, mix, Pic, ramp, stones, type Light, type RGB } from './px';
 
 export const SW = 400, SH = 225;
@@ -79,7 +80,7 @@ function build(): Set {
 }
 
 /** Draws the street. "t" is the time in seconds, and "open" is how far the door is open, from 0 to 1. */
-export function drawStreet(g: CanvasRenderingContext2D, t: number, open: number, hover: boolean) {
+export function drawStreet(g: CanvasRenderingContext2D, t: number, open: number, hover: boolean, lit = 0) {
   const m = made ?? build(), flick = [1, 1, 0, 1, 2, 1, 2, 1][Math.floor(t * 5) % 8], css = (c: RGB, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
   g.drawImage(m.sky, 0, 0); const cx = Math.floor(t * 2) % SW; g.drawImage(m.clouds, cx, 0); g.drawImage(m.clouds, cx - SW, 0);
   const tw = dice(Math.floor(t * 1.5)); for (let i = 0; i < 3; i++) { const x = Math.floor(tw() * SW), y = Math.floor(tw() * 40); g.fillStyle = '#fff4d8'; g.fillRect(x, y, 1, 1); }
@@ -99,6 +100,7 @@ export function drawStreet(g: CanvasRenderingContext2D, t: number, open: number,
   // Leaves fall, and fireflies move over the grass
   for (let i = 0; i < 9; i++) { const q = (t * 0.07 + i * 0.137) % 1, x = (i % 2 ? 372 : 30) + Math.sin(t * 0.9 + i * 2) * 12 - q * 26 + i * 3; g.fillStyle = i % 3 ? '#c8803c' : '#a85a30'; g.fillRect(Math.round(x), Math.round(92 + q * 112), 2, 1 + (Math.floor(t * 3 + i) % 2)); }
   for (let i = 0; i < 10; i++) { const x = (i * 67) % 400, y = 176 + (i * 13) % 34, on = Math.sin(t * 1.4 + i * 2.1); if (on < 0) continue; g.fillStyle = `rgba(255,232,140,${on.toFixed(2)})`; g.fillRect(Math.round(x + Math.sin(t * 0.5 + i) * 9), Math.round(y + Math.cos(t * 0.6 + i * 3) * 5), 1, 1); }
+  haloBox(g, { x: DOOR.x - 3, y: DOOR.y - 7, w: DOOR.w + 6, h: DOOR.h + 7 }, lit, '#ffc250', 'door');
 }
 
 /** Only the door with the sign above it, for the way back from a character sheet. */

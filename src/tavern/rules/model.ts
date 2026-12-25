@@ -8,9 +8,11 @@ export type Scores = Record<Ability, number>;
 export type Method = 'array' | 'points' | 'dice' | 'own';
 /** One thing that a character carries. "own" is something that the player wrote. */
 export interface Item { id: string; n: number; name?: string; worn?: boolean }
+export interface ClassLevel { cls: string; sub?: string; level: number }
 /** All choices that make a character. The app works out every number from them. */
 export interface Build {
-  race: string; cls: string; sub?: string; level: number;
+  /** "cls", "sub" and "level" belong to the first class. "more" has the other classes, in the order in which the character learned them. */
+  race: string; cls: string; sub?: string; level: number; more: ClassLevel[];
   base: Scores | null; method: Method;
   background: string;
   /** The answer to each small choice, for example "class.skill": ["arcana", "history"]. */
@@ -20,7 +22,7 @@ export interface Build {
   funds: 'kit' | 'gold';
   gear: Item[]; /** In copper pieces. */ purse: number;
 }
-export const EMPTY: Build = { race: '', cls: '', level: 1, base: null, method: 'array', background: '', picks: {}, align: '', traits: '', ideal: '', bond: '', flaw: '', funds: 'kit', gear: [], purse: 0 };
+export const EMPTY: Build = { race: '', cls: '', level: 1, more: [], base: null, method: 'array', background: '', picks: {}, align: '', traits: '', ideal: '', bond: '', flaw: '', funds: 'kit', gear: [], purse: 0 };
 
 /** What a trait or a feature changes on the sheet. */
 export interface Fx {

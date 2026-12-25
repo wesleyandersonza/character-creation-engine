@@ -17,7 +17,7 @@ describe('characters that were worked out by hand', () => {
   it('a hill dwarf cleric of life with chain mail and shield', () => {
     const c = ready({ race: 'dwarf/hill', cls: 'cleric', sub: 'life', base: S(14, 8, 15, 10, 15, 12), background: 'acolyte', picks: { 'kit.1': ['2'], 'class.skill': ['medicine', 'persuasion'] } }), w = work(c);
     expect([w.score.con.value, w.score.wis.value]).toEqual([17, 16]); expect(w.hp.value).toBe(8 + 3 + 1); expect(w.ac.value).toBe(16 + 2); expect(w.speed.value).toBe(25);
-    expect(w.saves.wis.value).toBe(5); expect(w.skill.medicine.value).toBe(5); expect(w.skill.insight.value).toBe(5); expect(w.passive.value).toBe(13); expect(w.magic).toMatchObject({ cantrips: 3, prepared: 4, slots: [2] }); expect(w.spell!.dc.value).toBe(13); expect(w.spell!.hit.value).toBe(5);
+    expect(w.saves.wis.value).toBe(5); expect(w.skill.medicine.value).toBe(5); expect(w.skill.insight.value).toBe(5); expect(w.passive.value).toBe(13); expect(w.magics[0]?.magic).toMatchObject({ cantrips: 3, prepared: 4, slots: [2] }); expect(w.casts[0]!.dc.value).toBe(13); expect(w.casts[0]!.hit.value).toBe(5);
     expect(w.attacks.find((a) => a.id === 'warhammer') ?? null).toBeNull(); expect(c.purse).toBe(1500);
     // The strength is high enough for chain mail. A weaker dwarf is not slower either, because of the race.
     expect(work({ ...c, base: S(8, 8, 15, 10, 15, 12) }).speed.value).toBe(25);
@@ -28,7 +28,7 @@ describe('characters that were worked out by hand', () => {
   });
   it('a half-orc barbarian, a draconic sorcerer and a rogue with expertise', () => {
     const b = work(ready({ race: 'half-orc', cls: 'barbarian', base: S(15, 13, 14, 8, 12, 10), background: 'outlander', picks: { 'kit.0': ['0'], 'kit.1': ['0'] } })); expect(b.ac.value).toBe(10 + 1 + 2); expect(b.hp.value).toBe(14); expect(b.attacks.find((a) => a.id === 'greataxe')).toMatchObject({ damage: '1d12 + 3', hit: { value: 5 } }); expect(b.skills.has('intimidation')).toBe(true);
-    const s = work(ready({ race: 'tiefling', cls: 'sorcerer', sub: 'draconic', base: S(8, 14, 14, 10, 12, 15), background: 'charlatan' })); expect(s.ac.value).toBe(15); expect(s.hp.value).toBe(6 + 2 + 1); expect(s.spell!.dc.value).toBe(13); expect(s.langs.has('Draconic')).toBe(true); expect(s.resist).toEqual(['fire']);
+    const s = work(ready({ race: 'tiefling', cls: 'sorcerer', sub: 'draconic', base: S(8, 14, 14, 10, 12, 15), background: 'charlatan' })); expect(s.ac.value).toBe(15); expect(s.hp.value).toBe(6 + 2 + 1); expect(s.casts[0]!.dc.value).toBe(13); expect(s.langs.has('Draconic')).toBe(true); expect(s.resist).toEqual(['fire']);
     const r = work(ready({ race: 'halfling/lightfoot', cls: 'rogue', base: S(8, 15, 14, 12, 10, 13), background: 'criminal', picks: { 'class.skill': ['acrobatics', 'perception', 'sleight', 'insight'], 'class.expert': ['stealth', 'thieves-tools'], 'kit.0': ['0'] } }));
     expect(r.skill.stealth.value).toBe(3 + 2 + 2); expect(r.skill.acrobatics.value).toBe(5); expect(r.ac.value).toBe(14); expect(r.attacks.find((a) => a.id === 'rapier')).toMatchObject({ damage: '1d8 + 3', hit: { value: 5 } });
   });

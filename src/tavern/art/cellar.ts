@@ -1,4 +1,5 @@
 /** The cellar below the tavern: the wall of fallen heroes on the left, and the wall of legends on the right. */
+import { haloBox } from './halo';
 import { person, PW, type Looks } from './people';
 import { beam, dice, hex, Pic, ramp, stones, type Light, type RGB } from './px';
 import { RH, RW, TOP } from './room';
@@ -39,13 +40,13 @@ export function portrait(h: Looks, end: End): HTMLCanvasElement {
   p.edge(hex('#1c1424')); const c = p.canvas(); faces.set(key, c); return c;
 }
 let made: HTMLCanvasElement[] | undefined;
-export interface CellarState { fallen: Looks[]; legend: Looks[]; /** The frame that somebody has just hung on the wall, and how far it has come down: from 0 to 1. */ fresh?: { id: string; q: number } }
+export interface CellarState { fallen: Looks[]; legend: Looks[]; /** The frame that somebody has just hung on the wall, and how far it has come down: from 0 to 1. */ fresh?: { id: string; q: number }; /** The light behind a frame or a place. */ lit?: Record<string, number> }
 export function drawCellar(g: CanvasRenderingContext2D, t: number, s: CellarState) {
   made ??= [0.92, 1, 1.06].map((k) => back().lit([0.5, 0.47, 0.62], lights.map((l) => ({ ...l, k: l.k * k })), (x, y) => x > 222 && x < 258 && y > 80 && y < 93).canvas());
-  const wall = made[[1, 1, 2, 1, 0, 1, 2, 1][Math.floor(t * 5) % 8]]; g.save(); g.translate(0, TOP); for (const y of [-20, -10]) g.drawImage(wall, 0, 20, RW, 10, 0, y, RW, 10); g.fillStyle = 'rgba(20,14,28,.55)'; g.fillRect(0, -TOP, RW, TOP); g.drawImage(wall, 0, 0);
+  const wall = made[[1, 1, 2, 1, 0, 1, 2, 1][Math.floor(t * 5) % 8]]; g.save(); g.translate(0, TOP); for (const y of [-20, -10]) g.drawImage(wall, 0, 20, RW, 10, 0, y, RW, 10); g.fillStyle = 'rgba(20,14,28,.55)'; g.fillRect(0, -TOP, RW, TOP); g.drawImage(wall, 0, 0); haloBox(g, { x: 212, y: 30, w: 56, h: 36 }, s.lit?.plan ?? 0, '#ffc250'); haloBox(g, { x: 214, y: 80, w: 52, h: 72 }, s.lit?.up ?? 0, '#ffc250', 'door'); haloBox(g, { x: 58, y: 172, w: 96, h: 28 }, s.lit?.fallen ?? 0, '#b8c8ff'); haloBox(g, { x: 336, y: 174, w: 76, h: 26 }, s.lit?.legend ?? 0, '#ffd060');
   for (const end of ['fallen', 'legend'] as const) for (let i = 0; i < FRAMES; i++) {
     const b = frameBox(end, i), h = s[end][i]; if (!h) { g.fillStyle = end === 'fallen' ? '#787c94' : '#c89c3c'; g.fillRect(b.x + 16, b.y + 4, 2, 2); continue; }
-    const q = s.fresh?.id === h.id ? s.fresh.q : 1, drop = Math.round((1 - q) * -26 + (q > 0.7 && q < 1 ? Math.sin((q - 0.7) * 30) * 2 : 0)); g.globalAlpha = Math.min(1, q * 3); g.fillStyle = 'rgba(16,10,24,.5)'; g.fillRect(b.x + 2, b.y + 3 + drop, b.w, b.h); g.drawImage(portrait(h, end), b.x, b.y + drop); g.globalAlpha = 1;
+    const q = s.fresh?.id === h.id ? s.fresh.q : 1, drop = Math.round((1 - q) * -26 + (q > 0.7 && q < 1 ? Math.sin((q - 0.7) * 30) * 2 : 0)); haloBox(g, { x: b.x, y: b.y + drop, w: b.w, h: b.h }, s.lit?.[h.id] ?? 0, end === 'legend' ? '#ffd060' : '#b8c8ff'); g.globalAlpha = Math.min(1, q * 3); g.fillStyle = 'rgba(16,10,24,.5)'; g.fillRect(b.x + 2, b.y + 3 + drop, b.w, b.h); g.drawImage(portrait(h, end), b.x, b.y + drop); g.globalAlpha = 1;
     // A light runs over the gold frames, one after another. A new frame shines for a longer time.
     if (end === 'legend') { const k = (t * 0.5 + i * 0.37) % 5; if (k < 1) { g.save(); g.beginPath(); g.rect(b.x, b.y + drop, b.w, b.h); g.clip(); g.fillStyle = 'rgba(255,244,190,.4)'; for (let j = 0; j < b.h; j++) g.fillRect(Math.round(b.x - 12 + k * 62 - j * 0.4), b.y + j + drop, 5, 1); g.restore(); } }
     if (s.fresh?.id === h.id) for (let j = 0; j < 12; j++) { const a = j * 0.52 + t * 0.4, d = 26 + ((t * 0.7 + j / 12) % 1) * 10; g.fillStyle = end === 'legend' ? (j % 2 ? '#fff0b0' : '#f2bf3c') : j % 2 ? '#e8ecff' : '#9ca8e0'; g.fillRect(Math.round(b.x + 17 + Math.cos(a) * d * 0.9), Math.round(b.y + 21 + Math.sin(a) * d), 2, 2); }

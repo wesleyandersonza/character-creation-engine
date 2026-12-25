@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, ALIGNMENTS, nameOf, type Build, type Feature, type Item } from './rules/model';
 import { CLASSES, EASE, getClass, getRace, RACE_LIST, WAYS } from './basics';
-import { Box, SubSelect } from './bits';
+import { Box, MoreClasses, SubSelect } from './bits';
 import { Cut } from './Cut';
 import { MagicFacts, SpellChoice } from './SpellBook';
 import { BACKGROUNDS, getBackground, IDEAS } from './rules/backgrounds';
@@ -10,6 +10,7 @@ import { CLASS_RULES } from './rules/classes';
 import { getThing, itemKey, itemName, KIND_NAMES, money, pile, THINGS, type Thing } from './rules/gear';
 import { getSpell } from './rules/magic';
 import { raceRules } from './rules/races';
+import { totalOf } from './rules/multi';
 import { able, ARRAY, COST, gains, kitChoices, kitOf, modOf, place, POINTS, raises, spent, startScores, swap, work, type Choice } from './rules/work';
 import { Btn, Field, Pick, Select, Stepper } from '../ui/controls';
 import { x } from '../ui/explain';
@@ -53,7 +54,7 @@ export const weaponText = (s: Iterable<string>) => { const l = [...s]; return l.
 function ClassStep({ b, set }: Props) {
   const c = CLASS_RULES[b.cls], info = getClass(b.cls), w = work(b), mine = w.sources.filter((q) => q.step === 'class');
   return <><Box title="What do you do best?" k="class"><div className="picks">{CLASSES.map((q) => <ClassCard key={q.id} id={q.id} on={b.cls === q.id} pick={() => set({ cls: q.id })} />)}</div></Box>
-    <Box title="Level and subclass" k="level"><Stepper label="Level" k="level" value={b.level} set={(level) => set({ level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={b.cls} level={b.level} value={b.sub} set={(s) => set({ sub: s })} /></Box>
+    <Box title="Level and subclass" k="level"><Stepper label="Level" k="level" value={b.level} set={(level) => set({ level })} min={1} max={20 - totalOf({ ...b, level: 0 })} by={[1, 5]} /><SubSelect cls={b.cls} level={b.level} value={b.sub} set={(s) => set({ sub: s })} /></Box>{b.cls && <MoreClasses b={b} set={set} />}
     {c && info && <Box title={info.name}><Facts list={[['Hit Die', `d${info.die}`], ['Good saving throws', c.saves.map((a) => ABILITY_NAMES[a]).join(', ')], ['Armour', armorText(c.armor)], ['Weapons', weaponText(c.weapons)], ['Most useful scores', c.best.slice(0, 2).map((a) => ABILITY_NAMES[a]).join(', ')]]} /><Choices b={b} set={set} list={w.choices.filter((q) => q.step === 'class')} />{w.table.length > 0 && <Facts list={w.table} />}{mine.map((q) => <section key={q.name}><h3>{q.name}</h3><Features list={q.features} /></section>)}</Box>}</>;
 }
 
@@ -112,7 +113,7 @@ function EquipmentStep({ b, set }: Props) {
 }
 function SpellsStep({ b, set }: Props) {
   const w = work(b), given = [...w.spells].filter(([, from]) => /^Your |Domain$/.test(from));
-  return <><Box title="Your magic" k="spells">{w.magic ? <MagicFacts w={w} /> : <p>{b.cls ? 'Your class has no spells at this level.' : 'Choose a class first.'}</p>}{given.length > 0 && <p><b>You always have:</b> {given.map(([id]) => getSpell(id)!.name).join(', ')}.</p>}</Box>
+  return <><Box title="Your magic" k="spells">{w.magics.length ? <MagicFacts w={w} /> : <p>{b.cls ? 'Your class has no spells at this level.' : 'Choose a class first.'}</p>}{given.length > 0 && <p><b>You always have:</b> {given.map(([id]) => getSpell(id)!.name).join(', ')}.</p>}</Box>
     {w.choices.some((c) => c.step === 'spells') && <Box title="Choose your spells"><Choices b={b} set={set} list={w.choices.filter((c) => c.step === 'spells')} /></Box>}</>;
 }
 

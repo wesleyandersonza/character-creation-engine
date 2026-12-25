@@ -36,6 +36,12 @@ export function magicOf(cls: string, sub: string | undefined, level: number, mod
     default: return undefined;
   }
 }
+const CASTS: Record<string, number> = { bard: 1, cleric: 1, druid: 1, sorcerer: 1, wizard: 1, paladin: 2, ranger: 2 };
+/** The slots of all classes together. A warlock keeps the pact slots apart. With only one other class, its own table counts. */
+export function sharedSlots(all: { cls: string; sub?: string; level: number; magic: Magic }[]): number[] {
+  const list = all.filter((c) => c.cls !== 'warlock'); if (list.length < 2) return list[0]?.magic.slots ?? [];
+  const n = list.reduce((s, c) => s + Math.floor(c.level / (CASTS[c.cls] ?? 3)), 0); return nums(FULL[Math.max(1, Math.min(20, n)) - 1]);
+}
 /** The choices of spells of a class. */
 export function spellChoices(cls: string, sub: string | undefined, level: number, m: Magic, picks: Record<string, string[]>): ChoiceDef[] {
   const out: ChoiceDef[] = [], more = LEVELS[cls].subs[sub ?? '']?.list?.split(' '), help = sub === 'eldritch' ? 'Most of them must be from the schools of abjuration and evocation. Spells from levels 8, 14 and 20 can be from any school.' : sub === 'trickster' ? 'Most of them must be from the schools of enchantment and illusion. Spells from levels 8, 14 and 20 can be from any school.' : undefined;
@@ -49,6 +55,7 @@ const ALL = ['bard', 'cleric', 'druid', 'paladin', 'ranger', 'sorcerer', 'warloc
 /** Spells that come without a choice, from the race or the subclass. */
 export function givenSpells(race: string, cls: string, sub: string | undefined, level: number, picks: Record<string, string[]>): { id: string; from: string }[] {
   const out: { id: string; from: string }[] = [], add = (ids: string, from: string) => ids.split(' ').forEach((id) => { if (id && !out.some((o) => o.id === id)) out.push({ id, from }); });
+  // A race looks at the level of the whole character, and a class looks at its own level. So this is called once for each.
   const RACE: Record<string, [number, string][]> = { 'elf/drow': [[1, 'dancing-lights'], [3, 'faerie-fire'], [5, 'darkness']], tiefling: [[1, 'thaumaturgy'], [3, 'hellish-rebuke'], [5, 'darkness']], 'gnome/forest': [[1, 'minor-illusion']] };
   for (const [l, ids] of RACE[race] ?? []) if (level >= l) add(ids, l === 1 ? 'Your race' : 'Your race, once a day'); if (cls === 'cleric' && sub === 'light') add('light', 'Light Domain');
   const s = LEVELS[cls]?.subs[sub ?? ''], always = cls === 'druid' && sub === 'land' ? landSpells(picks['sub.land']?.[0] ?? '') : s?.always ?? {}; for (const [l, ids] of Object.entries(always)) if (level >= Number(l)) add(ids, 'Your subclass, always ready'); return out;

@@ -8,6 +8,7 @@ import { Box, CampaignSelect, ClassSelect, floorName, lineOf, RaceSelect, SubSel
 import { isOver, LENGTH, result, walk, type Result } from './game/play';
 import { getBackground } from './rules/backgrounds';
 import { ALIGNMENTS, EMPTY } from './rules/model';
+import { classLine, tidy, totalOf } from './rules/multi';
 import { fillOpen, kitOf, kitTodo, work } from './rules/work';
 import { KEEPS } from './art/people';
 import { SPOTS } from './art/room';
@@ -46,7 +47,7 @@ export function Bar({ floor }: { floor: string }) {
 const change = (d: Draft, part: Partial<Draft>) => {
   const n = { ...d, ...part };
   // The path of another class does not fit any more.
-  setDraft({ ...n, sub: subFor(n.cls, n.sub, n.level) });
+  setDraft({ ...n, sub: subFor(n.cls, n.sub, n.level), more: tidy(n.cls, n.level, n.more) });
 };
 const cancel = (d: Draft) => <Btn look="quiet" onClick={() => go(`floor/${d.campaign ?? GROUND}/bar`)}>Back to the bar</Btn>;
 
@@ -131,13 +132,13 @@ function Finish({ d }: { d: Draft }) {
   const make = () => { const h = addHero(d); setDraft(null); go(`floor/${floorOf(getState(), h)}/arrive/${h.id}`, true); };
   const back = { game: 'new/game/result', story: `new/story/${stepsFor(d).at(-1)!.id}`, guess: 'new/guess/wishes' }[d.way], todo = d.race && d.cls ? [...work(d).todo, ...kitTodo(d)] : [], auto = d.way !== 'story';
   // Outside the story, the barkeep looks after the small choices when the race, the class or the level changes.
-  const main = (part: Partial<Draft>) => { const n = { ...d, ...part, ...(auto && part.cls && d.method === 'array' ? { base: null } : {}) }; if (auto && n.race && n.cls) setDraft(fillOpen({ ...n, sub: subFor(n.cls, n.sub ?? n.wish, n.level) }) as Draft); else change(d, n); };
+  const main = (part: Partial<Draft>) => { const n = { ...d, ...part, ...(auto && part.cls && d.method === 'array' ? { base: null } : {}) }; if (auto && n.race && n.cls) setDraft(fillOpen({ ...n, sub: subFor(n.cls, n.sub ?? n.wish, n.level), more: tidy(n.cls, n.level, n.more) }) as Draft); else change(d, n); };
   return (
     <>
       <h1>Who are you?</h1>
       <p className="lead">Check your character. You can still change everything on this page.</p>
       <Box title="Name"><Field label="Name of the character" value={d.name} set={(name) => change(d, { name: name.slice(0, 80) })} /><Btn glyph="dice" onClick={() => change(d, { name: NAMES.filter((n) => n !== d.name)[Math.floor(Math.random() * (NAMES.length - 1))] })}>Choose a name for me</Btn></Box>
-      <Box title="Race, class and level"><div className="grid two"><RaceSelect value={d.race} set={(race) => main({ race })} /><ClassSelect value={d.cls} set={(cls) => main({ cls })} /><Stepper label="Level" k="level" value={d.level} set={(level) => main({ level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={d.cls} level={d.level} value={d.sub} set={(sub) => change(d, { sub })} /></div></Box>
+      <Box title="Race, class and level"><div className="grid two"><RaceSelect value={d.race} set={(race) => main({ race })} /><ClassSelect value={d.cls} set={(cls) => main({ cls })} /><Stepper label={d.more.length ? 'Level in this class' : 'Level'} k="level" value={d.level} set={(level) => main({ level })} min={1} max={20 - totalOf({ ...d, level: 0 })} by={[1, 5]} /><SubSelect cls={d.cls} level={d.level} value={d.sub} set={(sub) => change(d, { sub })} /></div>{d.more.length > 0 && <p><b>Level {totalOf(d)} in total:</b> {classLine(d)}. To change the other classes, open the step “Class”.</p>}</Box>
       {d.race && d.cls && <Box title="Your character so far" action={<div className="row tight">{stepsFor(d).filter((t) => t.id !== 'race').map((t) => <Btn key={t.id} glyph="edit" onClick={() => go(`new/${d.way}/${t.id}`)}>{t.name}</Btn>)}</div>}><Glance b={{ ...d, ...kitOf(d) }} />
         {todo.length > 0 ? <div className="note"><div><p><b>Some choices are still open.</b> You can make them now or later.</p><ul className="todo">{todo.map((t) => <li key={t.text}><span>{t.text}</span><Btn onClick={() => go(`new/${d.way}/${t.step}`)} aria-label={`Choose now: ${t.text}`}>Choose now</Btn></li>)}</ul></div><Btn look="main" glyph="dice" onClick={() => { setDraft(fillOpen(d) as Draft); say('The barkeep made the open choices for you.'); }}>Choose the rest for me</Btn></div> : <p className="soft">All choices are made.</p>}</Box>}
       <Box title="Campaign" k="campaign"><Place d={d} set={(p) => change(d, p)} /></Box>

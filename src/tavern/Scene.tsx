@@ -1,8 +1,9 @@
 /** Shows the pixel art on the page: the street, the room with its camera, and the way through the world. */
-import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent as Point } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject, type CSSProperties, type PointerEvent as Point } from 'react';
 import { Glyph } from '../ui/controls';
 import { x } from '../ui/explain';
-import { DECORS } from './art/decor';
+import { DECORS, type DecorId } from './art/decor';
+import { signLook } from './art/signs';
 import { barkeep, KEEPS, MID, type Looks } from './art/people';
 import { drawCellar } from './art/cellar';
 import { BAR, drawRoom, OUT, RW, SEATS, seatsFor, SPOTS, TOP, VH as RH, type Actor, type SpotId } from './art/room';
@@ -41,28 +42,32 @@ const ease = (q: number) => (q < 0.5 ? 2 * q * q : 1 - (1 - q) ** 2 * 2);
 /** A button that lies on a place in the picture. The picture moves it to the right position. */
 export interface Spot {
   id: string; box: { x: number; y: number; w: number; h: number }; label: string; press: () => void;
-  /** The sign with the name. "hover" shows it only while somebody points at the place. */
+  /** The name. A place has a hanging sign. A person or a thing ("hover") has only light behind it and soft text while somebody points at it. */
   sign: string; more?: string; at?: 'top' | 'bottom'; hover?: boolean; tour?: string;
   /** The same choice is also in the text of the page, so the keyboard and a screen reader do not need it here. */ twin?: boolean; k?: string;
 }
-const Sign = ({ s }: { s: Pick<Spot, 'sign' | 'more' | 'at' | 'hover'> }) => <span className={`sign ${s.at ?? 'top'} ${s.hover ? 'hover' : ''}`}><b>{s.sign}</b>{s.more && <span>{s.more}</span>}</span>;
+const Sign = ({ s }: { s: Pick<Spot, 'sign' | 'more' | 'at' | 'hover'> }) => <span className={`${s.hover ? 'whisper' : 'sign'} ${s.at ?? 'top'}`}><b>{s.sign}</b>{s.more && <span>{s.more}</span>}</span>;
+/** The boards and chains of the hanging signs, in the style of a decor. */
+export function signStyle(decor: DecorId): CSSProperties { const l = signLook(decor); return { '--board': l.board, '--chain': l.chain, '--sign-ink': l.ink, '--sign-shade': l.shade } as CSSProperties; }
+/** Without a mouse, the light runs once over the things that somebody can press, so that a new player finds them. */
+const touch = () => matchMedia('(hover: none)').matches;
 function lay(e: HTMLButtonElement | null, b: Spot['box'] | undefined, v: { x: number; y: number; w: number; h: number }, c: HTMLCanvasElement) { if (!e || !b) return; const kx = c.clientWidth / v.w, ky = c.clientHeight / v.h, w = Math.max(56, b.w * kx), h = Math.max(56, b.h * ky), x = c.offsetLeft + (b.x + b.w / 2 - v.x) * kx - w / 2, y = c.offsetTop + (b.y + b.h / 2 - v.y) * ky - h / 2; Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); }
 /** The part of a picture that fits into a box of another shape. It fills the box completely. */
 const cover = (pw: number, ph: number, w: number, h: number, zoom: number) => { const a = w / h, vh = a >= pw / ph ? pw / zoom / a : ph / zoom; return { w: vh * a, h: vh }; };
 /** The front of the tavern. "opening" starts the short scene: the door opens, and the view goes through it. */
 export function StreetScene({ opening, enter, done }: { opening: boolean; enter: () => void; done: () => void }) {
   const spot = useRef<HTMLButtonElement>(null), view = useRef({ x: 0, y: 0, w: SW, h: SH });
-  const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), q = useRef(0), told = useRef(false), [hover, setHover] = useState(false);
+  const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), q = useRef(0), told = useRef(false), glow = useRef(0), [hover, setHover] = useState(false);
   useLoop(ref, (t, dt) => {
     const { g, w, h } = fit(ref.current!), p = paper.current ??= sheet(SW, SH); if (opening) q.current = Math.min(1, q.current + dt / 1.5);
-    const o = q.current, zoom = 1 + ease(Math.max(0, (o - 0.35) / 0.65)) * 4.4; drawStreet(p.g, t, ease(Math.min(1, o / 0.45)), hover);
+    const o = q.current, zoom = 1 + ease(Math.max(0, (o - 0.35) / 0.65)) * 4.4; glow.current += ((hover ? 1 : 0) - glow.current) * (still() ? 1 : Math.min(1, dt * 9)); drawStreet(p.g, t, ease(Math.min(1, o / 0.45)), hover, Math.max(glow.current, touch() && !still() && !opening ? 0.35 + 0.35 * Math.sin(t * 2) : 0));
     const { w: vw, h: vh } = cover(SW, SH, w, h, zoom), m = (zoom - 1) / 4.4, cx = SW / 2 + (DOOR.x + 20 - SW / 2) * Math.min(1, m * 1.3), rest = vw < SW - 1 ? DOOR.x + 17 : SW / 2, cy = 132 + (DOOR.y + 28 - 132) * Math.min(1, m * 1.3), v = view.current = { x: Math.max(0, Math.min(SW - vw, (m ? cx : rest) - vw / 2)), y: Math.max(0, Math.min(SH - vh, cy - vh / 2)), w: vw, h: vh };
     g.drawImage(p.c, v.x, v.y, vw, vh, 0, 0, w, h); lay(spot.current, { x: DOOR.x - 4, y: DOOR.y - 4, w: DOOR.w + 8, h: DOOR.h + 6 }, v, ref.current!);
     if (o > 0.8) { g.fillStyle = `rgba(255,214,140,${((o - 0.8) * 5).toFixed(2)})`; g.fillRect(0, 0, w, h); }
-    if (o >= 1 && !told.current) { told.current = true; done(); } return opening;
+    if (o >= 1 && !told.current) { told.current = true; done(); } return opening || Math.abs((hover ? 1 : 0) - glow.current) > 0.02;
   }, [opening, hover]);
   return <section className="scene-box" aria-label="Picture of the tavern"><canvas ref={ref} className="scene street-scene" role="img" aria-label="A tavern in the evening. Its windows shine, smoke rises from the chimney, and a black cat sits on a barrel under the sign." />
-    {!opening && <button ref={spot} type="button" className="hotspot" data-tour="spot" aria-label="Open the door" onClick={enter} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}><Sign s={{ sign: 'Open the door' }} /></button>}</section>;
+    {!opening && <button ref={spot} type="button" className="hotspot" data-tour="spot" aria-label="Open the door" onClick={enter} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}><Sign s={{ sign: 'Open the door', hover: true }} /></button>}</section>;
 }
 
 // ---- The room ----
@@ -84,6 +89,7 @@ export function RoomScene({ floor, focus, spots, aim = 160, cellar }: { floor: s
   const buttons = useRef(new Map<string, HTMLButtonElement>()), drag = useRef<{ x: number; from: number; far: boolean } | null>(null);
   const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), cam = useRef<{ x: number; y: number; z: number }>(null), door = useRef(0), move = useRef<Move>(null), way = useRef(0), ended = useRef<{ id: string; out: boolean }>(null), view = useRef({ x: 0, y: 0, w: RW, h: RH });
   const all = useTavern((s) => s), { heroes, campaigns } = all, here = heroesOn({ heroes, campaigns }, floor), seats = seating(here, floor), look = lookOf(all, floor);
+  const [hot, setHot] = useState(''), lit = useRef<Record<string, number>>({}), since = useRef(0);
   const [mid, setMid] = useState(aim), [ends, setEnds] = useState('none'), quiet = focus.at === 'draft'; useEffect(() => setMid(aim), [aim]);
   const id = 'id' in focus ? focus.id : '', person = here.find((h) => h.id === id), chair = seats.find((s) => s.h.id === id)?.seat, stands = focus.at === 'arrive' || (focus.at === 'hero' && chair === undefined);
 
@@ -119,12 +125,14 @@ export function RoomScene({ floor, focus, spots, aim = 160, cellar }: { floor: s
     else if (stands && person) { hide = person.id; actors.push({ h: person, x: BAR.x, y: BAR.y, view: 'front' }); }
     door.current += Math.max(-dt * 4, Math.min(dt * 4, want - door.current));
     const c = cam.current ??= target, f = still() ? 1 : 1 - Math.exp(-dt / FAR * 2.2); c.x += (target.x - c.x) * f; c.y += (target.y - c.y) * f; c.z += (target.z - c.z) * f; const moving = !!m || Math.abs(target.z - c.z) > 0.004 || Math.abs(target.x - c.x) > 0.3; if (!moving) cam.current = { ...target };
-    if (cellar) { hang.current = Math.min(1, hang.current + dt / 1.6); drawCellar(p.g, t, { fallen: onWall(heroes, 'fallen'), legend: onWall(heroes, 'legend'), fresh: fresh ? { id: fresh, q: still() ? 1 : hang.current } : undefined }); } else drawRoom(p.g, t, { ...look, time: all.past.length > 0, seated: seats.filter((s) => s.h.id !== hide), actors, door: door.current });
+    // The light behind things comes and goes softly.
+    since.current += dt; const glow = lit.current; for (const q of spots) { const n = ['keep', 'ball', 'book', 'glass', 'brass'].indexOf(q.id), wave = n >= 0 && focus.at === 'floor' && !cellar && !still() && touch() ? Math.max(0, Math.sin((since.current - 0.6 - n * 0.35) * 2.4)) * (since.current < 0.6 + n * 0.35 + 1.3 && since.current > 0.6 + n * 0.35 ? 0.9 : 0) : 0, want = q.id === hot ? 1 : wave, now = glow[q.id] ?? 0; glow[q.id] = still() ? want : now + (want - now) * Math.min(1, dt * 10); }
+    if (cellar) { hang.current = Math.min(1, hang.current + dt / 1.6); drawCellar(p.g, t, { fallen: onWall(heroes, 'fallen'), legend: onWall(heroes, 'legend'), fresh: fresh ? { id: fresh, q: still() ? 1 : hang.current } : undefined, lit: glow }); } else drawRoom(p.g, t, { ...look, time: all.past.length > 0, seated: seats.filter((s) => s.h.id !== hide), actors, door: door.current, lit: glow });
     // The view keeps the shape of its box, and it never shows more than the room.
     const tall = w < h, z = tall ? 1 + (Math.max(c.z, 1) - 1) * 0.3 : Math.max(c.z, 1), { w: vw, h: vh } = cover(RW, RH, w, h, z), v = view.current = { x: Math.max(0, Math.min(RW - vw, c.x - vw / 2)), y: Math.max(0, Math.min(RH - vh, c.y - vh * (focus.at !== 'floor' || close ? 0.3 : 0.5))), w: vw, h: vh };
     g.drawImage(p.c, v.x, v.y, v.w, v.h, 0, 0, w, h); for (const q of spots) lay(buttons.current.get(q.id) ?? null, { ...q.box, y: q.box.y + TOP }, v, ref.current!);
-    const end = focus.at !== 'floor' || close || m ? 'none' : `${v.x > 4 ? 'left' : ''} ${v.x + v.w < RW - 4 ? 'right' : ''}`; if (end !== ends) setEnds(end); return moving || !!drag.current || (!!fresh && hang.current < 1);
-  }, [floor, focus.at, near(focus), id, mid, spots, heroes, campaigns, look.decor, look.who, all.past.length > 0, quiet && focus.h?.race, quiet && focus.h?.cls]);
+    const end = focus.at !== 'floor' || close || m ? 'none' : `${v.x > 4 ? 'left' : ''} ${v.x + v.w < RW - 4 ? 'right' : ''}`; if (end !== ends) setEnds(end); return moving || !!drag.current || (!!fresh && hang.current < 1) || spots.some((q) => Math.abs((glow[q.id] ?? 0) - (q.id === hot ? 1 : 0)) > 0.02);
+  }, [floor, focus.at, near(focus), id, mid, spots, hot, heroes, campaigns, look.decor, look.who, all.past.length > 0, quiet && focus.h?.race, quiet && focus.h?.cls]);
 
   const free = focus.at === 'floor' && !focus.near, wide = () => view.current.w, turn = (to: number) => setMid(Math.max(wide() / 2, Math.min(RW - wide() / 2, to))), over = useRef(false);
   const down = (e: Point) => { over.current = false; if (free && wide() < RW - 4 && e.isPrimary) drag.current = { x: e.clientX, from: view.current.x + wide() / 2, far: false }; }, up = () => { drag.current = null; };
@@ -135,8 +143,8 @@ export function RoomScene({ floor, focus, spots, aim = 160, cellar }: { floor: s
   return (
     <section className="scene-box" aria-label="Picture of the tavern" onPointerDown={down} onPointerMove={slide} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onClickCapture={click}>
       <canvas ref={ref} className="scene" role="img" aria-label={text} />
-      {spots.map((s) => <button key={s.id} ref={(e) => { if (e) buttons.current.set(s.id, e); else buttons.current.delete(s.id); }} type="button" className={`hotspot ${s.hover ? 'person' : ''}`} data-tour={s.tour} {...(s.k ? x(s.k) : {})} {...(s.twin ? { 'aria-hidden': true, tabIndex: -1 } : { 'aria-label': s.label })} onClick={s.press}
-        onFocus={() => { const v = view.current, m = s.box.x + s.box.w / 2; if (free && (m - s.box.w / 2 < v.x || m + s.box.w / 2 > v.x + v.w)) turn(m); }}><Sign s={s} /></button>)}
+      {spots.map((s) => <button key={s.id} ref={(e) => { if (e) buttons.current.set(s.id, e); else buttons.current.delete(s.id); }} type="button" className={`hotspot ${s.hover ? 'person' : ''}`} data-tour={s.tour} {...(s.k ? x(s.k) : {})} {...(s.twin ? { 'aria-hidden': true, tabIndex: -1 } : { 'aria-label': s.label })} onClick={s.press} onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHot(s.id); }} onPointerLeave={() => setHot((q) => (q === s.id ? '' : q))} onBlur={() => setHot((q) => (q === s.id ? '' : q))}
+        onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHot(s.id); const v = view.current, m = s.box.x + s.box.w / 2; if (free && (m - s.box.w / 2 < v.x || m + s.box.w / 2 > v.x + v.w)) turn(m); }}><Sign s={s} /></button>)}
       {ends.includes('left') && <button type="button" className="look left" aria-label="Look to the left" onClick={() => turn(view.current.x + wide() / 2 - wide() * 0.75)}><Glyph name="road" /></button>}
       {ends.includes('right') && <button type="button" className="look right" aria-label="Look to the right" onClick={() => turn(view.current.x + wide() / 2 + wide() * 0.75)}><Glyph name="road" /></button>}
     </section>

@@ -112,13 +112,15 @@ Three decisions about campaigns:
 | The barkeep fills open choices | It uses the standard numbers and a background that fits the class. It never changes a choice of the player |
 | Starting gold | The player takes the average or rolls. Class and background equipment is then left out, as the PHB says on page 143 |
 | Effects that depend on the situation, such as rage or Sneak Attack | The sheet explains them, but does not add them to the numbers |
+| More than one class | The rule is off until the player turns it on. The first class keeps its own level, and the other classes stand beside it with theirs (PHB 163 to 165). The app checks the scores of 13 when a new class is added, but it does not take a class away when a score becomes lower later |
+| The same feature from two classes | Unarmoured Defence counts only once. Extra Attack and Channel Divinity are listed for each class, and the codex explains that they do not add up |
 | Your own background | The player chooses two skills, and two tools or languages. The feature and the equipment are agreed with the Game Master |
 
 ## 5. The order of the next stages
 
 1. **Rules for level 1: ready.**
 2. **Spells: ready.** 361 spells, the 8 class lists, and the step for choosing spells.
-3. **Levels 2 to 20: ready, except for more than one class.** Features, subclasses, ability score improvements, feats, the variant human and level up. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
+3. **Levels 2 to 20: ready.** Features, subclasses, ability score improvements, feats, the variant human, level up and more than one class. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
 4. **The complete game: ready.** The barkeep also remembers the suggested subclass until the level at which the class chooses one.
 5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
 6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are missing.

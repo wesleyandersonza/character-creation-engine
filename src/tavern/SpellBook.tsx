@@ -30,13 +30,16 @@ export function SpellChoice({ c, b, set }: { c: Choice; b: Build; set: (p: Parti
   );
 }
 export function MagicFacts({ w }: { w: Work }) {
-  const m = w.magic; if (!m) return null; const last = m.slots.length;
-  return <><dl className="facts">{[['Ability', ABILITY_NAMES[m.ability]], ['Cantrips', m.cantrips ? String(m.cantrips) : ''], ['Spells that you know', m.how === 'knows' && m.known ? String(m.known) : ''], ['Spells in your book', m.book ? String(m.book) : ''], ['Spells that you prepare', m.prepared ? String(m.prepared) : '']].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <h3 {...x('slot')}>Spell slots</h3><div className="nums sheet-nums">{m.slots.map((n, i) => (n > 0 ? <span key={i} className="num"><span>Level {i + 1}</span><b>{n}</b></span> : null))}</div><p className="soft">{m.rest === 'short' ? `All your slots are of level ${last}. They come back after a short or long rest.` : 'They come back after a long rest.'}</p></>;
+  const pact = w.magics.find((q) => q.cls === 'warlock')?.magic, last = pact?.slots.length ?? 0, many = w.magics.length > 1; if (!w.magics.length) return null;
+  return <>{w.magics.map(({ name, magic: m }) => <div key={name}>{many && <h3>{name}</h3>}<dl className="facts">{[['Ability', ABILITY_NAMES[m.ability]], ['Highest spell level', many ? String(m.max) : ''], ['Cantrips', m.cantrips ? String(m.cantrips) : ''], ['Spells that you know', m.how === 'knows' && m.known ? String(m.known) : ''], ['Spells in your book', m.book ? String(m.book) : ''], ['Spells that you prepare', m.prepared ? String(m.prepared) : '']].filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>)}
+    {w.slots.length > 0 && <><h3 {...x('slot')}>Spell slots</h3><div className="nums sheet-nums">{w.slots.map((n, i) => (n > 0 ? <span key={i} className="num"><span>Level {i + 1}</span><b>{n}</b></span> : null))}</div><p className="soft">They come back after a long rest.{many && ' You can use them for the spells of all your classes. A slot can have a higher level than your spells.'}</p></>}
+    {pact && <><h3 {...x('slot')}>{w.slots.length ? 'Slots of your pact' : 'Spell slots'}</h3><div className="nums sheet-nums"><span className="num"><span>Level {last}</span><b>{pact.slots[last - 1]}</b></span></div><p className="soft">All {w.slots.length ? 'slots of your pact' : 'your slots'} are of level {last}. They come back after a short or long rest.</p></>}</>;
 }
+/** The spells that a wizard has prepared from the book. */
+export const preparedOf = (w: Work) => new Set(w.choices.filter((c) => c.kind === 'spell' && c.spells?.only).flatMap((c) => c.picked));
 /** All spells of a character by level. The text opens when somebody chooses the name. */
-export function SpellList({ w, b }: { w: Work; b: Build }) {
-  const all = [...w.spells].map(([id, from]) => ({ s: getSpell(id)!, from })).filter((q) => q.s).sort((p, q) => p.s.level - q.s.level || p.s.name.localeCompare(q.s.name)), ready = new Set(b.cls === 'wizard' ? w.choices.find((c) => c.id === 'spell.p')?.picked : []);
+export function SpellList({ w }: { w: Work }) {
+  const all = [...w.spells].map(([id, from]) => ({ s: getSpell(id)!, from })).filter((q) => q.s).sort((p, q) => p.s.level - q.s.level || p.s.name.localeCompare(q.s.name)), ready = preparedOf(w);
   if (!all.length) return <p>No spells yet.</p>;
   return <>{[...new Set(all.map((q) => q.s.level))].map((l) => <section key={l}><h3>{spellLevel(l)}</h3>{all.filter((q) => q.s.level === l).map(({ s, from }) => <Fold key={s.id} title={<span className="fold-title"><b>{s.name}</b>{ready.has(s.id) && <span className="tag">Prepared</span>}<Tags s={s} /></span>}><p>{s.text}</p><p className="soft">{facts(s)}. {s.comps}. Page {s.page}.</p><p className="soft">{from}.</p></Fold>)}</section>)}</>;
 }

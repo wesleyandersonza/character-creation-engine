@@ -38,5 +38,11 @@ describe('the PDF for the Game Master', () => {
     const back = JSON.parse((await P.readSheet(await doc.save()))!); expect(back.heroes[0]).toMatchObject({ id: h.id, cls, level, race, flaw: 'I talk too much.', name: 'Zoë the Brave' }); expect(S.readHero(back.heroes[0])!.picks).toEqual(h.picks);
     if (process.env.PDF_OUT) (await import('node:fs')).writeFileSync(`${process.env.PDF_OUT}/${cls}.pdf`, bytes);
   });
+  it('shows all classes of a character with more than one', async () => {
+    const { fillOpen, kitOf } = await import('../src/tavern/rules/work'), { EMPTY } = await import('../src/tavern/rules/model'); const d = fillOpen({ ...EMPTY, race: 'half-elf', cls: 'paladin', sub: 'devotion', level: 6, more: [{ cls: 'warlock', sub: 'fiend', level: 3 }] }), h = S.addHero({ ...d, ...kitOf(d), name: 'Mira' });
+    const bytes = await P.makeSheet(h, undefined, S.toFile([h]), { body: font('atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal'), bold: font('atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal'), head: font('almendra/files/almendra-latin-700-normal') }), form = (await PDFDocument.load(bytes)).getForm();
+    expect(form.getTextField('Class and level').getText()).toBe('Paladin 6 / Warlock 3'); expect(form.getTextField('Hit Dice').getText()).toBe('6d10 + 3d8'); expect(form.getTextField('Slots of level 1').getText()).toBe('4'); expect(form.getTextField('Slots of level 2').getText()).toBe('4'); expect(S.readHero(JSON.parse((await P.readSheet(bytes))!).heroes[0])!.more).toEqual(h.more);
+    if (process.env.PDF_OUT) (await import('node:fs')).writeFileSync(`${process.env.PDF_OUT}/multi.pdf`, bytes);
+  });
   it('says no to another PDF', async () => { const d = await PDFDocument.create(); d.addPage(); expect(await P.readSheet(await d.save())).toBeNull(); });
 });

@@ -13,14 +13,14 @@ The repository started as a copy of [character-sheet-manager-5e](https://github.
   - **Let’s play a game...** is a story about a valley that has lost its colours. It has 44 scenes on four roads, and one trip has ten or eleven of them. In every grey picture, one thing is gold. The answers lead to one of the 12 classes and 40 subclasses, and to a race, a background and an alignment.
   - **Let me tell you a story...** guides you through every step. You choose the race, the class, the ability scores, the background and the equipment.
   - **Take a guess...** builds a character from a few hints.
-- **The tavern is one picture.** You press the things in it. Small signs show their names, and on a phone you move the picture with your finger or with two arrow buttons. On the first visit, a gold arrow shows the way.
+- **The tavern is one picture.** You press the things in it. Hanging signs in the style of the decor show the way to other places. When you point at a person or a thing, light appears behind it, together with its name. On a phone you move the picture with your finger or with two arrow buttons. On the first visit, a gold arrow shows the way.
 - **The long table** has a chair for each character. Backup characters stand at the bar. Choose a character to open the sheet, to send it to your Game Master, or to change, copy, save, move or remove the character.
 - **The two staircases** go up and down. Each campaign has its own floor, with its own barkeep. You can make as many campaigns and characters as you like. Characters without a campaign sit on the ground floor.
 - **The cellar** has the wall of fallen heroes and the wall of legends. When the story of a character has ended, the player chooses the ending and writes a few words, and a frame with a portrait hangs on the wall. The character can always come back. The plan of all floors hangs here too.
 - **The notice board** has the story of the campaign, five kinds of decor, ten barkeepers, and campaign files.
 - **The bookcase** has the crystal ball with the codex, the guest book with a list of all characters, the hourglass for Undo, and the clockwork for the settings.
 - **The codex** has the races, classes, backgrounds, feats, spells, equipment and rules that a player needs, as short summaries with page numbers. **Ponder** answers questions in everyday words. It works on the device, without the internet.
-- **The character sheet** works out every number. Choose **?** and then a number to see where it comes from. **Level up** shows what the next level brings.
+- **The character sheet** works out every number. Choose **?** and then a number to see where it comes from. **Level up** shows what the next level brings. If the group uses the optional rule, a character can also take a level in a new class. The switch is in the settings and on the “Level up” page.
 - **Share with GM** makes a PDF that people can write in. A phone can give it directly to WhatsApp. On a computer, the app saves the PDF and opens WhatsApp with a message, and you attach the file yourself.
 - **The ? at the top left** explains anything with a dotted outline.
 
@@ -80,6 +80,7 @@ These commands check and build the app:
 | `src/tavern` | The new app: the pages, the 5th edition basics, the saving and the colours |
 | `src/tavern/rules` | The rules: races, classes, levels, feats, spells, backgrounds and equipment. `howto.ts` has the rules for playing, and `work.ts` works out the numbers |
 | `src/tavern/game` | The adventure: `story.ts` has all scenes as simple text, and `play.ts` follows the answers |
+| `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |
 | `src/tavern/art` | The pixel art. The code draws every picture, so there are no picture files |

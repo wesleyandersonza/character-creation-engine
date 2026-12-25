@@ -2,7 +2,11 @@ import type { ReactNode } from 'react';
 import { getClass, RACE_LIST, CLASSES } from './basics';
 import { floorOf, floors, GROUND, titleOf, useTavern, type Campaign, type Hero } from './store';
 import { Cut } from './Cut';
-import { Select } from '../ui/controls';
+import { Btn, Select, Stepper, Toggle } from '../ui/controls';
+import type { Build } from './rules/model';
+import { levelIn, totalOf, whyNot } from './rules/multi';
+import { scoresNow } from './rules/work';
+import { setSettings } from './store';
 import { x } from '../ui/explain';
 
 export function Box({ title, k, children, action }: { title: string; k?: string; children: ReactNode; action?: ReactNode }) {
@@ -27,6 +31,16 @@ export function SubSelect({ cls, level, value, set }: { cls: string; level: numb
   if (!c) return null;
   if (level < c.subAt) return <p className="soft">A {c.name.toLowerCase()} chooses a subclass at level {c.subAt}.</p>;
   return <Select label={`Subclass (${c.subWord})`} k="subclass" value={value ?? ''} set={(v) => set(v || undefined)} options={[{ value: '', label: 'Not chosen yet' }, ...c.subs.map((s) => ({ value: s.id, label: s.name }))]} />;
+}
+/** The other classes of a character. Without the optional rule, there is only a switch for it. */
+export function MoreClasses({ b, set }: { b: Build; set: (p: Partial<Build>) => void }) {
+  const on = useTavern((s) => s.settings.multi), more = b.more ?? [], put = (cls: string, part: Partial<Build['more'][number]>) => set({ more: more.map((m) => (m.cls === cls ? { ...m, ...part } : m)) }), now = scoresNow(b), free = CLASSES.filter((c) => c.id !== b.cls && !more.some((m) => m.cls === c.id)).map((c) => ({ c, no: whyNot(c.id, b, now) }));
+  return <Box title="More than one class" k="multi">
+    {!on && more.length === 0 ? <><p>This rule is optional. Ask your Game Master if your group uses it.</p><Toggle on={false} set={() => setSettings({ multi: true })}>Characters can have more than one class</Toggle></> : <>
+      {more.length > 0 && <p><b>Level {totalOf(b)} in total.</b> The first class is the {getClass(b.cls)!.name.toLowerCase()}, with level {b.level}.</p>}
+      {more.map((m) => { const c = getClass(m.cls)!; return <div key={m.cls} className="choice-box"><h3>{c.name}</h3><Stepper label={`Level as a ${c.name.toLowerCase()}`} value={m.level} set={(level) => put(m.cls, { level })} min={1} max={20 - totalOf(b) + m.level} by={[1, 5]} /><SubSelect cls={m.cls} level={m.level} value={m.sub} set={(sub) => put(m.cls, { sub })} /><Btn onClick={() => set({ more: more.filter((q) => q !== m) })}>Take away the {c.name.toLowerCase()}</Btn></div>; })}
+      {totalOf(b) < 20 ? <><p>Choose another class to add its first level.</p><div className="row tight">{free.map(({ c, no }) => <Btn key={c.id} disabled={!!no} title={no} onClick={() => set(levelIn(b, c.id))}>{c.name}{no && <span className="soft"> ({no})</span>}</Btn>)}</div></> : <p>Level 20 is the highest level.</p>}</>}
+  </Box>;
 }
 export function CampaignSelect({ value, set, none = 'No campaign yet (ground floor)' }: { value: string | null; set: (v: string | null) => void; none?: string }) {
   const list = floors(useTavern((s) => s.campaigns));

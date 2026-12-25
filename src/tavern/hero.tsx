@@ -5,7 +5,7 @@ import { go } from '../app/route';
 import { Btn, Dialog, Field, Foot, say, Select, Stepper, Toggle } from '../ui/controls';
 import { x, xStat } from '../ui/explain';
 import type { Stat } from '../rules/engine';
-import { BOOK, getClass, subFor } from './basics';
+import { BOOK, CLASSES, getClass, subFor } from './basics';
 import { Belongs, Box, ClassSelect, lineOf, RaceSelect, SubSelect, titleOf } from './bits';
 import { EndStory, WALL } from './Cellar';
 import { Cut } from './Cut';
@@ -14,11 +14,12 @@ import { MagicFacts, SpellList } from './SpellBook';
 import { Place, StepNav } from './make';
 import { getBackground } from './rules/backgrounds';
 import { getThing, itemKey, itemName, KIND_NAMES, pile, THINGS } from './rules/gear';
+import { classLine, levelIn, levelOf, tidy, totalOf, whyNot } from './rules/multi';
 import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, ALIGNMENTS, nameOf, SKILLS, type Build, type Item } from './rules/model';
-import { able, asiLevels, fillOpen, kitOf, work, type Work } from './rules/work';
+import { able, asiLevels, fillOpen, kitOf, scoresNow, work, type Work } from './rules/work';
 import { act, FrontPicture, WalkScene } from './Scene';
 import { armorText, ChoiceBox, Features, Glance, signed, StepBody, stepsFor, thingText, weaponText } from './steps';
-import { build, changeHero, copyHero, floorOf, getState, removeHero, toFile, undo, useTavern, type Hero } from './store';
+import { build, changeHero, setSettings, copyHero, floorOf, getState, removeHero, toFile, undo, useTavern, type Hero } from './store';
 
 /** A name must not be empty, so an empty box keeps the last name. */
 function NameField({ h }: { h: Hero }) {
@@ -29,7 +30,7 @@ export function Close({ h, floor }: { h: Hero; floor: string }) {
   const [open, setOpen] = useState<'' | 'change' | 'place' | 'remove' | 'manage' | 'share' | 'end'>(''), shut = () => setOpen('');
   // Another campaign means another floor, so the address of this page changes too.
   const move = (p: Partial<Hero>) => { changeHero(h.id, p); go(`floor/${floorOf(getState(), { ...h, ...p })}/hero/${h.id}`, true); };
-  const kind = (p: Partial<Hero>) => { const n = { ...h, ...p }; changeHero(h.id, { ...p, sub: subFor(n.cls, n.sub, n.level) }); };
+  const kind = (p: Partial<Hero>) => { const n = { ...h, ...p }; changeHero(h.id, { ...p, sub: subFor(n.cls, n.sub, n.level), more: tidy(n.cls, n.level, n.more) }); };
   return (
     <section className="talk">
       <h1>{titleOf(h)}</h1><p>{lineOf(h)}. <span className="soft"><Belongs h={h} />.</span></p>
@@ -50,7 +51,7 @@ export function Close({ h, floor }: { h: Hero; floor: string }) {
           <Btn glyph="share" onClick={() => saveFile([h], h.name)}>Save a file</Btn>
           <Btn onClick={() => setOpen('remove')}>Remove</Btn>
         </div></Dialog>}
-      {open === 'change' && <Dialog title={`Change ${h.name}`} close={shut}><NameField h={h} /><RaceSelect value={h.race} set={(race) => kind({ race })} /><ClassSelect value={h.cls} set={(cls) => kind({ cls })} /><Stepper label="Level" value={h.level} set={(level) => kind({ level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={h.cls} level={h.level} value={h.sub} set={(sub) => kind({ sub })} /><Btn look="main" onClick={shut}>Done</Btn></Dialog>}
+      {open === 'change' && <Dialog title={`Change ${h.name}`} close={shut}><NameField h={h} /><RaceSelect value={h.race} set={(race) => kind({ race })} /><ClassSelect value={h.cls} set={(cls) => kind({ cls })} /><Stepper label={h.more.length ? `Level as a ${getClass(h.cls)!.name.toLowerCase()}` : 'Level'} value={h.level} set={(level) => kind({ level })} min={1} max={20 - totalOf({ ...h, level: 0 })} by={[1, 5]} /><SubSelect cls={h.cls} level={h.level} value={h.sub} set={(sub) => kind({ sub })} /><Btn look="main" onClick={shut}>Done</Btn></Dialog>}
       {open === 'place' && <Dialog title={`The campaign of ${h.name}`} close={shut}><Place d={h} set={move} /><Btn look="main" onClick={shut}>Done</Btn></Dialog>}
       {open === 'remove' && (
         <Dialog title={`Remove ${h.name}?`} close={shut}>
@@ -84,20 +85,27 @@ export function Share({ h, close }: { h: Hero; close: () => void }) {
 export function Edit({ h, step }: { h: Hero; step?: string }) {
   const list = stepsFor(h).filter((t) => t.id !== 'equipment'), at = list.find((t) => t.id === step)?.id ?? 'race';
   return <><h1>Change {h.name}</h1><p className="lead">Every change is saved at once. You can change the equipment on the sheet.</p><StepNav list={list} now={at} to={(id) => go(`edit/${h.id}/${id}`, true)} />
-    <StepBody id={at} b={h} set={(part) => { const n = { ...h, ...part }; changeHero(h.id, { ...part, sub: subFor(n.cls, n.sub, n.level) }, 'traits' in part || 'ideal' in part || 'bond' in part || 'flaw' in part ? 'person' : ''); }} />
+    <StepBody id={at} b={h} set={(part) => { const n = { ...h, ...part }; changeHero(h.id, { ...part, sub: subFor(n.cls, n.sub, n.level), more: tidy(n.cls, n.level, n.more) }, 'traits' in part || 'ideal' in part || 'bond' in part || 'flaw' in part ? 'person' : ''); }} />
     <Foot><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Done: go to the sheet</Btn></Foot></>;
 }
 
-/** One level higher: first what comes, then the new choices. */
+/** One level higher: first the class, if the group allows more than one, then what comes, and then the new choices. */
 export function LevelUp({ h }: { h: Hero }) {
-  const [from] = useState(h.level), done = h.level > from, before = work({ ...h, level: from }), next = { ...h, level: Math.min(20, from + 1) }, w = work(done ? h : next), info = getClass(h.cls)!, set = (part: Partial<Build>) => { const n = { ...h, ...part }; changeHero(h.id, { ...part, sub: subFor(n.cls, n.sub, n.level) }); };
-  const news = w.sources.flatMap((s) => s.features.filter((f) => f.level === next.level)), grown = w.table.filter(([k, v]) => before.table.find(([q]) => q === k)?.[1] !== v), slots = w.magic?.slots.map((n, i) => ({ n, i, was: before.magic?.slots[i] ?? 0 })).filter((q) => q.n !== q.was) ?? [], had = new Map(before.choices.map((c) => [c.id, c.count])), open = done ? w.choices.filter((c) => c.step !== 'background' && c.step !== 'race' && (c.open > 0 || !had.has(c.id) || had.get(c.id)! < c.count)) : [];
+  // "old" is the character before this page changed anything.
+  const [old] = useState(h), [cls, setCls] = useState(h.cls), multi = useTavern((s) => s.settings.multi), from = totalOf(old), done = totalOf(h) > from, before = work(old), next = { ...old, ...levelIn(old, cls) }, w = work(done ? h : next), info = getClass(cls)!, at = levelOf(next, cls), fresh = at === 1, many = next.more.length > 0, name = info.name.toLowerCase();
+  const set = (part: Partial<Build>) => { const n = { ...h, ...part }; changeHero(h.id, { ...part, sub: subFor(n.cls, n.sub, n.level), more: tidy(n.cls, n.level, n.more) }); }, sub = cls === h.cls ? h.sub : h.more.find((m) => m.cls === cls)?.sub, setSub = (id: string | undefined) => set(cls === h.cls ? { sub: id } : { more: h.more.map((m) => (m.cls === cls ? { ...m, sub: id } : m)) });
+  const news = w.sources.filter((s) => s.at?.cls === cls).flatMap((s) => s.features.filter((f) => f.level === at)), grown = w.table.filter(([k, v]) => before.table.find(([q]) => q === k)?.[1] !== v), slots = w.slots.map((n, i) => ({ n, i, was: before.slots[i] ?? 0 })).filter((q) => q.n !== q.was), pact = (q: Work) => { const m = q.magics.find((c) => c.cls === 'warlock')?.magic; return m ? `${m.slots.at(-1)} of level ${m.max}` : 'none'; };
+  const had = new Map(before.choices.map((c) => [c.id, c.count])), open = done ? w.choices.filter((c) => c.step !== 'background' && c.step !== 'race' && (c.open > 0 || !had.has(c.id) || had.get(c.id)! < c.count)) : [], learned = fresh ? ([['Armour', [...w.armor].filter((a) => !before.armor.has(a))], ['Weapons', [...w.weapons].filter((a) => !before.weapons.has(a))]] as const).filter(([, l]) => l.length) : [];
   if (from >= 20) return <><h1>{titleOf(h)}</h1><p className="lead">Level 20 is the highest level.</p><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Go to the sheet</Btn></>;
-  return <><div className="hello"><Cut name={h.cls} size="large" /><div><h1>{done ? `${h.name} is now level ${h.level}` : `${h.name}: from level ${from} to level ${next.level}`}</h1><p className="lead">{done ? 'Make the new choices here. You can also do this later.' : 'This is what the next level brings.'}</p></div></div>
-    <Box title={`New at level ${next.level}`}><dl className="facts"><div><dt>Hit points</dt><dd>{before.hp.value} → {w.hp.value}</dd></div>{w.prof !== before.prof && <div><dt>Proficiency bonus</dt><dd>{signed(before.prof)} → {signed(w.prof)}</dd></div>}{grown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}{slots.map((q) => <div key={q.i}><dt>Spell slots of level {q.i + 1}</dt><dd>{q.was} → {q.n}</dd></div>)}</dl>{news.length > 0 ? <Features list={news} /> : <p>{asiLevels(h.cls, next.level).includes(next.level) ? 'You can make your scores higher, or take a feat.' : 'There are no new features at this level.'}</p>}</Box>
-    {done && next.level >= info.subAt && !h.sub && <Box title="Subclass" k="subclass">{info.subs.some((s) => s.id === h.wish) && <p className="speech">“I remember your adventure. I think that you belong to this path: {info.subs.find((s) => s.id === h.wish)!.name}.” <Btn onClick={() => set({ sub: h.wish })}>Choose {info.subs.find((s) => s.id === h.wish)!.name}</Btn></p>}<SubSelect cls={h.cls} level={h.level} value={h.sub} set={(sub) => set({ sub })} /></Box>}
+  const now = scoresNow(old), mine = [old.cls, ...old.more.map((m) => m.cls)], others = CLASSES.filter((c) => !mine.includes(c.id)).map((c) => ({ c, no: whyNot(c.id, old, now) })), wish = cls === h.cls ? info.subs.find((s) => s.id === h.wish) : undefined;
+  return <><div className="hello"><Cut name={cls} size="large" /><div><h1>{done ? `${h.name} is now level ${from + 1}` : `${h.name}: from level ${from} to level ${from + 1}`}</h1><p className="lead">{many ? `${classLine(next)}. ` : ''}{done ? 'Make the new choices here. You can also do this later.' : 'This is what the next level brings.'}</p></div></div>
+    {!done && (multi || mine.length > 1) && <Box title="Which class goes up?" k="multi"><div className="picks" role="group" aria-label="Your classes">{mine.map((id) => <button key={id} type="button" className="pick" aria-pressed={cls === id} onClick={() => setCls(id)}><Cut name={id} /><b>{getClass(id)!.name}</b><span>From level {levelOf(old, id)} to level {levelOf(old, id) + 1}</span></button>)}</div>
+      {multi && <><h3>Or a new class</h3><p>The scores for your old class and for the new one must be 13 or higher.</p><div className="row tight" role="group" aria-label="New class">{others.map(({ c, no }) => <button key={c.id} type="button" className="btn toggle" aria-pressed={cls === c.id} disabled={!!no} onClick={() => setCls(c.id)}>{c.name}{no && <span className="soft"> ({no})</span>}</button>)}</div></>}</Box>}
+    {!done && !multi && mine.length === 1 && <p className="row"><Btn onClick={() => setSettings({ multi: true })}>My group allows more than one class</Btn></p>}
+    <Box title={many ? `New as a ${name} of level ${at}` : `New at level ${at}`}><dl className="facts"><div><dt>Hit points</dt><dd>{before.hp.value} → {w.hp.value}</dd></div>{w.prof !== before.prof && <div><dt>Proficiency bonus</dt><dd>{signed(before.prof)} → {signed(w.prof)}</dd></div>}{learned.map(([k, l]) => <div key={k}><dt>{k}</dt><dd>{k === 'Armour' ? armorText(l) : weaponText(l)}</dd></div>)}{grown.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}{slots.map((q) => <div key={q.i}><dt>Spell slots of level {q.i + 1}</dt><dd>{q.was} → {q.n}</dd></div>)}{pact(w) !== pact(before) && <div><dt>{w.slots.length ? 'Slots of your pact' : 'Spell slots'}</dt><dd>{pact(before)} → {pact(w)}</dd></div>}</dl>{news.length > 0 ? <Features list={news} /> : <p>{asiLevels(cls, at).includes(at) ? 'You can make your scores higher, or take a feat.' : 'There are no new features at this level.'}</p>}</Box>
+    {done && at >= info.subAt && !sub && <Box title="Subclass" k="subclass">{wish && <p className="speech">“I remember your adventure. I think that you belong to this path: {wish.name}.” <Btn onClick={() => set({ sub: h.wish })}>Choose {wish.name}</Btn></p>}<SubSelect cls={cls} level={at} value={sub} set={setSub} /></Box>}
     {open.length > 0 && <Box title="Your new choices">{open.map((c) => <ChoiceBox key={c.id} c={c} b={h} set={set} />)}</Box>}
-    <Foot>{done ? <><Btn glyph="dice" onClick={() => { const n = build(fillOpen(h)); changeHero(h.id, { ...n, gear: h.gear, purse: h.purse }); say('The barkeep made the open choices for you.', undo); }}>Choose the rest for me</Btn><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Done: go to the sheet</Btn></> : <><Btn onClick={() => go(`sheet/${h.id}`)}>Not now</Btn><Btn look="main" glyph="level" onClick={() => { set({ level: next.level }); window.scrollTo(0, 0); }}>Go up to level {next.level}</Btn></>}</Foot></>;
+    <Foot>{done ? <><Btn glyph="dice" onClick={() => { const n = build(fillOpen(h)); changeHero(h.id, { ...n, gear: h.gear, purse: h.purse }); say('The barkeep made the open choices for you.', undo); }}>Choose the rest for me</Btn><Btn look="main" onClick={() => go(`sheet/${h.id}`)}>Done: go to the sheet</Btn></> : <><Btn onClick={() => go(`sheet/${h.id}`)}>Not now</Btn><Btn look="main" glyph="level" onClick={() => { set(levelIn(old, cls)); window.scrollTo(0, 0); }}>{many ? `Go up as a ${name}` : `Go up to level ${from + 1}`}</Btn></>}</Foot></>;
 }
 
 const PARTS = [{ id: 'numbers', name: 'Numbers' }, { id: 'features', name: 'Features' }, { id: 'spells', name: 'Spells' }, { id: 'equipment', name: 'Equipment' }, { id: 'story', name: 'Story' }];
@@ -134,17 +142,17 @@ export function Sheet({ h, part }: { h: Hero; part?: string }) {
         <WalkScene h={h} />
       </div>
       <div className="hello"><Cut name={h.cls} size="large" /><div><h1>{titleOf(h)}</h1><p className="lead">{lineOf(h)}{g ? `, ${g.name.toLowerCase()}` : ''}. <Belongs h={h} />.</p></div><Cut name={h.race} size="large" /></div>
-      <div className="row level-up">{h.level < 20 && <Btn glyph="level" onClick={() => go(`up/${h.id}`)}>Level up</Btn>}<Btn glyph="share" onClick={() => setShare(true)}>Share with GM</Btn></div>{share && <Share h={h} close={() => setShare(false)} />}
+      <div className="row level-up">{totalOf(h) < 20 && <Btn glyph="level" onClick={() => go(`up/${h.id}`)}>Level up</Btn>}<Btn glyph="share" onClick={() => setShare(true)}>Share with GM</Btn></div>{share && <Share h={h} close={() => setShare(false)} />}
       {h.fate && <div className="note"><p>The frame of {h.name} hangs on the <b>{WALL[h.fate.end].toLowerCase()}</b>.</p><Btn onClick={() => go(`cellar/hero/${h.id}`)}>Go to the frame</Btn></div>}
       {w.todo.length > 0 && <div className="note"><div><p><b>Some choices are still open:</b></p><ul className="todo">{w.todo.map((t) => <li key={t.text}><span>{t.text}</span><Btn onClick={() => edit(t.step)} aria-label={`Choose now: ${t.text}`}>Choose now</Btn></li>)}</ul></div><Btn look="main" glyph="dice" onClick={() => { const n = build(fillOpen(h)), empty = !h.gear.length && !h.purse; changeHero(h.id, { ...n, ...(empty ? kitOf(n) : { gear: h.gear, purse: h.purse }) }); say('The barkeep made the open choices for you.', undo); }}>Choose the rest for me</Btn></div>}
       <nav className="steps" aria-label="Parts of the sheet">{PARTS.map((p) => <button key={p.id} type="button" className="btn toggle" aria-current={p.id === at ? 'page' : undefined} onClick={() => go(`sheet/${h.id}/${p.id}`, true)}>{p.name}</button>)}</nav>
       <Box title={PARTS.find((p) => p.id === at)!.name} k={{ numbers: 'numbers', features: 'feature', spells: 'spells', equipment: 'equipment', story: 'personality' }[at]} action={<Btn glyph="edit" onClick={() => edit({ numbers: 'scores', features: 'class', spells: w.choices.some((c) => c.step === 'spells') ? 'spells' : 'class', equipment: 'class', story: 'background' }[at]!)}>Change choices</Btn>}>
         {at === 'numbers' && <Numbers w={w} />}
         {at === 'features' && w.table.length > 0 && <dl className="facts">{w.table.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-        {at === 'features' && w.sources.map((s) => { const mine = w.choices.filter((c) => c.kind === 'other' && c.picked.length && c.id !== 'bg.two' && !/^asi\.\d+$/.test(c.id) && s.choices.some((q) => q.id === c.id)).flatMap((c) => c.picked.map((id) => ({ c, o: c.options!.find((q) => q.id === id)! }))); return <section key={s.step + s.name}><h3>{s.name}</h3>{mine.length > 0 && <ul className="plain-list features">{mine.map(({ c, o }) => <li key={c.id + o.id}><b>{c.name}: {o.name}</b>{o.text && <><br />{o.text}</>}</li>)}</ul>}<Features list={s.features} /></section>; })}
+        {at === 'features' && w.sources.map((s) => { const mine = w.choices.filter((c) => c.kind === 'other' && c.picked.length && c.id !== 'bg.two' && !/(^|:)asi\.\d+$/.test(c.id) && s.choices.some((q) => q.id === c.id)).flatMap((c) => c.picked.map((id) => ({ c, o: c.options!.find((q) => q.id === id)! }))); return <section key={s.step + s.name}><h3>{s.name}</h3>{mine.length > 0 && <ul className="plain-list features">{mine.map(({ c, o }) => <li key={c.id + o.id}><b>{c.name}: {o.name}</b>{o.text && <><br />{o.text}</>}</li>)}</ul>}<Features list={s.features} /></section>; })}
         {at === 'features' && <p className="soft">The page numbers belong to the {BOOK}. The texts are short summaries.</p>}
-        {at === 'spells' && (w.spell ? <><div className="nums sheet-nums"><Num name="Spell save DC" s={w.spell.dc} term="dc" /><Num name="Spell attack" s={w.spell.hit} plus term="spell-attack" /></div><MagicFacts w={w} /></> : <p>The class of {h.name} has no spells at this level.</p>)}
-        {at === 'spells' && (w.spell || w.spells.size > 0) && <SpellList w={w} b={h} />}
+        {at === 'spells' && (w.casts.length ? <>{w.casts.map((c) => <div key={c.cls}>{w.casts.length > 1 && <h3>{c.name}</h3>}<div className="nums sheet-nums"><Num name="Spell save DC" s={c.dc} term="dc" /><Num name="Spell attack" s={c.hit} plus term="spell-attack" /></div></div>)}<MagicFacts w={w} /></> : <p>The class of {h.name} has no spells at this level.</p>)}
+        {at === 'spells' && (w.casts.length > 0 || w.spells.size > 0) && <SpellList w={w} />}
         {at === 'equipment' && <Things h={h} w={w} />}
         {at === 'story' && <>{g && <><h3>{g.name}</h3><Features list={[g.feature]} /></>}{h.align && <p><b>Alignment:</b> {ALIGNMENTS.find((a) => a.id === h.align)!.name}</p>}<Field area label="Personality trait" value={h.traits} set={write('traits')} /><Field area label="Ideal" value={h.ideal} set={write('ideal')} /><Field area label="Bond" value={h.bond} set={write('bond')} /><Field area label="Flaw" value={h.flaw} set={write('flaw')} /><Field area label="Notes" hint="Write anything that you want to remember about this character." value={h.notes} set={write('notes')} /></>}
       </Box>

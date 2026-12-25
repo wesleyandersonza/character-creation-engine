@@ -12,7 +12,7 @@ export function Tour({ target, text }: { target: string; text: string }) {
     let frame = 0, last = ''; const follow = () => {
       frame = requestAnimationFrame(follow); const e = document.querySelector(target), b = box.current, a = arrow.current; if (!b || !a) return; const q = e?.getBoundingClientRect(), on = !!q && q.width > 0; b.hidden = a.hidden = !on; if (!on) return;
       // The arrow stands above the place. When there is no room above it, it stands inside the upper part.
-      words.current?.classList.toggle('up', q.top + q.height / 2 > innerHeight * 0.55); const sign = e?.querySelector('.sign.top:not(.hover)')?.getBoundingClientRect().top ?? q.top; const key = [q.left, q.top, q.width, q.height].map(Math.round).join(); if (key === last) return; last = key; b.style.cssText = `left:${q.left - 6}px;top:${q.top - 6}px;width:${q.width + 12}px;height:${q.height + 12}px`; a.style.cssText = `left:${q.left + q.width * (e?.matches('.hotspot') ? 0.5 : 0.88)}px;top:${Math.max(64, sign - 10)}px`;
+      words.current?.classList.toggle('up', q.top + q.height / 2 > innerHeight * 0.55); const sign = e?.querySelector('.sign.top')?.getBoundingClientRect().top ?? q.top; const key = [q.left, q.top, q.width, q.height].map(Math.round).join(); if (key === last) return; last = key; b.style.cssText = `left:${q.left - 6}px;top:${q.top - 6}px;width:${q.width + 12}px;height:${q.height + 12}px`; a.style.cssText = `left:${q.left + q.width * (e?.matches('.hotspot') ? 0.5 : 0.88)}px;top:${Math.max(64, sign - 10)}px`;
     };
     follow(); return () => cancelAnimationFrame(frame);
   }, [target]);

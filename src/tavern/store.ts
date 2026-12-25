@@ -8,6 +8,7 @@ import { getClass, getRace, getSub, subFor } from './basics';
 import { getBackground } from './rules/backgrounds';
 import { getThing } from './rules/gear';
 import { ABILITIES, ALIGNMENTS, EMPTY, type Build, type Item, type Scores } from './rules/model';
+import { tidy } from './rules/multi';
 import { kitOf } from './rules/work';
 
 export type Role = 'main' | 'backup';
@@ -24,8 +25,8 @@ export interface Context { name: string; gm: string; /** The level of new charac
 /** Each campaign is one floor of the tavern. "who" is the barkeep who works there. */
 export interface Campaign extends Context { id: string; made: number; who: number }
 export type Draft = Omit<Hero, 'made' | 'updated' | 'notes' | 'fate'> & { way: Way; answers: number[] };
-export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left'; /** The decor and the barkeep of the ground floor. */ decor: DecorId; who: number }
-export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', decor: 'tavern', who: 0 };
+export interface Settings { size: 'normal' | 'large' | 'huge'; text: number; tone: 'light' | 'dark'; contrast: boolean; calm: boolean; hand: 'right' | 'left'; /** The decor and the barkeep of the ground floor. */ decor: DecorId; who: number; /** Whether the group uses the optional rule for more than one class. */ multi: boolean }
+export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', decor: 'tavern', who: 0, multi: false };
 
 // These names are different from the names of the first version of this app ("cce:entry:"), so its characters stay where they are.
 const HERO = 'cce:5e:hero:', CAMPAIGN = 'cce:5e:campaign:', SETTINGS = 'cce:5e:settings', DRAFT = 'cce:5e:draft', TOUR = 'cce:5e:tour';
@@ -46,7 +47,7 @@ function core(r: Record<string, unknown>) {
   const base = obj(r.base), whole = (x: unknown, min: number, max: number, d: number) => Math.min(max, Math.max(min, Math.round(num(x, d)))), one = <T extends string>(x: unknown, l: readonly T[]) => l.find((v) => v === x) ?? l[0];
   const picks = Object.fromEntries(Object.entries(obj(r.picks)).slice(0, 200).map(([k, v]) => [k.slice(0, 40), Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 100).map((x: string) => x.slice(0, 60)) : []]));
   const gear = (Array.isArray(r.gear) ? r.gear : []).slice(0, 400).map(obj).flatMap((i): Item[] => { const id = str(i.id, 60), name = str(i.name, 120).trim(), n = whole(i.n, 1, 9999, 1); return id === 'own' ? (name ? [{ id, n, name }] : []) : getThing(id) ? [{ id, n, ...(i.worn === true && getThing(id)!.armor ? { worn: true } : {}) }] : []; });
-  return { wish: getSub(cls, str(r.wish, 40))?.id ?? '', name: str(r.name, 80), race: getRace(str(r.race, 40))?.id ?? '', cls, sub: subFor(cls, str(r.sub, 40), lvl), level: lvl,
+  return { wish: getSub(cls, str(r.wish, 40))?.id ?? '', name: str(r.name, 80), race: getRace(str(r.race, 40))?.id ?? '', cls, sub: subFor(cls, str(r.sub, 40), lvl), level: lvl, more: tidy(cls, lvl, (Array.isArray(r.more) ? r.more : []).slice(0, 12).map(obj).map((m) => ({ cls: str(m.cls, 40), sub: str(m.sub, 40) || undefined, level: level(m.level) }))),
     base: ABILITIES.every((a) => typeof base[a] === 'number') ? Object.fromEntries(ABILITIES.map((a) => [a, whole(base[a], 1, 30, 10)])) as Scores : null, method: one(r.method, ['array', 'points', 'dice', 'own'] as const),
     background: getBackground(str(r.background, 40))?.id ?? '', picks, align: ALIGNMENTS.find((a) => a.id === r.align)?.id ?? '', traits: str(r.traits, 5000), ideal: str(r.ideal, 5000), bond: str(r.bond, 5000), flaw: str(r.flaw, 5000), funds: one(r.funds, ['kit', 'gold'] as const), gear, purse: whole(r.purse, 0, 1e9, 0), campaign: str(r.campaign, 80) || null, role: r.role === 'backup' ? 'backup' as const : 'main' as const };
 }
@@ -69,7 +70,7 @@ function readDraft(): Draft | null {
 }
 function readSettings(): Settings {
   const r = obj(parse(localStorage.getItem(SETTINGS))), yes = (k: string) => r[k] === true;
-  return { size: r.size === 'large' || r.size === 'huge' ? r.size : 'normal', text: Math.min(200, Math.max(90, num(r.text, 100))), tone: r.tone === 'dark' ? 'dark' : 'light', contrast: yes('contrast'), calm: yes('calm'), hand: r.hand === 'left' ? 'left' : 'right', decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? 0 };
+  return { size: r.size === 'large' || r.size === 'huge' ? r.size : 'normal', text: Math.min(200, Math.max(90, num(r.text, 100))), tone: r.tone === 'dark' ? 'dark' : 'light', contrast: yes('contrast'), calm: yes('calm'), hand: r.hand === 'left' ? 'left' : 'right', decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? 0, multi: yes('multi') };
 }
 function readAll(): Data {
   const heroes: Hero[] = [], campaigns: Campaign[] = [];

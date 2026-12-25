@@ -14,7 +14,7 @@ import { Close, Edit, LevelUp, Sheet } from './hero';
 import { HelpPage, SettingsPage } from './more';
 import { Board, Book, Floor, NewFloor, roomSpots, Stairs, Street } from './places';
 import { SEATS } from './art/room';
-import { CodexScene, RoomScene, still, TaleScene, seating, type Focus, type SpotNear } from './Scene';
+import { CodexScene, RoomScene, signStyle, still, TaleScene, seating, type Focus, type SpotNear } from './Scene';
 import { Tour } from './Tour';
 import { STEPS } from './steps';
 import { floorOf, GROUND, heroesOn, lookOf, setTour, titleOf, undo, useTavern } from './store';
@@ -94,7 +94,7 @@ export function App() {
   }, [inspect]);
 
   return (
-    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', (page === 'floor' && !part) || (below && !id) ? 'whole-room' : '', page === 'codex' ? 'codex' : '', tale ? 'telling' : '', moved ? 'moved' : ''].join(' ')}>
+    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', (page === 'floor' && !part) || (below && !id) ? 'whole-room' : '', page === 'codex' ? 'codex' : '', tale ? 'telling' : '', moved ? 'moved' : ''].join(' ')} style={wide ? signStyle(page === '' ? 'tavern' : lookOf(s, floor).decor) : undefined}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <header className="topbar" data-tool>
         <div className="row tight"><button type="button" className="btn ask" aria-label="Explain" aria-expanded={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span aria-hidden="true">?</span></button>{page !== '' && !(page === 'floor' && !part) && <Btn glyph="home" onClick={() => go(`floor/${floor}`)}>To the room</Btn>}</div>

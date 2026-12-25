@@ -34,14 +34,14 @@ export function roomSpots(s: { heroes: Hero[]; campaigns: Campaign[] }, floor: s
   const here = heroesOn(s, floor), way = near(s.campaigns, floor), keep = KEEPS[who], to = (path: string) => () => go(path);
   return [
     { id: 'up', box: SPOTS.up, sign: 'Up', more: way.up.name, label: `Up: ${way.up.name}`, at: 'bottom', press: to(way.up.to), k: 'campaign' },
-    { id: 'keep', box: SPOTS.keep, sign: 'New character', more: keep.name, label: `Barkeep ${keep.name}: make a new character`, tour: tour === 'keep' ? 'spot' : undefined, press: to(`floor/${floor}/bar`), k: 'barkeep' },
+    { id: 'keep', box: SPOTS.keep, sign: 'Barkeep', hover: true, label: `Barkeep ${keep.name}: make a new character`, tour: tour === 'keep' ? 'spot' : undefined, press: to(`floor/${floor}/bar`), k: 'barkeep' },
     { id: 'door', box: SPOTS.door, sign: 'Street', label: 'Street: go out of the front door', press: to(''), k: 'door' },
     { id: 'board', box: SPOTS.board, sign: 'Notice board', label: 'Notice board: story and decor', press: to(`floor/${floor}/board`), k: 'board' },
     { id: 'down', box: SPOTS.down, sign: 'Down', more: way.down.name, label: `Down: ${way.down.name}`, at: 'bottom', press: to(way.down.to), k: 'campaign' },
-    { id: 'ball', box: SPOTS.ball, sign: 'Codex', label: 'Crystal ball: the codex', press: dive, k: 'codex' },
-    { id: 'book', box: SPOTS.book, sign: 'Guest book', label: 'Guest book: a list of all characters', at: 'bottom', press: to(`floor/${floor}/book`), k: 'guests' },
-    { id: 'glass', box: SPOTS.glass, sign: 'Undo', label: 'Hourglass: undo the last change', press: () => say(undo() ? 'The last change is undone.' : 'There is nothing to undo.'), k: 'undo' },
-    { id: 'brass', box: SPOTS.brass, sign: 'Settings', label: 'Clockwork: settings', at: 'bottom', press: to('settings'), k: 'settings' },
+    { id: 'ball', box: SPOTS.ball, sign: 'Codex', hover: true, label: 'Crystal ball: the codex', press: dive, k: 'codex' },
+    { id: 'book', box: SPOTS.book, sign: 'Guest book', hover: true, label: 'Guest book: a list of all characters', press: to(`floor/${floor}/book`), k: 'guests' },
+    { id: 'glass', box: SPOTS.glass, sign: 'Undo', hover: true, label: 'Hourglass: undo the last change', press: () => say(undo() ? 'The last change is undone.' : 'There is nothing to undo.'), k: 'undo' },
+    { id: 'brass', box: SPOTS.brass, sign: 'Settings', hover: true, label: 'Clockwork: settings', press: to('settings'), k: 'settings' },
     ...seating(here, floor).map(({ h, seat }): Spot => ({ id: h.id, box: seatBox(seat), sign: titleOf(h), more: SEATS[seat].main ? undefined : 'Backup character', label: `${titleOf(h)}${SEATS[seat].main ? '' : ', backup character'}`, hover: true, tour: tour === h.id ? 'spot' : undefined, press: to(`floor/${floor}/hero/${h.id}`) })),
   ];
 }

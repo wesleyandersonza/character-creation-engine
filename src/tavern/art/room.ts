@@ -1,5 +1,6 @@
 /** One floor of the tavern: stairs up on the left, the bar, the fire, the door, stairs down on the right, and the tables in front. */
 import { getDecor, type Decor } from './decor';
+import { halo, haloBox } from './halo';
 import { barkeep, FEET, MID, person, PH, PW, type Looks, type View } from './people';
 import { beam, boards, dice, dot, hex, mix, Pic, ramp, stones, type Light, type RGB } from './px';
 
@@ -113,7 +114,7 @@ function figure(h: Looks | null, view: View, step: number, sit: boolean, x: numb
 }
 
 export interface Actor { h: Looks; x: number; y: number; view: View; step?: number; flip?: boolean }
-export interface RoomState { hue: string; seated: { h: Looks; seat: number }[]; actors: Actor[]; decor: string; /** Which barkeep works here. */ who: number; door: number; /** The hourglass runs while there is something to undo. */ time?: boolean }
+export interface RoomState { hue: string; seated: { h: Looks; seat: number }[]; actors: Actor[]; decor: string; /** Which barkeep works here. */ who: number; door: number; /** The hourglass runs while there is something to undo. */ time?: boolean; /** The light behind a person or a thing, by its name, from 0 to 1. */ lit?: Record<string, number> }
 const flame = (g: CanvasRenderingContext2D, x: number, y: number, t: number, i: number, [a, b, c]: string[]) => { const s = Math.floor(t * 7 + i * 1.7) % 4; g.fillStyle = b; g.fillRect(x, y - 3, 1, 3); g.fillRect(x - (s === 1 ? 1 : 0), y - 2, 2, 2); g.fillStyle = a; g.fillRect(x, y - 1, 1, 1); if (s !== 2) { g.fillStyle = c; g.fillRect(x + (s === 3 ? 1 : 0), y - 4 - (s === 0 ? 1 : 0), 1, 1); } };
 export function drawRoom(g: CanvasRenderingContext2D, t: number, s: RoomState) {
   const d = getDecor(s.decor), m = room(s.hue, d), [f0, f1, f2, f3] = d.flame, wall = m.back[[1, 1, 2, 1, 0, 1, 2, 1, 1, 0][Math.floor(t * 6) % 10]];
@@ -124,15 +125,17 @@ export function drawRoom(g: CanvasRenderingContext2D, t: number, s: RoomState) {
   CANDLES.forEach(([x, y], i) => flame(g, x, y > 40 ? y - 6 : y, t, i, d.flame));
   // The door, and the evening behind it
   const wide = Math.round(36 * (1 - s.door * 0.8)); if (s.door > 0) { for (let y = 0; y < 76; y++) { g.fillStyle = y < 26 ? '#4a3a66' : y < 44 ? '#8a5470' : y < 54 ? '#d08060' : '#54385a'; const inside = y > 8 ? 36 : Math.round(36 * Math.sqrt(Math.max(0, 1 - ((y - 9) / 9.6) ** 2))); g.fillRect(346 + Math.round((36 - inside) / 2), 66 + y, inside, 1); } }
+  const on = (id: string) => s.lit?.[id] ?? 0, light = f1, around = (id: 'dice' | 'story' | 'cards', c: HTMLCanvasElement) => halo(g, c, SPOTS[id], SPOTS[id], on(id), light);
+  haloBox(g, { x: 346, y: 66, w: 36, h: 76 }, on('door'), light, 'door'); haloBox(g, { x: 404, y: 40, w: 68, h: 48 }, on('board'), light); haloBox(g, { x: 6, y: 22, w: 30, h: 34 }, on('up'), light); haloBox(g, { x: 410, y: 128, w: 66, h: 28 }, on('down'), light);
   leaf(g, m, wide, s.door);
   // The barkeep stands behind the bar
-  const f = Math.floor(t * 4) % 4 + (t % 4.2 < 0.16 ? 8 : 0); g.drawImage(figure(null, 'front', 0, false, 157, 118, false, d, s.who, f), 0, 0, PW, 47, 157 - MID, 61, PW, 47); g.drawImage(m.things, 0, 0);
+  const f = Math.floor(t * 4) % 4 + (t % 4.2 < 0.16 ? 8 : 0); const keep = figure(null, 'front', 0, false, 157, 118, false, d, s.who, f); halo(g, keep, { x: 0, y: 0, w: PW, h: 47 }, { x: 157 - MID, y: 61 }, on('keep'), light); g.drawImage(keep, 0, 0, PW, 47, 157 - MID, 61, PW, 47); for (const id of ['dice', 'story', 'cards'] as const) around(id, m.things); g.drawImage(m.things, 0, 0);
   const bob = (i: number) => (Math.sin(t * 1.5 + i * 2.3) > 0.55 ? 1 : 0), at = new Map(s.seated.map((q) => [q.seat, q.h]));
-  const walkers = [...s.actors].sort((a, b) => a.y - b.y), draw = (a: Actor) => { g.fillStyle = 'rgba(30,16,30,.35)'; g.fillRect(Math.round(a.x) - 9, Math.round(a.y) - 1, 18, 2); g.drawImage(figure(a.h, a.view, a.step ?? 0, false, a.x, a.y, !!a.flip, d), Math.round(a.x) - MID, Math.round(a.y) - FEET - 1); };
-  [...s.seated.filter((q) => !SEATS[q.seat].main).map((q): Actor => ({ h: q.h, x: SEATS[q.seat].x, y: SEATS[q.seat].y, view: 'front' })), ...walkers.filter((a) => a.y < 176)].forEach(draw); g.drawImage(m.shelf, 0, 0); ball(g, t, s.time);
-  SEATS.forEach((q, i) => { if (q.view !== 'front' || !q.main) return; const h = at.get(i); if (!h) { g.drawImage(m.chair, q.x - 12, q.y - 27); return; } g.drawImage(m.chair, q.x - 12, q.y - 27); const c = figure(h, 'front', 0, true, q.x, q.y, false, d); const lift = small(h) ? 0 : 8; g.drawImage(c, q.x - MID, q.y - FEET + lift - bob(i)); });
+  const walkers = [...s.actors].sort((a, b) => a.y - b.y), draw = (a: Actor) => { g.fillStyle = 'rgba(30,16,30,.35)'; g.fillRect(Math.round(a.x) - 9, Math.round(a.y) - 1, 18, 2); const c = figure(a.h, a.view, a.step ?? 0, false, a.x, a.y, !!a.flip, d); halo(g, c, { x: 0, y: 0, w: c.width, h: c.height }, { x: Math.round(a.x) - MID, y: Math.round(a.y) - FEET - 1 }, on(a.h.id), light); g.drawImage(c, Math.round(a.x) - MID, Math.round(a.y) - FEET - 1); };
+  [...s.seated.filter((q) => !SEATS[q.seat].main).map((q): Actor => ({ h: q.h, x: SEATS[q.seat].x, y: SEATS[q.seat].y, view: 'front' })), ...walkers.filter((a) => a.y < 176)].forEach(draw); for (const id of ['book', 'glass', 'brass'] as const) halo(g, m.shelf, { ...SPOTS[id], h: 176 - SPOTS[id].y }, SPOTS[id], on(id), light); g.drawImage(m.shelf, 0, 0); haloBox(g, { x: 301, y: 153, w: 23, h: 23 }, on('ball'), '#7cffa8', 'ball'); ball(g, t, s.time);
+  SEATS.forEach((q, i) => { if (q.view !== 'front' || !q.main) return; const h = at.get(i); if (!h) { g.drawImage(m.chair, q.x - 12, q.y - 27); return; } g.drawImage(m.chair, q.x - 12, q.y - 27); const c = figure(h, 'front', 0, true, q.x, q.y, false, d); const lift = small(h) ? 0 : 8; halo(g, c, { x: 0, y: 0, w: c.width, h: c.height }, { x: q.x - MID, y: q.y - FEET + lift - bob(i) }, on(h.id), light); g.drawImage(c, q.x - MID, q.y - FEET + lift - bob(i)); });
   g.drawImage(m.tables, 0, 0); TABLE.forEach(([x, y], i) => flame(g, x, y, t, i + 5, d.flame));
-  SEATS.forEach((q, i) => { if (q.view !== 'back') return; const h = at.get(i); if (h) { const c = figure(h, 'back', 0, true, q.x, q.y - 20, false, d); g.drawImage(c, q.x - MID, q.y - FEET + (small(h) ? -7 : -1) - bob(i)); } g.drawImage(m.chair, q.x - 12, q.y - 17); });
+  SEATS.forEach((q, i) => { if (q.view !== 'back') return; const h = at.get(i); if (h) { const c = figure(h, 'back', 0, true, q.x, q.y - 20, false, d); halo(g, c, { x: 0, y: 0, w: c.width, h: c.height }, { x: q.x - MID, y: q.y - FEET + (small(h) ? -7 : -1) - bob(i) }, on(h.id), light); g.drawImage(c, q.x - MID, q.y - FEET + (small(h) ? -7 : -1) - bob(i)); } g.drawImage(m.chair, q.x - 12, q.y - 17); });
   walkers.filter((a) => a.y >= 176).forEach(draw);
   // Dust in the light
   for (let i = 0; i < 12; i++) { const x = (i * 61 + t * 3) % RW, y = 30 + ((i * 37 + Math.sin(t * 0.4 + i) * 10) % 110); g.fillStyle = `rgba(255,226,160,${(0.18 + 0.16 * Math.sin(t + i)).toFixed(2)})`; g.fillRect(Math.round(x), Math.round(y), 1, 1); }

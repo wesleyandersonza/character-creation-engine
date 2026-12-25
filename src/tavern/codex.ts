@@ -9,6 +9,7 @@ import { LEVELS } from './rules/levels';
 import { SPELLS } from './rules/magic';
 import { ABILITY_NAMES, ABILITY_TEXT, ABILITIES, nameOf, SKILLS, TOOLS, type ChoiceDef, type Feature } from './rules/model';
 import { raceRules } from './rules/races';
+import { GAIN, gainChoices, needText } from './rules/multi';
 import { armorText, thingText, weaponText } from './steps';
 
 export type Cat = 'rules' | 'fight' | 'conditions' | 'world' | 'magic' | 'races' | 'classes' | 'backgrounds' | 'feats' | 'spells' | 'gear';
@@ -23,6 +24,7 @@ const part = (f: Pick<Feature, 'name' | 'page' | 'text'> & { level?: number }): 
 const choice = (c: ChoiceDef): Part[] => (c.kind === 'other' ? (c.options ?? []).filter((o) => o.text).map((o) => ({ name: `${c.name}: ${o.name}`, text: o.text!, page: c.page })) : []);
 /** The choices of a class grow with the level, so level 20 shows all of them. */
 const unique = (l: ChoiceDef[]) => l.filter((c, i) => l.findIndex((d) => d.name === c.name && d.options === c.options) === i);
+const secondText = (cls: string) => { const g = GAIN[cls]; return [g.armor.length && armorText(g.armor), g.weapons.length && weaponText(g.weapons), ...(g.tools ?? []).map((t) => nameOf('tool', t).toLowerCase()), ...gainChoices(cls).map((c) => (c.kind === 'skill' ? 'one skill' : 'one musical instrument'))].filter(Boolean).join(', ') || 'no armour or weapons'; };
 const first = (t: string, s = t.replace(/^(\d+\. |\* )/, '')) => /^.*?[.!?](?= |$)/.exec(s)?.[0] ?? s;
 
 function make(): Entry[] {
@@ -39,7 +41,7 @@ function make(): Entry[] {
   }
   for (const c of CLASSES) {
     const r = CLASS_RULES[c.id], up = LEVELS[c.id], one = (f: Feature) => ({ ...part(f), level: 1 });
-    add('classes', c.name, { page: c.page, line: c.line, cut: c.id, words: 'class', facts: [['Hit Die', `d${c.die}`], ['Saving throws', r.saves.map((a) => ABILITY_NAMES[a]).join(', ')], ['Armour', armorText(r.armor)], ['Weapons', weaponText(r.weapons)], ['Skills', `${r.skills.count} of these: ${r.skills.from.map((s) => nameOf('skill', s)).join(', ')}`], ['Subclass', `at level ${c.subAt}`]], parts: [{ text: c.line }, ...r.features.map(one), ...(up?.up ?? []).map(part), ...unique([...(r.choices ?? []), ...(up?.choices?.(20) ?? [])]).flatMap(choice)], list: c.subs.map((s) => `classes/${slug(s.name)}`) });
+    add('classes', c.name, { page: c.page, line: c.line, cut: c.id, words: 'class', facts: [['Hit Die', `d${c.die}`], ['Saving throws', r.saves.map((a) => ABILITY_NAMES[a]).join(', ')], ['Armour', armorText(r.armor)], ['Weapons', weaponText(r.weapons)], ['Skills', `${r.skills.count} of these: ${r.skills.from.map((s) => nameOf('skill', s)).join(', ')}`], ['Subclass', `at level ${c.subAt}`], ['As a second class, it needs', needText(c.id)], ['As a second class, it gives', secondText(c.id)]], parts: [{ text: c.line }, ...r.features.map(one), ...(up?.up ?? []).map(part), ...unique([...(r.choices ?? []), ...(up?.choices?.(20) ?? [])]).flatMap(choice)], list: c.subs.map((s) => `classes/${slug(s.name)}`) });
     for (const s of c.subs) { const a = r.subs?.[s.id], b = up?.subs[s.id], always = Object.entries(b?.always ?? {}), names = (ids: string) => ids.split(/[ ,]+/).filter(Boolean).map((id) => SPELLS.find((q) => q.id === id)?.name ?? id).join(', '); add('classes', s.name, { page: s.page, line: `A ${c.subWord} of the ${c.name.toLowerCase()}, from level ${c.subAt}.`, cut: c.id, words: `subclass ${c.name} ${c.subWord}`, facts: [['Class', c.name], ['From level', String(c.subAt)]], parts: [...(a?.features ?? []).map(one), ...(b?.up ?? []).map(part), ...unique([...(a?.choices ?? []), ...(b?.choices?.(20) ?? [])]).flatMap(choice), ...always.map(([l, ids]) => ({ name: 'Spells that you always have', level: Number(l), text: `${names(ids)}.` }))] }); }
   }
   for (const b of BACKGROUNDS) add('backgrounds', b.name, { page: b.page, line: b.line, words: 'background', facts: [['Skills', b.skills.map((s) => nameOf('skill', s)).join(', ')], ['Tools', b.tools.map((t) => nameOf('tool', t)).join(', ')], ['You can choose', b.choices.map((c) => `${c.count} × ${c.name.toLowerCase()}`).join(', ')], ['Gold', `${b.gp} gp`]], parts: [{ text: b.line }, part(b.feature), ...(b.variants ? [{ name: 'Other forms', text: b.variants }] : [])] });
