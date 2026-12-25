@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 /** Most tests start as a player who has been here before, so they skip the opening page. */
-export const known = (role: 'gm' | 'pc') => ({ cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'csm5e:profile', value: JSON.stringify({ name: 'Sam', role }) }] }] });
+export const known = (role: 'gm' | 'pc') => ({ cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'cce:profile', value: JSON.stringify({ name: 'Sam', role }) }] }] });
 export default defineConfig({
   testDir: 'e2e', fullyParallel: true, reporter: 'list', timeout: 60_000,
   // Reduced motion, so that colours are measured after a change and not in the middle of a fade.

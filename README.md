@@ -2,6 +2,8 @@
 
 This is a free, unofficial character sheet app for one-shot games set in Azeroth. It uses the 5th edition rules and two fan-made books, Dungeons & Dragonflights and the Manual of Monsters. It was made as an accessibility aid for personal use, and it is not for sale.
 
+This repository started as a copy of [character-sheet-manager-5e](https://github.com/wesleyandersonza/character-sheet-manager-5e) on 25 December 2026. The two apps are separate, and each one saves its own characters. To move a character, save a file in one app and choose **Open a file** in the other one.
+
 ## What the app does
 
 The app opens at a camp in the snow, under the title "Yuletide in Azeroth". Choose the tent of the Game Master (GM) or the tent of the Player Character (PC). Then enter your name and choose **Venture forth**. The character packs the camp and walks away, and the pages of the app open. Choose **Camp** at the top of the page with all characters to go back. The character then returns and builds the camp again.
@@ -47,7 +49,7 @@ GitHub can host the app free of charge with GitHub Pages. You need to switch thi
 3. Under **Build and deployment**, set **Source** to **GitHub Actions**. Do not use **Deploy from a branch**, because it publishes the source files and the page stays blank.
 4. Open the **Actions** tab, choose **Test and publish**, and then choose **Run workflow**.
 
-After a few minutes, the app is at `https://wesleyandersonza.github.io/character-sheet-manager-5e/`. Every later change to the `main` branch is tested and then published.
+After a few minutes, the app is at `https://wesleyandersonza.github.io/character-creation-engine/`. Every later change to the `main` branch is tested and then published.
 
 ### How a new version reaches the browser
 

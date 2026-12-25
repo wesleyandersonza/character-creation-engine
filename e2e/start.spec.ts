@@ -49,7 +49,7 @@ test.describe('the first visit', () => {
     expect(await page.locator('.app').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(247, 247, 247)');
   });
   test('the name and the role can be changed in Settings', async ({ page }) => {
-    await page.addInitScript(() => { if (!localStorage.getItem('csm5e:profile')) localStorage.setItem('csm5e:profile', JSON.stringify({ name: 'Thandi', role: 'pc' })); });
+    await page.addInitScript(() => { if (!localStorage.getItem('cce:profile')) localStorage.setItem('cce:profile', JSON.stringify({ name: 'Thandi', role: 'pc' })); });
     await page.goto('/#/settings');
     const name = page.getByLabel('What should I call you?');
     await name.fill(''); await expect(page.getByRole('alert')).toContainText('Enter a name');
@@ -60,7 +60,7 @@ test.describe('the first visit', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Thandi M' })).toBeVisible(); await expect(page.getByRole('button', { name: /^New NPC/ })).toBeVisible();
   });
   test('fits on a very small screen with the largest text', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('csm5e:settings', JSON.stringify({ text: 200, size: 'huge' })));
+    await page.addInitScript(() => localStorage.setItem('cce:settings', JSON.stringify({ text: 200, size: 'huge' })));
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/');
     await check(page, 'opening page, small');
@@ -129,7 +129,7 @@ test.describe('with movement on', () => {
     expect(errors).toEqual([]);
   });
   test('the owl and the orc talk to each other, and only the one at the open tent speaks after a choice', async ({ page }) => {
-    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.addInitScript(() => localStorage.removeItem('cce:profile'));
     await page.goto('/');
     const orc = page.locator('.say.pc p'), owl = page.locator('.say.gm p');
     await expect(orc).toHaveText('I have darkvision!'); await expect(owl).toHaveCount(0);
@@ -142,7 +142,7 @@ test.describe('with movement on', () => {
     await tent.click(); await expect(orc).toBeVisible(); await expect(orc).not.toHaveText(line!);
   });
   test('it is quiet for a long time between two conversations', async ({ page }) => {
-    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.addInitScript(() => localStorage.removeItem('cce:profile'));
     await page.clock.install(); await page.goto('/');
     const say = page.locator('.say'); await expect(page.locator('.scroll')).toBeVisible();
     await page.clock.runFor(3000); await expect(page.locator('.say.pc p')).toHaveText('I have darkvision!');
@@ -156,7 +156,7 @@ test.describe('with movement on', () => {
   });
   for (const [tent, who] of [['GM, Game Master', /^New NPC/], ['PC, Player Character', /^New character/]] as const) test(`the camp is packed before the page of the ${tent.slice(0, 2)} opens`, async ({ page }) => {
     const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
-    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.addInitScript(() => localStorage.removeItem('cce:profile'));
     await page.goto('/'); await page.getByRole('button', { name: tent }).click(); await page.getByLabel('What should I call you?').fill('Thandi');
     const forth = page.getByRole('button', { name: 'Venture forth' });
     await forth.click(); await expect(page.locator('.pack .bit')).toHaveCount(10); await expect(page.locator('.say')).toHaveCount(0); await expect(forth).toBeHidden();
@@ -164,7 +164,7 @@ test.describe('with movement on', () => {
     await expect(page.locator('.pack')).toHaveCount(0); expect(errors).toEqual([]);
   });
   test('a key ends the packing at once', async ({ page }) => {
-    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.addInitScript(() => localStorage.removeItem('cce:profile'));
     await page.goto('/'); await page.getByRole('button', { name: 'PC, Player Character' }).click(); await page.getByLabel('What should I call you?').fill('Thandi');
     // The clock stands still, so only the key can open the next page.
     await page.clock.install(); await page.getByRole('button', { name: 'Venture forth' }).click(); await expect(page.locator('.pack')).toHaveCount(1);
@@ -178,7 +178,7 @@ test.describe('with movement on', () => {
     await expect(page.getByRole('button', { name: 'GM, Game Master' })).toBeVisible();
   });
   test('the conversations go on for as long as a person stays, and each one is new', async ({ page }) => {
-    await page.addInitScript(() => localStorage.removeItem('csm5e:profile'));
+    await page.addInitScript(() => localStorage.removeItem('cce:profile'));
     await page.clock.install(); await page.goto('/'); await expect(page.locator('.scroll')).toBeVisible();
     // Fifteen minutes at the camp, in steps of one second. A conversation ends when nobody speaks.
     const talks: string[][] = [], quiet: number[] = []; let silence = 0;

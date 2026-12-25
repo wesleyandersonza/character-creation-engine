@@ -2,7 +2,7 @@
  * Makes sure that the newest version of the app is on the screen.
  * The service worker (src/sw.js) already asks the network for the page every time. This part looks after pages that stay open for a long time, and after browsers without a service worker.
  */
-const HOME = new URL('./', location.href.split('#')[0]).href, DONE = 'csm5e:renewed';
+const HOME = new URL('./', location.href.split('#')[0]).href, DONE = 'cce:renewed';
 /** A page that just opened, or just came back into view, loads again only when the answer arrives in this time. Later, it waits until the person goes to another page of the app. */
 const SOON = 8_000, EVERY = 15 * 60_000;
 

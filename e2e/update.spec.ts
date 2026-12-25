@@ -27,7 +27,7 @@ test.beforeEach(async ({ baseURL, context }) => {
   });
   const s = srv; await new Promise<void>((done) => { s.listen(0, () => done()); });
   home = `http://localhost:${(s.address() as AddressInfo).port}/app/`;
-  await context.addInitScript(() => localStorage.setItem('csm5e:profile', JSON.stringify({ name: 'Sam', role: 'gm' })));
+  await context.addInitScript(() => localStorage.setItem('cce:profile', JSON.stringify({ name: 'Sam', role: 'gm' })));
 });
 test.afterEach(() => { srv?.closeAllConnections(); srv?.close(); });
 

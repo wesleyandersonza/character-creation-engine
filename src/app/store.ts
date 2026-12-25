@@ -9,7 +9,7 @@ export interface Settings {
 }
 export const DEFAULTS: Settings = { size: 'normal', text: 100, tone: 'light', contrast: false, calm: false, hand: 'right', scroll: false, tips: true, font: 'style', dice: true, sound: true, loud: 'normal' };
 
-const ENTRY = 'csm5e:entry:', SETTINGS = 'csm5e:settings', PROFILE = 'csm5e:profile';
+const ENTRY = 'cce:entry:', SETTINGS = 'cce:settings', PROFILE = 'cce:profile';
 /** The name of the person who uses this device, and what they do at the table. */
 export interface Profile { name: string; role: 'gm' | 'pc' }
 interface State { entries: Entry[]; settings: Settings; profile: Profile | null; problem: string }
@@ -132,7 +132,7 @@ export function setProfile(profile: Profile) {
 export const clearProblem = () => set({ problem: '' });
 
 // ---- Files and links ----
-const APP = 'character-sheet-manager-5e';
+const APP = 'character-creation-engine';
 export const toFile = (entries: Entry[]) => JSON.stringify({ app: APP, version: 1, saved: new Date().toISOString(), entries }, null, 1);
 export function fromFile(text: string): Entry[] {
   const x = parse(text) as { entries?: unknown } | null;

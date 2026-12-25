@@ -39,7 +39,7 @@ test('a character with other numbers can change to the numbers of this one-shot,
   await quick(page, 'Paladin', 'Holy', 3);
   // This is how the app saved a character before the one-shot had its own numbers.
   // The app saves a change after a short time, so this waits before it writes to the same place.
-  const older = async (method: string) => { await page.waitForTimeout(500); await page.evaluate((m) => { const key = Object.keys(localStorage).find((k) => k.startsWith('csm5e:entry:'))!, c = JSON.parse(localStorage.getItem(key)!); localStorage.setItem(key, JSON.stringify({ ...c, method: m, base: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 } })); }, method); };
+  const older = async (method: string) => { await page.waitForTimeout(500); await page.evaluate((m) => { const key = Object.keys(localStorage).find((k) => k.startsWith('cce:entry:'))!, c = JSON.parse(localStorage.getItem(key)!); localStorage.setItem(key, JSON.stringify({ ...c, method: m, base: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 } })); }, method); };
   const note = page.locator('.note', { hasText: 'its own starting scores' });
   await expect(note).toBeHidden(); await older('array'); await page.reload(); await expect(note).toBeVisible(); await check(page, 'sheet with older numbers');
   await note.getByRole('button', { name: 'Use the new numbers' }).click(); await expect(note).toBeHidden();
