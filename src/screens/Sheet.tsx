@@ -2,7 +2,7 @@ import { useRoom } from '../app/room';
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { getEntry, save, undo, useStore } from '../app/store';
-import type { Character } from '../rules/character';
+import { PRESET_TEXT, usesPreset, type Character } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { getBackground } from '../rules/backgrounds';
 import { companionsOf } from '../rules/companions';
@@ -11,7 +11,7 @@ import { BOOK } from '../rules/source';
 import { derive, describeClasses, describeRace, signed, type AttackRow, type Derived, type FeatureRow, type ResourceRow, type Stat } from '../rules/engine';
 import { damage, deathSave, giveTemp, heal, longRest, shortRest, type Outcome } from '../rules/play';
 import { die, rollDice } from '../rules/dice';
-import { finishFor } from '../rules/quick';
+import { finishFor, takePreset } from '../rules/quick';
 import { CONDITIONS } from '../rules/glossary';
 import { ABILITIES } from '../rules/types';
 import { ABILITY_NAMES, ABILITY_TEXT, SKILLS } from '../rules/skills';
@@ -389,6 +389,10 @@ export function Sheet({ c, tab = 'play' }: { c: Character; tab?: string }) {
             all ? { label: 'Show tabs', glyph: 'long', run: () => go(`hero/${c.id}/play`) } : { label: 'One long page', glyph: 'long', run: () => go(`hero/${c.id}/all`) },
           ]} />
         </Banner>
+      )}
+      {!short && c.method === 'array' && !usesPreset(c.base) && (
+        <div className="note"><p {...x('starting-scores')}><b>This one-shot has its own starting scores.</b> Every player places the numbers {PRESET_TEXT}. This character still has other numbers.</p>
+          <div className="row"><Btn look="main" onClick={() => { edit(takePreset); say('The scores have changed. Your abilities keep their order, so the best one is still the best.', () => undo(c.id)); }}>Use the new numbers</Btn><Btn onClick={() => edit({ method: 'manual' })}>Keep the old numbers</Btn></div></div>
       )}
       {missing.length > 0 && !short && <div className="note"><p><b>This character is not finished.</b> {missing[0].text}{missing.length > 1 ? ` There ${missing.length === 2 ? 'is one more thing' : `are ${missing.length - 1} more things`} to choose.` : ''}</p><Btn look="main" onClick={() => go(`edit/${c.id}/check`)}>See what is missing</Btn></div>}
       {!short && <Vitals {...p} change={() => setOpen('hp')} />}

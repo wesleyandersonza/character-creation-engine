@@ -42,6 +42,7 @@ The books sometimes give two different answers to the same question, or leave so
 ## Choices for the whole app
 
 - The app shows names, numbers and short summaries that were written for it. The page number tells you where to read the full text.
+- The starting scores are the choice of the Game Master of this one-shot: 18, 16, 14, 12, 10 and 8. The usual numbers in the 5th edition rules are 15, 14, 13, 12, 10 and 8. The race adds its bonus to these numbers, as the book says, and a score cannot go above 20.
 - A new level gives the average hit points of the Hit Die. This is the usual choice for one-shot games.
 - Some features depend on the situation, such as an extra bonus against one enemy. The app explains these features, but it does not add them to the numbers. You can add them with "Extra bonuses" in the Gear tab.
 

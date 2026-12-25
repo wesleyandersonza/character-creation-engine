@@ -3,10 +3,12 @@ import { ABILITIES } from './types';
 import { getClass, getSubclass } from './classes';
 import { RACES, getRace, getSubrace, raiseOptions, raisesOf } from './races';
 import { BACKGROUNDS } from './backgrounds';
-import { addItem, blankCharacter, itemFrom, STANDARD, uid, type Character, type Item } from './character';
-import { derive } from './engine';
+import { addItem, blankCharacter, itemFrom, PRESET, uid, type Character, type Item } from './character';
+import { derive, LIMIT } from './engine';
 import { SKILLS } from './skills';
 import { getSpell, SPELL_LISTS } from './spells';
+import { getFeat } from './feats';
+import { todo } from './todo';
 
 /** Useful spells that a new player can understand quickly, best first. */
 const GOOD: Record<string, string[]> = {
@@ -36,7 +38,7 @@ export function pickSpells(c: Character): Character {
     const byLevel = Array.from({ length: top }, (_, i) => list.filter((s) => s.level === top - i && !have(s.id)));
     for (let guard = 0; countOf(false) < want && byLevel.some((l) => l.length) && guard < 60; guard++)
       for (const l of byLevel) { const s = l.shift(); if (s && countOf(false) < want) spells.push({ id: s.id, cls: k.cls, prepared: true }); }
-    if (k.cls === 'warlock') for (let l = 6; l <= k.maxLevel; l++) { const s = list.find((x) => x.level === l && !have(x.id)); if (s) spells.push({ id: s.id, cls: k.cls, prepared: true }); }
+    if (k.cls === 'warlock') for (let l = 6; l <= k.maxLevel; l++) { const s = spells.some((p) => p.cls === k.cls && getSpell(p.id)?.level === l) ? undefined : list.find((x) => x.level === l && !have(x.id)); if (s) spells.push({ id: s.id, cls: k.cls, prepared: true }); }
   }
   return { ...c, spells };
 }
@@ -64,9 +66,10 @@ export function fillChoices(c: Character): Character {
   }
   return { ...c, choices };
 }
+/** Places the numbers of this one-shot. The most useful ability of the class gets the highest one. */
 export function suggestedScores(classId: string): Record<Ability, number> {
   const order = getClass(classId).quick;
-  return Object.fromEntries(ABILITIES.map((a) => [a, STANDARD[order.indexOf(a)]])) as Record<Ability, number>;
+  return Object.fromEntries(ABILITIES.map((a) => [a, PRESET[order.indexOf(a)]])) as Record<Ability, number>;
 }
 export function fillRaceBonus(c: Character): Character {
   const race = getRace(c.race), sub = getSubrace(race, c.subrace);
@@ -139,3 +142,31 @@ export function quickHero(classId: string, subId: string | undefined, level: num
 }
 /** Fills only what is still empty in a character that the player is building. */
 export const finishFor = (c: Character) => pickSpells(fillChoices(fillImprovements(fillSkills(fillRaceBonus(c)))));
+const above = (c: Character, a: Ability) => derive(c).scores[a].parts.some((p) => p.label === LIMIT);
+/** Moves the points that are lost above 20 to the next useful ability. An improvement that the player has not chosen yet stays open. */
+export function moveLost(c: Character): Character {
+  let out = c;
+  const order = getClass(c.classes[0].id).quick, keys = derive(c).asiLevels.map((l) => l.key).reverse();
+  for (const a of ABILITIES) for (const key of keys) {
+    const p = out.asi[key];
+    if (p?.kind !== 'asi' || (p.a !== a && p.b !== a) || !above(out, a)) continue;
+    const { [key]: _lost, ...rest } = out.asi; out = { ...out, asi: rest };
+  }
+  // Some feats raise an ability by 1, and the player chooses which one.
+  for (const key of keys) {
+    const p = out.asi[key], a = p?.kind === 'feat' ? p.featAbility : undefined;
+    if (!a || !above(out, a)) continue;
+    const other = order.find((o) => o !== a && getFeat(p!.feat ?? '')?.ability?.includes(o) && derive(out).scores[o].value < 20);
+    if (other) out = { ...out, asi: { ...out.asi, [key]: { ...p!, featAbility: other } } };
+  }
+  return { ...out, asi: Object.fromEntries(Object.entries(fillImprovements(out).asi).filter(([key]) => c.asi[key])) };
+}
+/**
+ * Gives the numbers of this one-shot to a character that has other ones. The abilities keep their order, so the best one stays the best.
+ * A character that was complete stays complete.
+ */
+export function takePreset(c: Character): Character {
+  const order = getClass(c.classes[0].id).quick, rank = [...ABILITIES].sort((a, b) => c.base[b] - c.base[a] || order.indexOf(a) - order.indexOf(b));
+  const old = derive(c), out = moveLost({ ...c, method: 'array', base: Object.fromEntries(ABILITIES.map((a) => [a, PRESET[rank.indexOf(a)]])) as Record<Ability, number>, hp: c.hp !== null && c.hp >= old.hpMax.value ? null : c.hp });
+  return todo(c, old).length ? out : pickSpells(out);
+}

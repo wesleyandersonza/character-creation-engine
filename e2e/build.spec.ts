@@ -6,6 +6,7 @@ test('guided character: every step works and passes the checks', async ({ page }
   await check(page, 'first page');
   await page.getByRole('button', { name: /^New character/ }).click();
   await check(page, 'new character');
+  await expect(page.getByText('18, 16, 14, 12, 10 and 8')).toBeVisible();
   await page.getByRole('group', { name: 'Class', exact: true }).getByRole('button', { name: /^Priest/ }).click();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Level: 1 more', exact: true }).click();
   await page.getByRole('button', { name: /^Shadow/ }).click();
@@ -16,8 +17,12 @@ test('guided character: every step works and passes the checks', async ({ page }
   await page.getByRole('button', { name: /^Lightforged/ }).click();
   await check(page, 'race');
   await next('Abilities'); await check(page, 'abilities');
-  await page.getByRole('button', { name: 'Spend points' }).click();
-  await expect(page.getByText('27 of 27 points')).toBeVisible();
+  // The GM gives everybody the same six numbers. The app places them first, and the player can change the places.
+  await expect(page.getByText('18, 16, 14, 12, 10 and 8')).toBeVisible();
+  const score = (a: string) => page.getByLabel(`${a} starting score`);
+  await expect(score('Charisma')).toHaveValue('18'); await expect(score('Constitution')).toHaveValue('16'); await expect(score('Strength').locator('option')).toHaveCount(6);
+  await score('Constitution').selectOption({ label: '18 (now Charisma)' }); await expect(score('Constitution')).toHaveValue('18'); await expect(score('Charisma')).toHaveValue('16');
+  await page.getByRole('button', { name: 'Choose for me' }).click(); await expect(score('Charisma')).toHaveValue('18'); await expect(score('Constitution')).toHaveValue('16');
   await next('Skills'); await page.getByRole('button', { name: 'Choose for me' }).click(); await check(page, 'skills');
   await next('Options'); await page.getByRole('button', { name: 'Choose for me' }).click(); await check(page, 'options');
   await next('Spells'); await page.getByRole('button', { name: 'Choose for me' }).click(); await check(page, 'spells');
@@ -30,6 +35,29 @@ test('guided character: every step works and passes the checks', async ({ page }
   await expect(page.locator('[data-style="priest/shadow"]')).toBeVisible();
 });
 
+test('a character with other numbers can change to the numbers of this one-shot, or keep the old ones', async ({ page }) => {
+  await quick(page, 'Paladin', 'Holy', 3);
+  // This is how the app saved a character before the one-shot had its own numbers.
+  // The app saves a change after a short time, so this waits before it writes to the same place.
+  const older = async (method: string) => { await page.waitForTimeout(500); await page.evaluate((m) => { const key = Object.keys(localStorage).find((k) => k.startsWith('csm5e:entry:'))!, c = JSON.parse(localStorage.getItem(key)!); localStorage.setItem(key, JSON.stringify({ ...c, method: m, base: { str: 15, dex: 10, con: 13, int: 8, wis: 12, cha: 14 } })); }, method); };
+  const note = page.locator('.note', { hasText: 'its own starting scores' });
+  await expect(note).toBeHidden(); await older('array'); await page.reload(); await expect(note).toBeVisible(); await check(page, 'sheet with older numbers');
+  await note.getByRole('button', { name: 'Use the new numbers' }).click(); await expect(note).toBeHidden();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click(); await page.goto(page.url().replace(/edit\/([^/]+).*/, 'edit/$1/abilities'));
+  for (const [a, n] of [['Strength', 18], ['Charisma', 16], ['Constitution', 14], ['Wisdom', 12], ['Dexterity', 10], ['Intelligence', 8]] as const) await expect(page.getByLabel(`${a} starting score`)).toHaveValue(String(n));
+  // A player who points at the old numbers keeps them, and the guide still offers the new ones.
+  await older('array'); await page.goto(page.url().replace(/edit\/([^/]+).*/, 'hero/$1/play')); await page.reload(); await note.getByRole('button', { name: 'Keep the old numbers' }).click(); await expect(note).toBeHidden(); await page.waitForTimeout(400); await page.reload(); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await expect(note).toBeHidden();
+  await page.goto(page.url().replace(/hero\/([^/]+).*/, 'edit/$1/abilities')); await expect(page.getByText('This character has other numbers.')).toBeVisible(); await check(page, 'abilities with other numbers');
+  await page.getByRole('button', { name: 'Use the new numbers' }).click(); await expect(page.getByLabel('Strength starting score')).toHaveValue('18');
+});
+test('points above the limit of 20 are explained, and one button uses another ability', async ({ page }) => {
+  await quick(page, 'Warrior', 'Arms', 8);
+  await page.goto(page.url().replace(/hero\/([^/]+).*/, 'edit/$1/options'));
+  const note = page.locator('.note', { hasText: 'Strength cannot go above 20' }); await expect(page.getByLabel('First point').first()).toBeVisible(); await expect(note).toBeHidden();
+  for (const point of ['First point', 'Second point']) for (const n of [0, 1]) await page.getByLabel(point).nth(n).selectOption('str');
+  await expect(note).toBeVisible(); await check(page, 'lost points');
+  await note.getByRole('button', { name: 'Choose another ability for me' }).click(); await expect(note).toBeHidden();
+});
 test('the look of the sheet follows the class and subclass', async ({ page }) => {
   await quick(page, 'Warrior', 'Arms', 3);
   const frame = page.locator('.banner svg.frame'), border = () => frame.innerHTML();

@@ -11,6 +11,7 @@ At the fire you meet Fennimore, an owl who tells the stories, and Dobb, an orc w
 **For players**
 
 - Make a complete character in a few choices, or follow a guide through every choice.
+- Place the starting scores of this one-shot on the six abilities. Every player has the same numbers: 18, 16, 14, 12, 10 and 8. The app suggests a good place for each number, and you can change it.
 - Use all 12 classes and 36 subclasses of the player book, from level 1 to level 20.
 - Attack, cast spells, take damage, heal and rest with large buttons.
 - Save characters on your own device. Share them with a file or a link.
@@ -81,6 +82,12 @@ These commands check the app:
 ## How to change the opening page
 
 The season and the words of the opening page are at the top of `src/ui/camp-art.ts`. Set `SEASON` to `'summer'` to get green grass and flowers in place of snow, the decorated tree and the presents. Change `OPENING` to use another title. The lines of the two characters are in the same file: `TALK` has their conversations, `WAITING` has what they say about a person who has not chosen a tent yet, and `LINES` has what each one says at an open tent.
+
+## How to change the starting scores
+
+The Game Master of this one-shot gives every player the numbers 18, 16, 14, 12, 10 and 8. They are in `src/rules/character.ts`, under `PRESET`. For another game, change the numbers there and write them from the highest to the lowest. All texts, the guide and the automatic characters then use the new numbers.
+
+A character that was saved with other numbers keeps them. Its sheet shows a short message with two buttons: one changes the character to the new numbers, and the other one keeps the old ones.
 
 ## Where things are
 

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { go } from '../app/route';
 import { getProfile, save } from '../app/store';
-import { blankCharacter } from '../rules/character';
+import { blankCharacter, PRESET_TEXT } from '../rules/character';
 import { getClass } from '../rules/classes';
 import { quickHero, suggestedScores } from '../rules/quick';
 import { Btn, Field, Foot, Panel, say, Select, Stepper } from '../ui/kit';
+import { x } from '../ui/explain';
 import { ClassPicker, raceOptions, SubclassPicker } from './pickers';
 
 export function NewHero() {
@@ -28,7 +29,7 @@ export function NewHero() {
   return (
     <>
       <h1>New character</h1>
-      <p className="lead">Choose a class and a level. Then the app can make a complete character for you, or guide you through every choice.</p>
+      <p className="lead">Choose a class and a level. Then the app can make a complete character for you, or guide you through every choice. <span {...x('starting-scores')}>Every player has the same six starting scores: <b>{PRESET_TEXT}</b>.</span></p>
       <Panel title="1. Choose a class" k="class" tip="The class is your character’s job in the group. It also sets the look of your sheet.">
         <ClassPicker value={cls} set={(id) => { setCls(id); setSub(undefined); }} />
       </Panel>

@@ -9,7 +9,7 @@ import { getArmor, getGear, getWeapon } from '../src/rules/equipment';
 import { SKILLS } from '../src/rules/skills';
 import { ABILITIES } from '../src/rules/types';
 import { derive, modOf, profOf } from '../src/rules/engine';
-import { blankCharacter, blankNpc, itemFrom, pointsSpent, readEntry, type Character } from '../src/rules/character';
+import { blankCharacter, blankNpc, itemFrom, readEntry, type Character } from '../src/rules/character';
 import { finishFor, quickHero } from '../src/rules/quick';
 import { damage, deathSave, heal, longRest, shortRest, slotChoices, spendSlot } from '../src/rules/play';
 import { rollD20, rollDice } from '../src/rules/dice';
@@ -149,7 +149,6 @@ describe('numbers on the sheet', () => {
     expect(done.spells[0].id).toBe('sacred-flame');
     expect(done.classSkills).toHaveLength(getClass('priest').skills.choose);
   });
-  it('counts point buy', () => { expect(pointsSpent(base(15, 15, 15, 8, 8, 8))).toBe(27); expect(pointsSpent(base(15, 14, 13, 12, 10, 8))).toBe(27); });
 });
 
 describe('the two source books', () => {

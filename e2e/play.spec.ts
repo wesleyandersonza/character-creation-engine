@@ -12,17 +12,18 @@ test('make a character quickly, fight, heal, undo and keep it after a reload', a
   await expect(box).toContainText(/d\d+ \(/);
   await box.getByRole('button', { name: 'Close' }).click();
 
-  await page.getByRole('button', { name: /^44 of 44/ }).click();
+  const points = page.getByRole('button', { name: /^\d+ of \d+/ }), full = Number((await points.innerText()).match(/\d+/)![0]), now = (n: number) => page.getByRole('button', { name: new RegExp(`^${n} of ${full}`) });
+  await now(full).click();
   const pad = page.getByRole('dialog');
   await pad.getByRole('button', { name: '1', exact: true }).click(); await pad.getByRole('button', { name: '2', exact: true }).click();
   await pad.getByRole('button', { name: 'Damage 12' }).click();
-  await expect(page.getByRole('button', { name: /^32 of 44/ })).toBeVisible();
+  await expect(now(full - 12)).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).first().click();
-  await expect(page.getByRole('button', { name: /^44 of 44/ })).toBeVisible();
+  await expect(now(full)).toBeVisible();
 
   await page.getByRole('button', { name: /Hit points\. Choose/ }).click();
-  for (const k of ['4', '4']) await pad.getByRole('button', { name: k, exact: true }).click();
-  await pad.getByRole('button', { name: 'Damage 44' }).click();
+  for (const k of String(full)) await pad.getByRole('button', { name: k, exact: true }).click();
+  await pad.getByRole('button', { name: `Damage ${full}` }).click();
   await expect(page.getByRole('heading', { name: 'Death saving throws' })).toBeVisible();
   await page.getByRole('button', { name: 'Roll death save' }).click();
   await expect(page.locator('.message')).toContainText('You rolled');

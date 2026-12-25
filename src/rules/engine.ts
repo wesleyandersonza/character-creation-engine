@@ -43,6 +43,8 @@ export interface Derived {
   asiLevels: { key: string; cls: string; name: string; level: number }[];
   forms: { id: string; name: string; page: number; ac: number; speed: string; text: string; size: string; dc: number; attacks: { name: string; hit: number; dice: string; type: string }[] }[];
   weight: number; capacity: number; warnings: string[];
+  /** Points of a bonus or an improvement that do nothing, because the score is already 20. */
+  lost: string[];
 }
 
 export const modOf = (score: number) => Math.floor((score - 10) / 2);
@@ -61,6 +63,9 @@ const totalLevel = (c: Character) => c.classes.reduce((n, x) => n + x.level, 0);
 const sum = (parts: Part[]) => parts.reduce((n, p) => n + p.value, 0);
 
 interface Source { name: string; level: number; fx: Fx }
+
+/** The line in the sum of an ability score that shows how much was lost, because a score cannot go above 20. */
+export const LIMIT = 'The limit is 20';
 
 /** Works out every number on the sheet from the choices that the player made. */
 export function derive(c: Character): Derived {
@@ -112,7 +117,7 @@ export function derive(c: Character): Derived {
   }
 
   // ---- Ability scores ----
-  const scores = {} as Record<Ability, Stat>;
+  const scores = {} as Record<Ability, Stat>, lost: string[] = [];
   const raises = raisesOf(race, sub);
   for (const a of ABILITIES) {
     const parts: Part[] = [{ label: 'Starting score', value: c.base[a] }];
@@ -127,7 +132,7 @@ export function derive(c: Character): Derived {
     }
     // Improvements cannot take a score above 20.
     const over = sum(parts) - 20;
-    if (over > 0 && c.base[a] <= 20) parts.push({ label: 'The limit is 20', value: -over });
+    if (over > 0 && c.base[a] <= 20) { parts.push({ label: LIMIT, value: -over }); lost.push(`${ABILITY_NAMES[a]} cannot go above 20, so ${over === 1 ? '1 point is' : `${over} points are`} lost.`); }
     for (const s of sources) if (s.fx.ability?.[a]) parts.push({ label: s.name, value: s.fx.ability[a]! });
     scores[a] = stat(`score:${a}`, parts);
   }
@@ -377,6 +382,7 @@ export function derive(c: Character): Derived {
   }));
 
   // ---- Advice that never stops the player ----
+  warnings.push(...lost.map((t) => `${t} Choose “Edit” and then “Options” to use another ability.`));
   if (level > 20) warnings.push('A character has 20 levels at most.');
   if (c.classes.length > 1) for (const e of c.classes) {
     const def = getClass(e.id), q = def.requires;
@@ -400,7 +406,7 @@ export function derive(c: Character): Derived {
     profs: { armor: [...armorProfs], weapons: [...weaponProfs], tools: [...tools] },
     languages: [...new Set([...race.languages, ...(sub?.languages ?? []), ...gather((f) => f.languages), ...c.extraLanguages.split(/[\n,]/).map((s) => s.trim()).filter(Boolean)])],
     senses: [...farDark.slice(0, 1), ...senses.filter((s) => !s.startsWith('Darkvision'))], resist: gather((f) => f.resist), adv: gather((f) => f.adv),
-    choices, asiLevels, forms, weight, capacity, warnings: [...new Set(warnings)],
+    choices, asiLevels, forms, weight, capacity, lost, warnings: [...new Set(warnings)],
   };
 }
 

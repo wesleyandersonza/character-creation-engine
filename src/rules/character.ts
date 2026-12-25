@@ -35,7 +35,8 @@ export interface Character {
   race: string; subrace?: string; raceBonus: (Ability | '')[]; raceSkills: string[];
   background: string; backgroundSkills: string[]; alignment: string; faction: string; xp: number;
   classes: ClassEntry[];
-  method: 'array' | 'buy' | 'manual'; base: Record<Ability, number>;
+  /** "array": the numbers of this one-shot. "manual": the player keeps other numbers. */
+  method: 'array' | 'manual'; base: Record<Ability, number>;
   asi: Record<string, AsiPick>;
   classSkills: string[]; expertise: string[]; skillSet: Record<string, 0 | 1 | 2>; saveSet: Partial<Record<Ability, boolean>>;
   choices: Record<string, string[]>;
@@ -57,9 +58,15 @@ export interface Npc extends Statblock {
 export type Entry = Character | Npc;
 
 export const uid = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`);
-export const POINT_COST: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
-export const STANDARD = [15, 14, 13, 12, 10, 8];
-export const pointsSpent = (b: Record<Ability, number>) => ABILITIES.reduce((n, a) => n + (POINT_COST[Math.min(15, Math.max(8, b[a]))] ?? 0), 0);
+/**
+ * The starting scores of this one-shot. The Game Master gives every player the same six numbers, and each player places them on the six abilities.
+ * To use other numbers in another game, change this line. Write them from the highest to the lowest. The usual numbers in the 5th edition rules are 15, 14, 13, 12, 10 and 8.
+ */
+export const PRESET = [18, 16, 14, 12, 10, 8];
+/** The numbers as text: "18, 16, 14, 12, 10 and 8". */
+export const PRESET_TEXT = `${PRESET.slice(0, -1).join(', ')} and ${PRESET.at(-1)}`;
+/** Whether a character has exactly these numbers, in any order. */
+export const usesPreset = (b: Record<Ability, number>) => ABILITIES.map((a) => b[a]).sort((x, y) => y - x).join() === PRESET.join();
 
 export function itemFrom(ref: string, on = false): Item {
   const weapon = WEAPONS.find((x) => x.id === ref);
@@ -85,7 +92,7 @@ export function blankCharacter(): Character {
     name: '', player: '', race: 'human', raceBonus: [], raceSkills: [], background: 'custom', backgroundSkills: [],
     alignment: '', faction: 'Alliance', xp: 0,
     classes: [{ id: 'warrior', level: 1 }], method: 'array',
-    base: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    base: { str: PRESET[0], dex: PRESET[2], con: PRESET[1], int: PRESET[5], wis: PRESET[3], cha: PRESET[4] },
     asi: {}, classSkills: [], expertise: [], skillSet: {}, saveSet: {}, choices: {}, spells: [], customSpells: [],
     overrides: {}, bonus: {}, hp: null, tempHp: 0, hitDiceUsed: {}, death: { ok: 0, fail: 0 }, used: {},
     slotsUsed: [], pactUsed: 0, manaUsed: 0, concentration: '', conditions: [], exhaustion: 0, inspired: false,
@@ -139,7 +146,7 @@ function readCharacter(r: Raw): Character {
     background: BACKGROUNDS.some((x) => x.id === r.background) ? (r.background as string) : OLD_BACKGROUNDS[r.background as string] ?? 'custom', backgroundSkills: skills(r.backgroundSkills),
     alignment: str(r.alignment, 60), faction: str(r.faction, 60) || b.faction, xp: int(r.xp, 0, 0),
     classes: classes.length ? classes : b.classes,
-    method: one(r.method, ['array', 'buy', 'manual'] as const, 'manual'), base: scores(r.base),
+    method: one(r.method === 'buy' ? 'array' : r.method, ['array', 'manual'] as const, 'manual'), base: scores(r.base),
     asi: map(r.asi, (v) => {
       const p = obj(v);
       return { kind: one(p.kind, ['asi', 'feat'] as const, 'asi'), a: ability(p.a) || undefined, b: ability(p.b) || undefined, feat: str(p.feat, 60) || undefined, featAbility: ability(p.featAbility) || undefined };

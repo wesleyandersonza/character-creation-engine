@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { BOOK } from '../rules/source';
 import { go } from '../app/route';
 import { save } from '../app/store';
-import { addItem, pointsSpent, POINT_COST, STANDARD, type AsiPick, type Character } from '../rules/character';
+import { addItem, PRESET, PRESET_TEXT, usesPreset, type AsiPick, type Character } from '../rules/character';
 import { CLASSES, getClass } from '../rules/classes';
 import { getRace, getSubrace, raiseOptions, raisesOf, raiseText, RACES } from '../rules/races';
 import { BACKGROUNDS, getBackground } from '../rules/backgrounds';
@@ -11,7 +11,7 @@ import { FEATS, getFeat } from '../rules/feats';
 import { SKILLS, skillName, ABILITY_NAMES, ABILITY_TEXT } from '../rules/skills';
 import { ABILITIES, type Ability } from '../rules/types';
 import { allLanguages, derive, languageChoices, signed, type Derived } from '../rules/engine';
-import { fillChoices, fillImprovements, fillRaceBonus, fillSkills, finishFor, pickSpells, startingItems, suggestedScores } from '../rules/quick';
+import { fillChoices, fillImprovements, fillRaceBonus, fillSkills, finishFor, moveLost, pickSpells, startingItems, suggestedScores, takePreset } from '../rules/quick';
 import { Btn, Field, Fold, Foot, Panel, Pick, say, Select, Stepper, Toggle } from '../ui/kit';
 import { turnSound } from '../sound/player';
 import { Rich, x } from '../ui/explain';
@@ -25,7 +25,7 @@ export type Edit = (next: Partial<Character> | ((c: Character) => Character), ta
 export const editor = (c: Character): Edit => (next, tag) => save(typeof next === 'function' ? next(c) : { ...c, ...next }, tag);
 interface StepProps { c: Character; d: Derived; edit: Edit }
 
-function RaceStep({ c, edit }: StepProps) {
+function RaceStep({ c, d, edit }: StepProps) {
   const race = getRace(c.race), sub = getSubrace(race, c.subrace);
   const slots = raisesOf(race, sub);
   const from = [...new Set([...(race.skillChoice?.from ?? []), ...(sub?.skillChoice?.from ?? [])])];
@@ -50,6 +50,7 @@ function RaceStep({ c, edit }: StepProps) {
         <Panel title="Choices from your race" action={<Btn onClick={() => edit((v) => fillRaceBonus(count ? fillSkills(v) : v))}>Choose for me</Btn>}>
           {slots.map((n, i) => <Select key={i} label={`${raiseText(n)}`} value={c.raceBonus[i] ?? ''} set={(v) => edit({ raceBonus: slots.map((_, j) => (j === i ? (v as Ability) : c.raceBonus[j] ?? '')) })}
             options={[{ value: '', label: 'Choose an ability' }, ...raiseOptions(race, sub, i, c.raceBonus, [...ABILITIES]).map((a) => ({ value: a, label: ABILITY_NAMES[a] }))]} />)}
+          {slots.length > 0 && <Lost c={c} d={d} edit={edit} />}
           {count > 0 && <SkillPick label={`Choose ${count} skill${count > 1 ? 's' : ''}`} from={from} count={count} value={c.raceSkills} set={(v) => edit({ raceSkills: v })} taken={[...c.classSkills, ...getBackground(c.background).skills]} />}
         </Panel>
       )}
@@ -107,27 +108,30 @@ function ClassStep({ c, d, edit }: StepProps) {
   );
 }
 
+/** Says when a point does nothing, because an ability is already at the limit. The most useful ability often starts at 20. */
+function Lost({ c, d, edit }: StepProps) {
+  const better = d.lost.length > 0 && derive(moveLost(c)).lost.length < d.lost.length;
+  return <div role="status">{d.lost.length > 0 && <div className="note"><p>{d.lost.join(' ')} You can choose another ability.</p>{better && <Btn onClick={() => { edit(moveLost); say('Every point counts again. The app used the next most useful ability.'); }}>Choose another ability for me</Btn>}</div>}</div>;
+}
 function AbilityStep({ c, d, edit }: StepProps) {
-  const spent = pointsSpent(c.base), order = getClass(c.classes[0].id).quick;
-  const swap = (a: Ability, v: number) => { const other = ABILITIES.find((b) => b !== a && c.base[b] === v); edit({ base: { ...c.base, [a]: v, ...(other ? { [other]: c.base[a] } : {}) } }); };
-  const isArray = [...ABILITIES.map((a) => c.base[a])].sort((a, b) => b - a).join() === STANDARD.join();
+  const order = getClass(c.classes[0].id).quick, ours = usesPreset(c.base);
+  const owner = (n: number, not: Ability) => ABILITIES.find((b) => b !== not && c.base[b] === n);
+  const place = (a: Ability, n: number) => { const other = owner(n, a); edit({ base: { ...c.base, [a]: n, ...(other ? { [other]: c.base[a] } : {}) } }); };
   return (
     <Panel title="Ability scores" tip={`Your six abilities show what your character is good at. The most important for a ${getClass(c.classes[0].id).name.toLowerCase()} are ${ABILITY_NAMES[order[0]]} and ${ABILITY_NAMES[order[1]]}.`}
-      action={<Btn onClick={() => edit({ base: suggestedScores(c.classes[0].id), method: 'array' })}>Choose for me</Btn>}>
-      <Pick label="How do you want to set the scores?" value={c.method} set={(m) => edit({ method: m, ...(m === 'array' && !isArray ? { base: suggestedScores(c.classes[0].id) } : {}), ...(m === 'buy' ? { base: Object.fromEntries(ABILITIES.map((a) => [a, Math.min(15, Math.max(8, c.base[a]))])) as Record<Ability, number> } : {}) })}
-        options={[{ value: 'array', label: 'Fixed set of numbers' }, { value: 'buy', label: 'Spend points' }, { value: 'manual', label: 'My own numbers' }]} />
-      {c.method === 'array' && <p {...x('standard-array')}>Place the numbers 15, 14, 13, 12, 10 and 8. When you choose a number that is already in use, the two abilities change places.</p>}
-      {c.method === 'buy' && <p {...x('point-buy')} role="status">You have used <b>{spent} of 27 points</b>. {spent > 27 ? 'That is too many. Lower one of the scores.' : spent < 27 ? `You can still spend ${27 - spent}.` : 'All points are spent.'}</p>}
-      {c.method === 'manual' && <p>Use this when you rolled dice, or when your GM gave you numbers.</p>}
+      action={<Btn onClick={() => { edit({ base: suggestedScores(c.classes[0].id), method: 'array' }); say(`${ABILITY_NAMES[order[0]]} has ${PRESET[0]}, because it is the most useful ability for your class.`); }}>Choose for me</Btn>}>
+      {ours ? <p {...x('starting-scores')}>In this one-shot, every player places the same six numbers: <b>{PRESET_TEXT}</b>. Give one number to each ability. If you choose a number that another ability has, the two abilities change places. Your race adds its own bonus.</p>
+        : <div className="note"><p {...x('starting-scores')}>In this one-shot, every player places the same six numbers: <b>{PRESET_TEXT}</b>. This character has other numbers.</p><Btn look="main" onClick={() => { edit(takePreset); say('This character now has the numbers of this one-shot. You can place them in another way.'); }}>Use the new numbers</Btn></div>}
+      <Lost c={c} d={d} edit={edit} />
       <div className="abil-edit">
         {ABILITIES.map((a) => {
           const s = d.scores[a];
           return (
             <div className="abil-row" key={a}>
               <div {...x(`ability:${a}`, { title: ABILITY_NAMES[a], what: ABILITY_TEXT[a], see: ['modifier', 'check'] })}><b>{ABILITY_NAMES[a]}</b><span className="soft">{ABILITY_TEXT[a].split('. ')[0]}.</span></div>
-              {c.method === 'array'
-                ? <Select hide label={`${ABILITY_NAMES[a]} starting score`} value={String(c.base[a])} set={(v) => swap(a, Number(v))} options={STANDARD.map((n) => ({ value: String(n), label: String(n) }))} />
-                : <Stepper hide label={ABILITY_NAMES[a]} value={c.base[a]} set={(n) => edit({ base: { ...c.base, [a]: n } }, `base-${a}`)} min={c.method === 'buy' ? 8 : 1} max={c.method === 'buy' ? (spent + (POINT_COST[c.base[a] + 1] ?? 99) - POINT_COST[c.base[a]] > 27 ? c.base[a] : 15) : 30} />}
+              {ours
+                ? <Select hide label={`${ABILITY_NAMES[a]} starting score`} value={String(c.base[a])} set={(v) => place(a, Number(v))} options={[...new Set(PRESET)].map((n) => { const other = n !== c.base[a] && owner(n, a); return { value: String(n), label: other ? `${n} (now ${ABILITY_NAMES[other]})` : String(n) }; })} />
+                : <Stepper hide label={ABILITY_NAMES[a]} value={c.base[a]} set={(n) => edit({ base: { ...c.base, [a]: n } }, `base-${a}`)} min={1} max={30} />}
               <div className="abil-total" {...x(`score:${a}`, { title: `${ABILITY_NAMES[a]} score`, what: ABILITY_TEXT[a], parts: s.parts, total: s.worked, see: ['modifier'] })}><b>{s.value}</b><span>bonus {signed(d.mod[a])}</span></div>
             </div>
           );
@@ -173,6 +177,7 @@ function OptionStep({ c, d, edit }: StepProps) {
   return (
     <>
       <div className="row end"><Btn onClick={() => edit((v) => fillChoices(fillImprovements(v)))}>Choose for me</Btn></div>
+      <Lost c={c} d={d} edit={edit} />
       {d.asiLevels.map((a) => {
         const p = c.asi[a.key] ?? { kind: 'asi' as const };
         const feat = p.feat ? getFeat(p.feat) : undefined;
@@ -260,7 +265,7 @@ function CheckStep({ c, d, edit }: StepProps) {
 const STEPS: { id: string; name: string; help: string; body: (p: StepProps) => ReactNode }[] = [
   { id: 'class', name: 'Class', help: 'Choose your class, your level and your special path.', body: (p) => <ClassStep {...p} /> },
   { id: 'race', name: 'Race', help: 'Choose the people that your character belongs to.', body: (p) => <RaceStep {...p} /> },
-  { id: 'abilities', name: 'Abilities', help: 'Set the six numbers that every other number comes from.', body: (p) => <AbilityStep {...p} /> },
+  { id: 'abilities', name: 'Abilities', help: 'Place the six numbers that every other number comes from.', body: (p) => <AbilityStep {...p} /> },
   { id: 'skills', name: 'Skills', help: 'Choose a background and the skills that your character is trained in.', body: (p) => <SkillStep {...p} /> },
   { id: 'options', name: 'Options', help: 'Choose improvements and special powers from your class.', body: (p) => <OptionStep {...p} /> },
   { id: 'spells', name: 'Spells', help: 'Choose the magic that your character can use.', body: (p) => <><div className="row end"><Btn onClick={() => p.edit(pickSpells)}>Choose for me</Btn></div><SpellChooser {...p} /></> },

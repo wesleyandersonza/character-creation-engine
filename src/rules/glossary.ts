@@ -2,6 +2,8 @@
  * The explanations behind the "?" button. Each entry says what the thing is and
  * how to use it on the sheet. Words that a new player may not know are explained here.
  */
+import { PRESET_TEXT } from './character';
+
 export interface Term {
   title: string;
   /** What it means in the game. */
@@ -82,8 +84,7 @@ export const GLOSSARY: Record<string, Term> = {
   asi: t('Ability score improvement', 'At some levels you can raise one ability score by 2, or two scores by 1 each. A score cannot go above 20 this way.', 'Choose where to put the points in the Edit screen.', ['feat']),
   multiclass: t('Multiclassing', 'A multiclass character has levels in two or more classes. Each class asks for minimum ability scores.', 'Add a second class in the Edit screen. The sheet warns you if a requirement is missing, but it never stops you.'),
   prestige: t('Hero class', 'Death knight and demon hunter are hero classes. Their stories are unusual, and a demon hunter is always a night elf or a blood elf.', 'You can start with one at level 1, but ask your GM first.'),
-  'point-buy': t('Point buy', 'You have 27 points to spend on ability scores from 8 to 15. Higher scores cost more points.', 'Use plus and minus. The sheet shows how many points are left.'),
-  'standard-array': t('Standard array', 'You place the numbers 15, 14, 13, 12, 10 and 8 on your six abilities. Every character then has the same total power.'),
+  'starting-scores': t('Starting scores', `In this one-shot, the Game Master (GM) gives every player the same six numbers: ${PRESET_TEXT}. You give one number to each ability. So every character starts with the same total power.`, 'Choose “Edit” and then “Abilities” to place the numbers. Your race adds its own bonus to them.', ['modifier', 'race']),
   override: t('Your own value', 'The sheet works out this number for you. If your GM gives you a different number, you can write it in.', 'Choose “Change this number”. The sheet marks it with a pencil. Choose “Use the worked-out number” to go back.'),
   attunement: t('Attunement', 'Some magic items work only when you form a bond with them during a short rest. You can have a bond with three items at a time.'),
   // GM

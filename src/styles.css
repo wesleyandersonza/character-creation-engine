@@ -298,6 +298,7 @@ span.num { border-color: var(--hair); }
 
 /* Very little room, for example a small phone with very large text: everything is in one column, and only the "?" stays on the screen. */
 :where(.micro) {
+  h1 { font-size: min(1.7rem, 12vw); }
   .big, .topic, .pick, .card-open, .vitals, .attack { grid-template-columns: minmax(0, 1fr); } .big > *, .topic > *, .pick > :not(.icon), .pick .icon, .vitals .nums-box { grid-area: auto !important; }
   .kinds .pick { padding: .3rem .1rem; } .kinds .pick > .icon { width: 2.8rem; }
   .card, .card-open { flex-direction: column; align-items: stretch; } .stick, .inspect-bar { position: static; } .app { --foot: 0px; } .app:has(.tabs) { --foot: calc(max(58px, var(--tap)) + 1px); }
@@ -321,7 +322,7 @@ span.num { border-color: var(--hair); }
   .rollbox:has(.tray) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); column-gap: 1rem; align-content: center; } .rollbox .tray-area { grid-row: 1 / span 4; margin: 0; align-self: center; } .rollbox .tray { height: min(12.5rem, 46dvh); } .rollbox .tray.some { height: min(14rem, 50dvh); } .rollbox .tray.many { height: min(17rem, 56dvh); }
   .rollbox:has(.tray) .roll-main { align-self: end; } .rollbox:has(.tray) > .row { align-self: start; }
 }
-:where(.wide) { .vitals { grid-template-columns: auto minmax(14rem, 1fr) minmax(0, 2.4fr); } .banner-act { flex: 0 1 auto; justify-content: flex-end; max-width: 27rem; } }
+:where(.wide) { .abil-edit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; } .vitals { grid-template-columns: auto minmax(14rem, 1fr) minmax(0, 2.4fr); } .banner-act { flex: 0 1 auto; justify-content: flex-end; max-width: 27rem; } }
 :where(.side) {
   .body { display: grid; grid-template-columns: minmax(17rem, 20rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
   .side .checks { grid-template-columns: 1fr; } .side .abilities { grid-template-columns: repeat(2, 1fr); }
