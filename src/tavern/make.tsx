@@ -15,15 +15,17 @@ import { KEEPS } from './art/people';
 import { SPOTS } from './art/room';
 import { CloseUp, type Option } from './CloseUp';
 import { act, type Spot } from './Scene';
+import { Portrait, rollDice, Tale, TaleEnd } from './Tale';
+import { useChatter } from './Chatter';
 import { ClassCard, Glance, StepBody, STEPS, stepsFor, type StepId } from './steps';
 import { addHero, floorOf, getState, GROUND, lookOf, newDraft, setDraft, useTavern, type Draft, type Hero, type Way } from './store';
 
 const WAY: Record<Way, { name: string; line: string; first: string; again: string }> = {
-  game: { name: 'Let’s play a game...', line: 'Travel through a valley that has lost its colours. Your choices show who you are.', first: 'new/game/1', again: 'the game' },
+  game: { name: 'Let’s play a game...', line: 'The crystal dice show you a valley that has lost its colours. What you do there shows who you are, and no two games are the same.', first: 'new/game/1', again: 'the game' },
   story: { name: 'Let me tell you a story...', line: 'Build your character step by step, and make every choice yourself.', first: 'new/story/race', again: 'your story' },
   guess: { name: 'Take a guess...', line: 'Choose what matters to you. The barkeep does the rest.', first: 'new/guess/wishes', again: 'the guess' },
 };
-export const startWay = (way: Way, floor: string) => { setDraft(newDraft(way, floor === GROUND ? null : floor)); go(WAY[way].first); };
+export const startWay = (way: Way, floor: string) => { if (way === 'game') rollDice(); setDraft(newDraft(way, floor === GROUND ? null : floor)); go(WAY[way].first); };
 /** The door is open for a new character. */
 export const arriveSpots = (h: Hero): Spot[] => [{ id: 'door', box: SPOTS.door, sign: 'Adventure', label: 'Door: go on an adventure', twin: true, press: () => void leave(h) }];
 const leave = async (h: Hero) => { await act(h, 'leave'); go(`sheet/${h.id}`); };
@@ -32,10 +34,10 @@ export const useLook = (floor: string) => lookOf(useTavern((s) => s), floor);
 export function Bar({ floor }: { floor: string }) {
   const draft = useTavern((s) => s.draft), campaigns = useTavern((s) => s.campaigns);
   const resume = draft && (draft.cls || draft.race || draft.name || draft.answers.length > 0) ? draft : null;
-  const { who, decor } = useLook(floor), keep = KEEPS[who];
+  const { who, decor } = useLook(floor), keep = KEEPS[who], tour = useTavern((s) => s.tour), said = useChatter(!tour, who, []);
   const again = resume && (resume.way === 'game' && !resume.race ? gameStep(resume) : resume.cls && resume.race ? `new/${resume.way}/finish` : resume.way === 'story' && resume.race ? 'new/story/class' : WAY[resume.way].first);
   const options: Option[] = [...([['dice', 'game'], ['story', 'story'], ['cards', 'guess']] as const).map(([id, way]): Option => ({ id, name: WAY[way].name, text: `${WAY[way].line}${resume ? ' If you start, the app forgets your unfinished character.' : ''}`, word: 'Start', act: () => startWay(way, floor) })), ...(resume ? [{ id: 'page' as const, name: `Go on with ${WAY[resume.way].again}`, text: `You have an unfinished character${resume.name ? `: ${resume.name}` : ''}.`, word: 'Go on', act: () => go(again!) }] : [])];
-  return <CloseUp title="At the bar" hidden who={who} decor={decor} options={options} picture={`${keep.name}, ${keep.about}, stands behind the bar. On the bar are a cup with dice, an open book${resume ? ', three cards and an unfinished page' : ' and three cards'}.`} speech={<p className="speech"><b>{keep.name}</b>“A new face! {floor === GROUND ? '' : `Someone for ${floorName(floor, campaigns)}, I think. `}How do you want to tell me who you are?”</p>} />;
+  return <CloseUp title="At the bar" hidden said={said.keep} who={who} decor={decor} options={options} picture={`${keep.name}, ${keep.about}, stands behind the bar. On the bar are three crystal dice, an open book${resume ? ', three cards and an unfinished page' : ' and three cards'}.`} speech={<p className="speech"><b>{keep.name}</b>“A new face! {floor === GROUND ? '' : `Someone for ${floorName(floor, campaigns)}, I think. `}How do you want to tell me who you are?”</p>} />;
 }
 
 const change = (d: Draft, part: Partial<Draft>) => {
@@ -47,45 +49,31 @@ const cancel = (d: Draft) => <Btn look="quiet" onClick={() => go(`floor/${d.camp
 
 // ---- 1. "Let's play a game" ----
 /** The address of the scene that is open now. */
-const gameStep = (d: Draft) => { const s = walk(d.answers); return isOver(s) ? 'new/game/result' : `new/game/${s.length}`; };
-/** The picture for a page of the game: a scene, or the hall in which the colours come back. */
-export function talePicture(d: Draft, step = ''): { place: string; thing: string; back: boolean } | null {
-  const s = walk(d.answers); if (step === 'result') return isOver(s) ? { place: s.at(-1)!.scene.place, thing: 'crown', back: true } : null;
-  const at = s[(Number(step) || 1) - 1]?.scene; return at ? { place: at.place, thing: at.thing, back: false } : null;
-}
+const gameStep = (d: Draft) => { const s = walk(d.id, d.answers); return isOver(s) ? 'new/game/result' : `new/game/${s.length}`; };
 function Game({ d, step }: { d: Draft; step: string }) {
-  const steps = walk(d.answers), over = isOver(steps), no = Number(step) || 1, at = steps[no - 1], keep = KEEPS[useTavern((s) => lookOf(s, d.campaign ?? GROUND).who)];
+  const steps = walk(d.id, d.answers), over = isOver(steps), no = Number(step) || 1, at = steps[no - 1], { who, decor } = useLook(d.campaign ?? GROUND);
   if (step !== 'result' && at) {
-    const q = at.scene, last = steps[no - 2]?.choice, total = Math.max(LENGTH, steps.length), gone = no - 1;
-    const answer = (i: number) => { const answers = [...d.answers.slice(0, gone), i], n = { ...d, answers, cls: '', race: '', sub: undefined, background: '', picks: {}, base: null, gear: [], purse: 0, wish: '' }; setDraft(n); go(gameStep(n)); };
-    return (
-      <section className="talk tale">
-        <div className="gold-way" role="img" aria-label={`Scene ${no} of about ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={i < gone ? 'gone' : i === gone ? 'now' : ''} />)}</div>
-        {last ? <p className="speech"><b>{keep.name}</b>“{last.reply}”</p> : <p className="speech"><b>{keep.name}</b>“Close your eyes, and listen. The world has lost its colours. Always look for the gold.”</p>}
-        <h1 className="small-head">{q.title}</h1><p>{q.text}</p>
-        <h2>{q.ask}</h2>
-        <div className="replies">{q.choices.map((c, i) => <button key={c.text} type="button" className="reply answer" aria-pressed={d.answers[gone] === i} onClick={() => answer(i)}>{c.text}</button>)}</div>
-        <div className="row">{no > 1 && <Btn onClick={() => go(`new/game/${no - 1}`)}>Scene before</Btn>}{cancel(d)}</div>
-      </section>
-    );
+    const take = (i: number) => { const n = { ...d, answers: [...d.answers.slice(0, no - 1), i], cls: '', race: '', sub: undefined, background: '', picks: {}, base: null, gear: [], purse: 0, wish: '' }; setDraft(n); go(gameStep(n)); };
+    return <Tale key={`${d.id}${no}`} scene={at.scene} no={no} total={LENGTH} who={who} decor={decor} take={take} back={() => go(no > 1 ? `new/game/${no - 1}` : `floor/${d.campaign ?? GROUND}/bar`)} backLabel={no > 1 ? 'One scene back' : 'Back to the bar'} />;
   }
   if (!over) return <Lost to={gameStep(d)} text="The adventure is not over yet." word="Go on with the adventure" />;
-  return <Ending d={d} r={result(steps)} reply={steps.at(-1)!.choice!.reply} who={keep.name} back={`new/game/${steps.length}`} />;
+  return <Ending d={d} r={result(steps)} reply={steps.at(-1)!.act!.reply} things={steps.at(-1)!.scene.things.map((t) => t.id)} who={who} decor={decor} back={`new/game/${steps.length}`} />;
 }
 /** The colours come back, and the barkeep says who the player is. */
-function Ending({ d, r, reply, who, back }: { d: Draft; r: Result; reply: string; who: string; back: string }) {
+function Ending({ d, r, reply, things, who, decor, back }: { d: Draft; r: Result; reply: string; things: string[]; who: number; decor: string; back: string }) {
   const [cls, setCls] = useState(r.cls), c = getClass(cls)!, mine = cls === r.cls, sub = mine ? getSub(cls, r.sub)! : undefined, early = d.level < c.subAt, article = (w: string) => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
   const make = () => { const wish = sub?.id ?? '', n = { ...d, ...EMPTY, level: d.level, cls, race: r.race, background: r.background, align: r.align, wish, sub: subFor(cls, wish, d.level) }; setDraft(fillOpen(n) as Draft); go('new/game/finish'); };
   return (
-    <section className="talk tale">
-      <h1>The colours come back</h1>
-      <p className="speech"><b>{who}</b>“{reply} And then you took the gold crown, and all the colours flew back into the valley. Now I know who you are. You are {article(c.name.toLowerCase())}!”</p>
+    <><TaleEnd things={things} /><section className="talk tale">
+      <div className="teller"><Portrait who={who} decor={decor} words={reply} /><div><h1>The colours come back</h1>
+      <p className="speech"><b>{KEEPS[who].name}</b>“{reply} And then you took the gold crown, and all the colours flew back into the valley. Now I know who you are. You are {article(c.name.toLowerCase())}!”</p></div></div>
+      <p>In the story, you {r.did.length > 1 ? `${r.did.slice(0, -1).join(', you ')}, and you ${r.did.at(-1)}` : r.did[0]}.</p>
       <div className="signs" aria-hidden="true">{[cls, ...(sub ? [`sub-${sub.id}`] : []), r.race, `bg-${r.background}`].map((n) => <Cut key={n} name={n} />)}</div>
       <dl className="facts wide"><div><dt>Class</dt><dd>{c.name}</dd></div>{sub && <div><dt>{early ? `Subclass, from level ${c.subAt}` : 'Subclass'}</dt><dd>{sub.name}</dd></div>}<div><dt>Race</dt><dd>{getRace(r.race)!.name}</dd></div><div><dt>Background</dt><dd>{getBackground(r.background)!.name}</dd></div><div><dt>Alignment</dt><dd>{ALIGNMENTS.find((a) => a.id === r.align)!.name}</dd></div></dl>
       <h2 {...x('class')}>Classes that fit your story</h2><p>The first class fits best. You can also choose one of the others.</p>
       <div className="picks">{[r.cls, ...r.others].map((id) => <ClassCard key={id} id={id} on={cls === id} pick={() => setCls(id)} />)}</div>
-      <div className="row between"><Btn onClick={() => go(back)}>Scene before</Btn><Btn onClick={() => { setDraft({ ...newDraft('game', d.campaign), id: d.id }); go('new/game/1'); }}>Play again</Btn><Btn look="main" onClick={make}>Yes, that is me</Btn></div>
-    </section>
+      <div className="row between"><Btn onClick={() => go(back)}>Scene before</Btn><Btn onClick={() => { rollDice(); setDraft(newDraft('game', d.campaign)); go('new/game/1'); }}>Play again</Btn><Btn look="main" onClick={make}>Yes, that is me</Btn></div>
+    </section></>
   );
 }
 

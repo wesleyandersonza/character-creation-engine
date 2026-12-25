@@ -71,10 +71,10 @@ function back(hue: string, d: Decor): { p: Pic; shine: boolean[] } {
   d.extra(p, RW); boards(p, 90, 112, 134, 32, d.bar, 8, 'y', 'bar'); p.rect(86, 107, 142, 3, ramp('#b07a48')[4]); p.rect(86, 110, 142, 3, ramp('#b07a48')[2]); p.rect(86, 113, 142, 1, ramp('#b07a48')[0]); p.rect(88, 140, 138, 4, ramp('#5a3c28')[1]); for (const x of [90, 122, 155, 188, 220]) p.body(x, 114, 4, 27, ramp('#a06a3c'));
   void glow; return { p, shine };
 }
-/** The things on the bar: a cup with dice, a book of stories, a glass ball and the guest book. */
+/** The things on the bar: the crystal dice, a book of stories, a glass ball and the guest book. */
 function things(): Pic {
-  const p = new Pic(RW, RH), cup = ramp('#9a5c38'), die = (x: number, y: number, c: string) => { p.body(x, y, 7, 7, ramp(c), 3); p.set(x + 1, y + 1, hex('#3a2410')); p.set(x + 5, y + 5, hex('#3a2410')); p.set(x + 3, y + 3, hex('#3a2410')); };
-  p.body(106, 94, 9, 13, cup); p.rect(105, 93, 11, 2, cup[4]); p.rect(106, 103, 9, 1, cup[0]); die(117, 100, '#e8dcc0'); die(120, 93, '#d8584c');
+  const p = new Pic(RW, RH), cup = ramp('#7a3c5c'), gem = (x: number, y: number, r: number, c: string, l: string, d: string) => { for (let j = -r; j <= r; j++) { const w = r - Math.max(0, Math.abs(j) - r * 0.45) * 1.3; for (let i = Math.ceil(-w); i <= w; i++) p.set(x + i, y + j, hex(j < -r * 0.3 ? (i < 0 ? l : c) : Math.abs(i) < w * 0.5 - j * 0.3 ? (i < 0 ? c : l) : d)); } p.set(x - Math.round(r * 0.4), y - Math.round(r * 0.6), hex('#ffffff')); };
+  p.ball(116, 106, 12, 3, cup, 1); p.ball(116, 105, 10, 2, cup, 3); gem(113, 98, 7, '#6c70e8', '#a8c8f8', '#4c3c9c'); gem(123, 101, 4, '#c060d0', '#f0c0f4', '#7c3c94'); gem(123, 93, 3, '#48c0d0', '#c0f4f8', '#2c7c94');
   const a = ramp('#7a3440'), page = hex('#f4ead0'); p.rect(144, 104, 28, 3, a[1]); p.rect(146, 101, 12, 4, page); p.rect(158, 101, 12, 4, ramp('#f4ead0')[2]); p.rect(146, 100, 11, 1, hex('#fff8e4')); p.rect(159, 100, 11, 1, hex('#fff8e4')); p.rect(157, 100, 2, 6, a[2]); for (const x of [148, 161]) { p.rect(x, 102, 7, 1, hex('#a08c70')); p.rect(x, 104, 6, 1, hex('#a08c70')); } p.rect(164, 104, 2, 5, ramp('#c0442c')[2]);
   // Three cards, in a fan
   for (const [x, y, k, c] of [[183, 97, -0.35, '#e8dcc0'], [189, 94, 0, '#f4ead0'], [195, 96, 0.35, '#e8dcc0']] as const) for (let j = 0; j < 12; j++) for (let i = 0; i < 8; i++) p.set(Math.round(x + i - (j - 11) * k), y + j, i === 0 || i === 7 || j === 0 ? ramp(c)[1] : hex(c)); p.ball(193, 100, 2, 2.6, ramp('#8a4ca0')); p.rect(186, 101, 2, 3, ramp('#c0442c')[2]); p.rect(197, 101, 2, 3, ramp('#3c6c98')[2]);

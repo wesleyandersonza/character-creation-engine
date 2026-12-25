@@ -52,6 +52,9 @@ export class Pic {
     }
     return out;
   }
+  private kept?: HTMLCanvasElement;
+  /** The same canvas every time. The picture must not change any more. */
+  canvasOnce(): HTMLCanvasElement { return (this.kept ??= this.canvas()); }
   canvas(): HTMLCanvasElement { const c = Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }); c.getContext('2d')!.putImageData(new ImageData(this.d, this.w, this.h), 0, 0); return c; }
 }
 

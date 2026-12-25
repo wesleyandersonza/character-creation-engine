@@ -4,7 +4,7 @@ import type { Words } from '../ui/explain';
 export const WORDS: Words = {
   campaign: { title: 'Campaign', what: 'A campaign is one long story that a group plays over many evenings.', how: 'In this app, each campaign has its own floor in the tavern. Use the stairs to go to another floor.' },
   gm: { title: 'Game Master', what: 'The Game Master, or GM, tells the story, describes the world and plays everyone who is not a player character. The Dungeon Master of the books is the same person.' },
-  barkeep: { title: 'The barkeep', what: 'The barkeep makes new characters with you. Every floor has a different one.', how: 'Choose a thing on the bar: a game with questions, a complete guide or a quick guess.' },
+  barkeep: { title: 'The barkeep', what: 'The barkeep makes new characters with you. Every floor has a different one.', how: 'Choose a thing on the bar: a game with crystal dice, a complete guide or a quick guess.' },
   door: { title: 'The front door', what: 'This door leads back to the street. Characters who go on an adventure also leave through it.' },
   board: { title: 'The notice board', what: 'The board shows the story of the campaign. Here you can open a campaign file from your Game Master, and change the decor and the barkeep.' },
   codex: { title: 'The codex', what: 'The green crystal ball knows the rules, races, classes, spells and objects. You can look around in it, or ask it a question with “Ponder”.' },

@@ -1,0 +1,67 @@
+/**
+ * The parts from which the scenes are made: places, creatures, gold things and troubles. No scene is written as a whole.
+ * {F} is the creature, {G} is the gold thing, {A} is the place far away, {P} is the place, {L} is the creature of the scene before, and {T} is a thing.
+ */
+import type { Mark } from './intent';
+import type { Quality } from './things';
+
+export interface Place { id: string; region: string; roof: boolean; /** "in the old forest" */ at: string; /** "to the old forest" */ to: string; away: { name: string; x: number; y: number }; lines: string[] }
+const place = (id: string, region: string, roof: boolean, at: string, to: string, away: string, x: number, y: number, ...lines: string[]): Place => ({ id, region, roof, at, to, away: { name: away, x, y }, lines });
+export const PLACES_OF: Place[] = [
+  place('road', 'road', false, 'on the old road', 'to the old road', 'the dark trees', 412, 118, 'The grass is grey, and so is the sky.', 'Grey dust lies on every leaf.'),
+  place('cart', 'road', false, 'beside a broken cart', 'to a broken cart', 'the dark trees', 412, 118, 'Somebody has left this cart in a great hurry.', 'The wheels of the cart are broken, and the horse is gone.'),
+  place('fork', 'road', false, 'at the place where four roads meet', 'to the place where four roads meet', 'the old tower', 424, 112, 'All the signs here have become empty.', 'You can see far over the valley, and nothing has a colour.'),
+  place('gate', 'fortress', false, 'at the gate of the fortress', 'to the gate of the fortress', 'the high window', 402, 108, 'The walls are higher than ten people.', 'The gate is open, and nobody has closed it for years.'),
+  place('yard', 'fortress', false, 'in the yard of the fortress', 'to the yard of the fortress', 'the wall with the weapons', 396, 116, 'Old weapons hang here in long rows, and all of them are cold.', 'This is where the grey soldiers train.'),
+  place('hall', 'fortress', true, 'in the great hall', 'to the great hall', 'the long banner', 392, 104, 'Every step sounds loud between the stones.', 'A hundred people could dance here, but nobody has done it for a long time.'),
+  place('camp', 'fortress', false, 'in the camp of the soldiers', 'to the camp of the soldiers', 'the dark hills', 400, 120, 'The fire is cold, and the soup in the pot is grey.', 'The tents are empty, but the beds are still warm.'),
+  place('bridge', 'fortress', false, 'on the bridge of ropes', 'to the bridge of ropes', 'the grey mountains', 400, 120, 'Far below you, there is only fog.', 'The bridge moves with every breath of the wind.'),
+  place('tower', 'tower', false, 'in front of the tower', 'to the tower without a door', 'the top of the tower', 340, 100, 'The tower has no door and no windows.', 'Small signs run around the stones of the tower.'),
+  place('library', 'tower', true, 'in the silent library', 'to the silent library', 'the highest shelf', 396, 100, 'Thousands of grey books stand in the dark.', 'The books whisper when you do not look at them.'),
+  place('study', 'tower', true, 'in the study of the wizard', 'to the study of the wizard', 'the full shelf', 404, 110, 'Something still boils in one of the bottles.', 'The wizard has been gone for a long time, but the chair is still warm.'),
+  place('peak', 'tower', false, 'on the roof of the tower', 'to the roof of the tower', 'the black clouds', 396, 100, 'Loose magic runs over the stones like water.', 'The storm is so near that you can touch it.'),
+  place('market', 'city', false, 'on the night market', 'to the night market', 'the row of lamps', 400, 106, 'Here, people sell memories in small glasses.', 'The lamps burn, but they give no warm light.'),
+  place('ballroom', 'city', true, 'in the ballroom of the duke', 'to the ballroom of the duke', 'the tall window', 426, 116, 'The guests wear masks, and nobody laughs.', 'The music plays the same three notes again and again.'),
+  place('vault', 'city', true, 'in the vault under the palace', 'to the vault under the palace', 'the dark corner', 400, 104, 'Behind the round door lie the stolen memories of the city.', 'The air down here smells of iron.'),
+  place('stage', 'city', true, 'in the old theatre', 'to the old theatre', 'the red curtain', 430, 108, 'Hundreds of grey people sit there and have forgotten how to feel.', 'All seats are taken, but nobody claps.'),
+  place('roofs', 'city', false, 'on the roofs of the city', 'to the roofs of the city', 'the old chimney', 394, 118, 'Under you, the whole city sleeps.', 'One wrong step, and it is a long way down.'),
+  place('forest', 'forest', false, 'in the old forest', 'to the old forest', 'the dark trees', 410, 112, 'The trees here have not heard a song for years.', 'The grey trees stand so close that the fog cannot leave.'),
+  place('river', 'forest', false, 'at the silent river', 'to the silent river', 'the trees on the other side', 416, 122, 'The water makes no sound at all.', 'The river is wide, and nobody has built a bridge.'),
+  place('chapel', 'forest', false, 'in the chapel without a roof', 'to the chapel without a roof', 'the broken wall', 402, 122, 'The dead under these stones cannot find rest.', 'The stars look in, because the roof is gone.'),
+  place('heartwood', 'forest', false, 'under the oldest tree', 'to the oldest tree', 'the high leaves', 420, 100, 'The tree is so old that it remembers the first people.', 'You can hear the heart of the tree, and it is very slow.'),
+];
+export interface Foe { id: string; name: string; is: ('beast' | 'undead' | 'spirit' | 'armour' | 'giant')[]; /** Too large for a room. */ out?: boolean }
+export const FOES: Foe[] = [
+  { id: 'guard', name: 'the grey guard', is: ['armour'] }, { id: 'shadow', name: 'the long shadow', is: ['spirit'] }, { id: 'wolf', name: 'the grey wolf', is: ['beast'] }, { id: 'giant', name: 'the stone giant', is: ['giant'], out: true }, { id: 'spider', name: 'the night spider', is: ['beast'] }, { id: 'knight', name: 'the empty knight', is: ['armour', 'spirit'] },
+  { id: 'bear', name: 'the old bear', is: ['beast'], out: true }, { id: 'ghost', name: 'the pale ghost', is: ['undead', 'spirit'] }, { id: 'bones', name: 'the bone watchman', is: ['undead'] }, { id: 'dragon', name: 'the small dragon', is: ['beast'] }, { id: 'paper', name: 'the paper thief', is: ['spirit'] },
+];
+export const GOLDS: Record<string, string> = { lantern: 'the gold lantern', key: 'the gold key', bell: 'the gold bell', medal: 'the gold medal', eye: 'the gold eye', book: 'the gold book', cup: 'the gold cup', lock: 'the gold lock', lute: 'the gold lute', moon: 'the gold moon', leaf: 'the gold leaf', fish: 'the gold fish', heart: 'the gold heart', egg: 'the gold egg', sun: 'the gold sun', hourglass: 'the gold hourglass', horn: 'the gold horn', bird: 'the gold bird', compass: 'the gold compass', mask: 'the gold mask', crown: 'the gold crown', mirror: 'the gold mirror', door: 'the gold door' };
+
+/** What is wrong in a scene. "is" helps to choose the ways, for example "hurt". "after" says after which marks this trouble fits well. "not" are creatures that do not fit. */
+export interface Trouble { id: string; title: string; is: string[]; after: Mark[]; not?: string[]; texts: string[]; /** Things with these qualities lie here more often. */ likes: Quality[] }
+export const TROUBLES: Trouble[] = [
+  { id: 'watch', title: 'The one who guards', is: [], after: ['noise', 'calm'], likes: ['cloth', 'loud'], texts: ['{F} stands in front of {G} and looks at you. It does not move, and it does not blink.', 'In the middle shines {G}, and beside it stands {F}. It has waited a hundred years for somebody to come.'] },
+  { id: 'hurt', title: 'The one in pain', is: ['hurt'], after: ['friend', 'noise'], not: ['paper'], likes: ['herb', 'water', 'cloth'], texts: ['{F} lies beside {G} and is badly hurt. When you come closer, it shows that it can still fight.', 'You hear a deep, tired sound. {F} holds {G}, and every movement hurts it.'] },
+  { id: 'lost', title: 'The one who forgot', is: ['lost'], after: ['calm', 'secret'], likes: ['music', 'read', 'gift'], texts: ['{F} walks in circles around {G}. “Who am I?” it asks. “I knew it, before the colours went away.”', '{F} does not attack you. It holds {G} very tightly, because this is the last thing that it remembers.'] },
+  { id: 'eat', title: 'The one who drinks light', is: [], after: ['secret', 'unseen'], likes: ['fire', 'light', 'strange'], texts: ['{F} sits over {G} and drinks its light. With every breath, {G} becomes darker.', 'Something is wrong with {G}. It still shines, but {F} drinks from the light as if it were water.'] },
+  { id: 'people', title: 'The one whom everybody fears', is: ['people'], after: ['friend', 'noise'], likes: ['banner', 'wide', 'music'], texts: ['Three people hide in a corner. {F} stands between them and {G}, and it comes closer to them step by step.', 'A child holds {G} with both hands and cannot run any more. {F} is only a few steps away.'] },
+  { id: 'run', title: 'The one who runs away', is: [], after: ['noise', 'unseen'], not: ['giant'], likes: ['bow', 'cord', 'small'], texts: ['{F} has taken {G}, and it runs towards {A}. In a moment, it will be gone.', '“Stop it!” somebody calls. {F} jumps past you with {G}, and it is very fast.'] },
+  { id: 'riddle', title: 'The one who asks', is: ['lost'], after: ['secret', 'debt'], likes: ['read', 'glass', 'mark'], texts: ['{G} floats inside a circle of old signs. “Only those who understand may take it,” says {F}.', '{F} looks at you for a long time. “Everybody wants {G},” it says. “But what do you want?”'] },
+  { id: 'trade', title: 'The one who trades', is: ['lost'], after: ['debt', 'calm'], likes: ['gift', 'dark', 'food'], texts: ['{F} puts {G} down in front of you. “It is yours,” it says, “if you give me something in return.”', '“I know you,” says {F}. “You have a good heart, or an empty purse. Do you want {G}?”'] },
+  { id: 'sleep', title: 'The one who sleeps', is: [], after: ['unseen', 'calm'], likes: ['cloth', 'cord', 'dark'], texts: ['{F} sleeps, and it holds {G} in its arms. Its breath is cold, and one of its eyes is not quite closed.', 'It is very quiet. {F} sleeps beside {G}, and there are many dry leaves on the ground.'] },
+  { id: 'fall', title: 'The ground that breaks', is: [], after: ['noise', 'secret'], likes: ['long', 'cord', 'heavy'], texts: ['The ground begins to break. {G} slides slowly towards the dark, and {F} jumps after it.', 'Everything here shakes. {G} hangs on one thin thread, and {F} wants to cut it.'] },
+  { id: 'storm', title: 'The one who brings the fog', is: [], after: ['debt', 'unseen'], likes: ['strange', 'holy', 'light'], texts: ['The fog comes from {F}. It grows out of its shoulders, and soon it will cover {G}.', '{F} breathes out, and the fog becomes thicker. Only {G} still shines through it.'] },
+  { id: 'duel', title: 'The one who wants a fight', is: [], after: ['noise', 'friend'], likes: ['weapon', 'hard', 'long'], texts: ['“At last,” says {F}. “Win against me, and {G} is yours. Nobody has done it before.”', '{F} draws a line on the ground. {G} is on the other side of it, and the meaning is clear.'] },
+  { id: 'beast', title: 'The one with the hungry eyes', is: [], after: ['friend', 'unseen'], likes: ['food', 'living', 'cord'], texts: ['{F} has not eaten for days. It looks at you, then at {G}, and then at you again.', '{G} lies in the nest of {F}. It thinks that {G} is one of its children.'] },
+];
+/** How a scene begins. It depends on what the player did in the scene before. */
+export const OPENERS: Record<Mark | 'ally' | 'start', string[]> = {
+  start: ['You wake up {P}, and the valley has lost its colours. Only gold things still shine.', 'You open your eyes. You are {P}, and every colour is gone. Only gold is left.', 'The crystal stops, and the world is grey. You stand {P}, and something gold shines in front of you.'],
+  noise: ['Everybody has heard you. When you come {P}, somebody is already awake.', 'The noise runs through the whole valley, and it is faster than you. It has already arrived {P}.', 'After that fight, the grey people whisper about you, also {P}.'],
+  unseen: ['Nobody has seen you leave. Without a sound, you come {P}.', 'While they still search for you in the wrong place, you already stand {P}.', 'You take the small paths, and no one follows you. At last, you stand {P}.'],
+  friend: ['{L} walks a part of the way with you. Then it shows you the way {P}, and it waves.', 'You are not alone any more. People tell each other what you did, and somebody leads you {P}.', '“Go there,” says {L}. “They need somebody like you.” And so you come {P}.'],
+  secret: ['What you learned there was also a map. It leads you {P}.', 'You think about the old signs all the way, until you stand {P}.', 'One word that you found was the name of a place. Now you are {P}.'],
+  debt: ['Your shadow is a little longer than before. It walks in front of you, and it brings you {P}.', 'A voice that only you can hear counts your steps. After the last one, you are {P}.', '“This way,” says the dark. You owe it something, and so you go {P}.'],
+  calm: ['You walk without hurry, and the fog makes room for you. In the evening, you are {P}.', 'You count your breaths, and not your steps. After a thousand breaths, you are {P}.', 'The way is long, but you are not tired. You come {P}.'],
+  ally: ['Suddenly you hear steps behind you. {L} has followed you, and it brings you {T}.', '{L} has not forgotten you. It lays {T} in front of your feet, and then it goes home.'],
+};

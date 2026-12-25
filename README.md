@@ -10,7 +10,7 @@ The repository started as a copy of [character-sheet-manager-5e](https://github.
 
 - **The door** opens the tavern.
 - **The barkeep** makes a new character with you, in one of three ways:
-  - **Let’s play a game...** is a story about a valley that has lost its colours. It has 44 scenes on four roads, and one trip has ten or eleven of them. In every grey picture, one thing is gold. The answers lead to one of the 12 classes and 40 subclasses, and to a race, a background and an alignment.
+  - **Let’s play a game...** is a story about a valley that has lost its colours. The barkeep rolls crystal dice, and the crystal opens into the grey world. There are no buttons for the answers. The player picks up a thing in the picture and uses it on the gold thing, on a creature, on a place far away or on themselves. The app puts every scene together from its parts, so no two games are the same. The result is one of the 12 classes and 40 subclasses, with a race, a background and an alignment.
   - **Let me tell you a story...** guides you through every step. You choose the race, the class, the ability scores, the background and the equipment.
   - **Take a guess...** builds a character from a few hints.
 - **The tavern is one picture.** You press the things in it. Hanging signs in the style of the decor show the way to other places. When you point at a person or a thing, light appears behind it, together with its name. On a phone you move the picture with your finger or with two arrow buttons. On the first visit, a gold arrow shows the way.
@@ -80,7 +80,8 @@ These commands check and build the app:
 | --- | --- |
 | `src/tavern` | The new app: the pages, the 5th edition basics, the saving and the colours |
 | `src/tavern/rules` | The rules: races, classes, levels, feats, spells, backgrounds and equipment. `howto.ts` has the rules for playing, and `work.ts` works out the numbers |
-| `src/tavern/game` | The adventure: `story.ts` has all scenes as simple text, and `play.ts` follows the answers |
+| `src/tavern/game` | The adventure. `intent.ts` has the intentions and their points, `things.ts` the things and their qualities, `ways.ts` what a player can do with a quality, `world.ts` the places, creatures and troubles, and `end.ts` the last three scenes. All of them are simple text. `play.ts` puts the scenes together |
+| `src/tavern/keepers.ts` | How the ten barkeepers talk, ask and chat |
 | `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |

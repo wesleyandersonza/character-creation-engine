@@ -86,7 +86,7 @@ flowchart TD
 | Cellar | `cellar`, `cellar/<wall>`, `cellar/hero/<character>` | The wall of fallen heroes and the wall of legends, with ten frames each in the picture and a list of all | |
 | Plan of all floors | `stairs` | A picture of each floor | |
 | At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
-| Let's play a game | `new/game/1` to `new/game/result` | 44 scenes on four roads, with replies of the barkeep, grey pictures with one gold thing, and a result with class, subclass, race, background and alignment | |
+| Let's play a game | `new/game/1` to `new/game/result` | Seven scenes that the app puts together, and then the lake (race), the door (background) and the Grey King (subclass). The player uses things on targets in the picture, and the barkeep looks on from a portrait | |
 | Let me tell you a story | `new/story/race` | A plain page with every choice, for all levels, with spells and feats | |
 | Take a guess | `new/guess/wishes` | A complete character that fits the hints, from level 1 to 20 | |
 | Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role | |
@@ -123,7 +123,7 @@ Three decisions about campaigns:
 1. **Rules for level 1: ready.**
 2. **Spells: ready.** 361 spells, the 8 class lists, and the step for choosing spells.
 3. **Levels 2 to 20: ready.** Features, subclasses, ability score improvements, feats, the variant human, level up and more than one class. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
-4. **The complete game: ready.** The barkeep also remembers the suggested subclass until the level at which the class chooses one.
+4. **The complete game: ready.** Only the intention behind an action gives points, and never the object. The app chooses each new scene so that it tells the classes apart that still fit. Actions have consequences: noise, friends, debts and lost things change the next scenes. The barkeep also remembers the suggested subclass until the level at which the class chooses one.
 5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
 6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. There is a woodcut for every class, subclass, race and background. The equipment has small pixel pictures.
 7. **The two walls: ready.** The wall of fallen heroes and the wall of legends hang in the cellar.

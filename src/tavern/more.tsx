@@ -31,7 +31,8 @@ export function HelpPage() {
       <p className="lead">This app helps you to make characters for 5th edition games, and to keep them together.</p>
       <Box title="How the tavern works"><ul className="plain-list">
         <li><b>You can press things in the picture.</b> Hanging signs show the way to other places. When you point at a person or a thing, light appears behind it, together with its name. On a phone, choose the “?” to see all names. On a phone, move the picture with your finger or with the arrow buttons.</li>
-        <li><b>The barkeep</b> makes a new character with you. You can choose between a game with questions, a guide with every step, and a guess. Choose a thing on the bar to see what it does.</li>
+        <li><b>The barkeep</b> makes a new character with you. You can choose between a game with crystal dice, a guide with every step, and a guess. Choose a thing on the bar to see what it does.</li>
+        <li><b>The game with the crystal dice</b> has no buttons for the answers. Choose a thing on the ground, and then choose where you use it: on the gold thing, on the creature, on the place that shines far away, or on yourself. The small crystal goes one scene back.</li>
         <li><b>The tables</b> have a chair for each character. Choose a character to open the sheet, to send it to your Game Master, or to change it. The backup characters stand at the bar.</li>
         <li><b>The bookcase</b> on the right has four things on it. The green crystal ball is the codex. The guest book is a list of everybody. The hourglass takes back your last changes, and the clockwork opens the settings.</li>
         <li><b>The stairs</b> on the left go up, and the stairs on the right go down. Each campaign has its own floor. Characters without a campaign sit on the ground floor.</li>
