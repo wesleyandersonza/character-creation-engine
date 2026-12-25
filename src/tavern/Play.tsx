@@ -5,6 +5,7 @@ import { Btn, Fold, say, Stepper, Toggle } from '../ui/controls';
 import { x, xStat } from '../ui/explain';
 import { drawWindow, icon, iconFor, WH, WW } from './art/icons';
 import { getClass } from './basics';
+import { Cut, cutOf } from './Cut';
 import { lineOf } from './names';
 import { getThing, itemKey, itemName } from './rules/gear';
 import { attack, attacksOf, calm, cast, costOf, damage, heal, hpNow, left, longRest, nextTurn, shortRest, slotsOf, spend, takeSlot, type Fight, type Slot } from './rules/fight';
@@ -70,7 +71,7 @@ function UseCard({ u, f, put }: { u: Use; f: Fight; put: (f: Fight, text?: strin
 }
 function Powers({ h, w }: { h: Hero; w: Work }) {
   const { f, put } = useFight(h, w), uses = usesOf(h, w);
-  return <>{uses.length > 0 && <><h2>Powers with a limit</h2><div className="uses">{uses.map((u) => <UseCard key={u.id} u={u} f={f} put={put} />)}</div></>}<h2>Everything that {h.name} can do</h2>{w.sources.map((s) => <Fold key={s.step + s.name} title={<b>{s.name}</b>}><Features list={s.features} /></Fold>)}</>;
+  return <>{uses.length > 0 && <><h2>Powers with a limit</h2><div className="uses">{uses.map((u) => <UseCard key={u.id} u={u} f={f} put={put} />)}</div></>}<h2>Everything that {h.name} can do</h2>{w.sources.map((s) => <Fold key={s.step + s.name} title={<span className="cut-head">{cutOf(s.name) && <Cut name={cutOf(s.name)!} size="small" />}<b>{s.name}</b></span>}><Features list={s.features} /></Fold>)}</>;
 }
 
 // ---- Spells ----

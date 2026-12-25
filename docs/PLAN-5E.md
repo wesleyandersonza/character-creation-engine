@@ -125,7 +125,7 @@ Three decisions about campaigns:
 3. **Levels 2 to 20: ready.** Features, subclasses, ability score improvements, feats, the variant human, level up and more than one class. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
 4. **The complete game: ready.** The barkeep also remembers the suggested subclass until the level at which the class chooses one.
 5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
-6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are missing.
+6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. There is a woodcut for every class, subclass, race and background. The equipment has small pixel pictures.
 7. **The two walls: ready.** The wall of fallen heroes and the wall of legends hang in the cellar.
 8. **An app for Game Masters:** it opens the PDF or the file of a player and brings the character to the table, with race, class, clothes and face. The PDF already carries everything that it needs. The README describes the form.
 

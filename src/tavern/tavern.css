@@ -158,3 +158,5 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .open-line { padding: .5rem 1rem; } .open-line p { margin: 0; }
 :root:not(.narrow) .rpg.fight { grid-template-columns: 20.5rem minmax(0, 1fr); }
 .table-say .btn.quiet { color: #ffe9bd; }
+.cut.small { width: 3rem; height: 3rem; } .cut-head { display: flex; align-items: center; gap: .6rem; } .signs { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .5rem 0; } .signs .cut { width: 5rem; height: 5rem; }
+.entry.with-cut { grid-template-columns: auto minmax(0, 1fr); column-gap: .8rem; } .entry.with-cut > .cut { grid-area: 1 / 1 / span 3 / 2; align-self: center; } .entry.with-cut > :not(.cut) { grid-column: 2; } .micro .entry.with-cut { grid-template-columns: minmax(0, 1fr); } .micro .entry.with-cut > * { grid-area: auto; }

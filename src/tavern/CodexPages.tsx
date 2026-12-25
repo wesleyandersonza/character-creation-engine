@@ -13,7 +13,7 @@ export function PonderBox({ start = '' }: { start?: string }) {
   const [q, setQ] = useState(start), ok = !!q.trim(); useEffect(() => setQ(start), [start]);
   return <form className="ponder" role="search" onSubmit={(e) => { e.preventDefault(); if (ok) go(`codex/ponder/${encodeURIComponent(q.trim().slice(0, 200))}`); }}><Field label="Ask a question, or write a word" value={q} set={setQ} /><Btn look="main" type="submit" glyph="spells" disabled={!ok}>Ponder</Btn></form>;
 }
-const Row = ({ e, note, text }: { e: Entry; note?: string; text?: string }) => <li><button type="button" className="entry" onClick={() => to(e)}><b>{e.name}</b><span>{text ?? e.line}</span>{note && <small>{note}</small>}</button></li>;
+const Row = ({ e, note, text }: { e: Entry; note?: string; text?: string }) => <li><button type="button" className={`entry ${e.cut ? 'with-cut' : ''}`} onClick={() => to(e)}>{e.cut && <Cut name={e.cut} size="small" />}<b>{e.name}</b><span>{text ?? e.line}</span>{note && <small>{note}</small>}</button></li>;
 
 export function CodexHome() {
   // The board appears after the view has arrived inside the ball.

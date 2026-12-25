@@ -4,6 +4,7 @@ import { go } from '../app/route';
 import { Btn, Field, Foot, Pick, say, Stepper } from '../ui/controls';
 import { x } from '../ui/explain';
 import { getClass, guess, NAMES, getRace, getSub, subFor, type Wish } from './basics';
+import { Cut } from './Cut';
 import { Box, CampaignSelect, ClassSelect, floorName, lineOf, RaceSelect, SubSelect, titleOf } from './bits';
 import { isOver, LENGTH, result, walk, type Result } from './game/play';
 import { getBackground } from './rules/backgrounds';
@@ -79,6 +80,7 @@ function Ending({ d, r, reply, who, back }: { d: Draft; r: Result; reply: string
     <section className="talk tale">
       <h1>The colours come back</h1>
       <p className="speech"><b>{who}</b>“{reply} And then you took the gold crown, and all the colours flew back into the valley. Now I know who you are. You are {article(c.name.toLowerCase())}!”</p>
+      <div className="signs" aria-hidden="true">{[cls, ...(sub ? [`sub-${sub.id}`] : []), r.race, `bg-${r.background}`].map((n) => <Cut key={n} name={n} />)}</div>
       <dl className="facts wide"><div><dt>Class</dt><dd>{c.name}</dd></div>{sub && <div><dt>{early ? `Subclass, from level ${c.subAt}` : 'Subclass'}</dt><dd>{sub.name}</dd></div>}<div><dt>Race</dt><dd>{getRace(r.race)!.name}</dd></div><div><dt>Background</dt><dd>{getBackground(r.background)!.name}</dd></div><div><dt>Alignment</dt><dd>{ALIGNMENTS.find((a) => a.id === r.align)!.name}</dd></div></dl>
       <h2 {...x('class')}>Classes that fit your story</h2><p>The first class fits best. You can also choose one of the others.</p>
       <div className="picks">{[r.cls, ...r.others].map((id) => <ClassCard key={id} id={id} on={cls === id} pick={() => setCls(id)} />)}</div>

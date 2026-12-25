@@ -85,7 +85,7 @@ These commands check and build the app:
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |
 | `src/tavern/art` | The pixel art. The code draws every picture, so there are no picture files |
-| `src/tavern/icons` | The woodcuts of the classes and races. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
+| `src/tavern/icons` | The woodcuts of the classes, subclasses, races and backgrounds. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |
 | `docs/PLAN-5E.md` | The comparison, the plan, and the list of files from the first app that no page uses any more |

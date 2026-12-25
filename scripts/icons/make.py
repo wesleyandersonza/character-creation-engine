@@ -2,11 +2,12 @@
 import sys, os
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-import classes, races, wizard
+import classes, lives, races, subs, subs2, wizard
+PARTS = [classes, races, subs, subs2, lives]
 OUT = os.path.join(os.path.dirname(__file__), '../../src/tavern/icons')
 def one(n):
     if n == 'wizard': wizard.draw(f'{OUT}/wizard.png')
-    else: {**classes.ALL, **races.ALL}[n]().save(f'{OUT}/{n}.png')
+    else: {k: f for m in PARTS for k, f in m.ALL.items()}[n]().save(f'{OUT}/{n}.png')
     # Sixteen steps between empty and ink keep the file small.
     a = Image.open(f'{OUT}/{n}.png').resize((256, 256), Image.LANCZOS).getchannel('A').point(lambda v: round(v / 17)); p = Image.new('P', a.size); p.frombytes(a.tobytes()); p.putpalette([58, 40, 22] * 16)
     p.save(f'{OUT}/{n}.png', transparency=bytes(i * 17 for i in range(16)), bits=4, optimize=True)
@@ -21,6 +22,6 @@ def app_icons():
     data = base64.b64encode(open(f'{OUT}/../../../public/icon-192.png', 'rb').read()).decode()
     open(f'{OUT}/../../../public/icon.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><image href="data:image/png;base64,{data}" width="192" height="192"/></svg>\n')
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or ['wizard', *classes.ALL, *races.ALL]
+    os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or ['wizard', *(k for m in PARTS for k in m.ALL)]
     with ProcessPoolExecutor() as ex: print(*ex.map(one, names))
     if len(sys.argv) == 1: app_icons()

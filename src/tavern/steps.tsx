@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, ALIGNMENTS, nameOf, type Build, type Feature, type Item } from './rules/model';
 import { CLASSES, EASE, getClass, getRace, RACE_LIST, WAYS } from './basics';
-import { Box, MoreClasses, SubSelect } from './bits';
+import { Box, MoreClasses, SubCards } from './bits';
 import { Cut } from './Cut';
 import { MagicFacts, SpellChoice } from './SpellBook';
 import { BACKGROUNDS, getBackground, IDEAS } from './rules/backgrounds';
@@ -54,7 +54,7 @@ export const weaponText = (s: Iterable<string>) => { const l = [...s]; return l.
 function ClassStep({ b, set }: Props) {
   const c = CLASS_RULES[b.cls], info = getClass(b.cls), w = work(b), mine = w.sources.filter((q) => q.step === 'class');
   return <><Box title="What do you do best?" k="class"><div className="picks">{CLASSES.map((q) => <ClassCard key={q.id} id={q.id} on={b.cls === q.id} pick={() => set({ cls: q.id })} />)}</div></Box>
-    <Box title="Level and subclass" k="level"><Stepper label="Level" k="level" value={b.level} set={(level) => set({ level })} min={1} max={20 - totalOf({ ...b, level: 0 })} by={[1, 5]} /><SubSelect cls={b.cls} level={b.level} value={b.sub} set={(s) => set({ sub: s })} /></Box>{b.cls && <MoreClasses b={b} set={set} />}
+    <Box title="Level and subclass" k="level"><Stepper label="Level" k="level" value={b.level} set={(level) => set({ level })} min={1} max={20 - totalOf({ ...b, level: 0 })} by={[1, 5]} /><SubCards cls={b.cls} level={b.level} value={b.sub} wish={'wish' in b ? String(b.wish) : ''} set={(s) => set({ sub: s })} /></Box>{b.cls && <MoreClasses b={b} set={set} />}
     {c && info && <Box title={info.name}><Facts list={[['Hit Die', `d${info.die}`], ['Good saving throws', c.saves.map((a) => ABILITY_NAMES[a]).join(', ')], ['Armour', armorText(c.armor)], ['Weapons', weaponText(c.weapons)], ['Most useful scores', c.best.slice(0, 2).map((a) => ABILITY_NAMES[a]).join(', ')]]} /><Choices b={b} set={set} list={w.choices.filter((q) => q.step === 'class')} />{w.table.length > 0 && <Facts list={w.table} />}{mine.map((q) => <section key={q.name}><h3>{q.name}</h3><Features list={q.features} /></section>)}</Box>}</>;
 }
 
@@ -80,7 +80,7 @@ function ScoresStep({ b, set }: Props) {
 
 function BackgroundStep({ b, set }: Props) {
   const g = getBackground(b.background), w = work(b), idea = (k: keyof typeof IDEAS) => { const l = IDEAS[k].filter((t) => t !== b[k]); set({ [k]: l[Math.floor(Math.random() * l.length)] }); };
-  return <><Box title="What did you do before the adventures?" k="background"><div className="picks">{BACKGROUNDS.map((q) => <button key={q.id} type="button" className="pick" aria-pressed={b.background === q.id} onClick={() => set({ background: q.id })}><b>{q.name}</b><span>{q.line}</span></button>)}</div></Box>
+  return <><Box title="What did you do before the adventures?" k="background"><div className="picks">{BACKGROUNDS.map((q) => <button key={q.id} type="button" className="pick" aria-pressed={b.background === q.id} onClick={() => set({ background: q.id })}><Cut name={`bg-${q.id}`} /><b>{q.name}</b><span>{q.line}</span></button>)}</div></Box>
     {g && <Box title={g.name}>{g.id !== 'custom' && <Facts list={[['Skills', g.skills.map(namesOfSkill).join(', ')], ['Tools', g.tools.map(toolName).join(', ')]]} />}<Choices b={b} set={set} list={w.choices.filter((c) => c.step === 'background')} /><h3>Feature</h3><Features list={[g.feature]} />{g.variants && <p className="soft">{g.variants}</p>}</Box>}
     <Box title="Personality" k="personality"><p>You can write a sentence for each part, take an idea, or leave it empty.</p>{([['traits', 'Personality trait', 'Something small that other people notice about you.'], ['ideal', 'Ideal', 'What do you believe in?'], ['bond', 'Bond', 'Which person, place or thing is important to you?'], ['flaw', 'Flaw', 'What is your weak point?']] as const).map(([k, name, hint]) => <div key={k} className="idea"><Field label={name} hint={hint} value={b[k]} set={(v) => set({ [k]: v })} /><Btn glyph="dice" onClick={() => idea(k)} aria-label={`Give me an idea: ${name}`}>Give me an idea</Btn></div>)}</Box>
     <Box title="Alignment" k="alignment"><div className="picks">{ALIGNMENTS.map((a) => <button key={a.id} type="button" className="pick" aria-pressed={b.align === a.id} onClick={() => set({ align: b.align === a.id ? '' : a.id })}><b>{a.name}</b><span>{a.text}</span></button>)}</div></Box></>;
