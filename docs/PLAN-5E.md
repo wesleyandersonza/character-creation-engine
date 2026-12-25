@@ -28,7 +28,7 @@ The app is for players only. It makes characters, keeps them together and shows 
 | The races, classes, backgrounds and spells of Azeroth | **Leave out** | The 5th edition rules replace them. |
 | The camp in the snow, and the borders and icons of the classes | **Leave out** | The tavern and the new icons replace them. |
 
-"Leave out" means that no page uses the function any more. The files are still in the repository. Section 5 lists them.
+"Leave out" means that no page uses the function any more. The files are still in the repository. Section 6 lists them.
 
 ## 2. What 5th edition needs
 
@@ -83,12 +83,13 @@ flowchart TD
 | Staircase | `stairs` | Start, rename and close campaigns. Each floor shows its table | |
 | At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
 | Let's play a game | `new/game/1` | Questions, replies and a suggestion for the class | Three sample questions stand for the complete adventure. A suggestion for the subclass is missing. |
-| Let me tell you a story | `new/story/race` | Race, class, level and subclass, with a woodcut for each race and class | Ability scores, background, equipment and spells |
-| Take a guess | `new/guess/wishes` | Random race, class, subclass and name that fit the hints | The rest of the character |
+| Let me tell you a story | `new/story/race` | Race, class, level, subclass, ability scores, background, personality, alignment and equipment | Spells |
+| Take a guess | `new/guess/wishes` | A complete character of level 1 that fits the hints | Spells |
 | Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role. The character stands at the bar and changes with every choice | |
 | New character at the bar | `floor/<campaign>/arrive/<character>` | Rest, and walk to a chair, or adventure, and leave through the door | |
 | Close view | `floor/<campaign>/hero/<character>` | Change, move, copy, save and remove | |
-| Character sheet | `sheet/<character>/<part>` | The character walks through the world. Level, Hit Die, page numbers and notes | All other numbers |
+| Change choices | `edit/<character>/<step>` | The same steps for a character that already exists | Spells |
+| Character sheet | `sheet/<character>/<part>` | The character walks through the world. All numbers of level 1, features, equipment, coins, personality and notes | Spells, and the features of higher levels |
 
 Three decisions about campaigns:
 
@@ -96,9 +97,20 @@ Three decisions about campaigns:
 - A character belongs to one campaign at a time, as a main character or as a backup character. A copy can join another campaign.
 - When a floor closes, its characters move to the ground floor. They are never removed with the campaign.
 
-## 4. The order of the next stages
+## 4. How the app handles unclear rules
 
-1. **Rules for level 1:** races, classes, ability scores, backgrounds and starting equipment, with the numbers of the sheet.
+| Topic | What the app does |
+| --- | --- |
+| A background gives a skill or tool that the character already has | The player chooses another one, as the PHB says on page 125 |
+| Characters above level 1 | Hit points use the average of the Hit Die. The features of higher levels are still missing, and the sheet says so |
+| The barkeep fills open choices | It uses the standard numbers and a background that fits the class. It never changes a choice of the player |
+| Starting gold | The player takes the average or rolls. Class and background equipment is then left out, as the PHB says on page 143 |
+| Effects that depend on the situation, such as rage or Sneak Attack | The sheet explains them, but does not add them to the numbers |
+| Your own background | The player chooses two skills, and two tools or languages. The feature and the equipment are agreed with the Game Master |
+
+## 5. The order of the next stages
+
+1. **Rules for level 1: ready.** Races, classes, ability scores, backgrounds and starting equipment, with the numbers of the sheet. The variant human waits for stage 3, because it needs a feat.
 2. **Spells:** the 42 missing spells, the 8 class lists and the step for choosing spells.
 3. **Levels 2 to 20:** features, subclasses, ability score improvements, feats, multiclassing and level up.
 4. **The complete game:** scenes, choices and replies that lead to a class and a subclass.
@@ -106,13 +118,14 @@ Three decisions about campaigns:
 6. **Style:** the woodcuts of the classes and races, the tavern in pixel art, the scenes and the walking picture are ready. Woodcuts for the 40 subclasses, the backgrounds and the equipment are still missing, and also a picture for each scene of the game.
 7. **Much later:** the wall of fallen heroes and the wall of legends.
 
-## 5. Files that no page uses any more
+## 6. Files that no page uses any more
 
 These files stay until the owner of the project decides about them.
 
 | Files | What they are | Suggestion |
 | --- | --- | --- |
-| `src/rules/engine.ts`, `types.ts`, `helpers.ts`, `skills.ts`, `equipment.ts`, `todo.ts`, `quick.ts` and `spells/`, with `data/srd` | Rules that also fit 5th edition | Use them in stages 1 to 3 |
+| `src/rules/skills.ts` and `equipment.ts` | Skills, weapons and armour | The new app uses them |
+| `src/rules/engine.ts`, `types.ts`, `helpers.ts`, `todo.ts`, `quick.ts` and `spells/`, with `data/srd` | Rules that also fit 5th edition | Use them in stages 2 and 3 |
 | `src/pdf`, `src/screens/Share.tsx`, `src/screens/ImportLink.tsx`, `src/screens/Pdf.tsx` | PDF and links | Use them in stage 5 |
 | `src/theme/woodcut.ts`, `src/theme/draw.ts`, `src/ui/pixel.ts` | Tools for drawing | Use them in stage 6 |
 | `src/App.tsx`, the other files in `src/screens`, `src/app/store.ts`, `src/app/files.ts`, `src/ui/kit.tsx`, `src/ui/frame.tsx`, `src/fonts.css` | The pages of the first app | Remove them after stage 5 |

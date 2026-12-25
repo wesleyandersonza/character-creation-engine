@@ -2,10 +2,13 @@
 import { useState, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { Btn, Field, Foot, Glyph, Pick, say, Stepper } from '../ui/controls';
-import { CLASSES, EASE, getClass, guess, NAMES, RACE_LIST, recommend, SAMPLE, subFor, WAYS, type Wish } from './basics';
-import { Box, CampaignSelect, ClassSelect, floorName, Later, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
+import { getClass, guess, NAMES, recommend, SAMPLE, subFor, type Wish } from './basics';
+import { Box, CampaignSelect, ClassSelect, floorName, lineOf, RaceSelect, SubSelect, titleOf, Token } from './bits';
 import { Cut } from './Cut';
+import { EMPTY } from './rules/model';
+import { fillOpen, kitOf, kitTodo, work } from './rules/work';
 import { act } from './Scene';
+import { ClassCard, Glance, StepBody, STEPS, stepsFor, type StepId } from './steps';
 import { addHero, floorOf, getState, GROUND, newDraft, setDraft, useTavern, type Draft, type Hero, type Way } from './store';
 
 const WAY: Record<Way, { name: string; line: string; first: string; again: string }> = {
@@ -63,32 +66,23 @@ function Game({ d, step }: { d: Draft; step: string }) {
     </>
   );
 }
-const ClassCard = ({ id, on, pick }: { id: string; on: boolean; pick: () => void }) => { const c = getClass(id)!; return <button type="button" className="pick" aria-pressed={on} onClick={pick}><Cut name={id} /><b>{c.name}</b><span>{c.line}</span><span className="tag">{WAYS[c.way]}</span><span className="tag">{EASE[c.ease]}</span></button>; };
 
 // ---- 2. "Let me tell you a story" ----
-const STEPS = [{ id: 'race', name: 'Race' }, { id: 'class', name: 'Class' }, { id: 'scores', name: 'Ability scores' }, { id: 'background', name: 'Background' }, { id: 'equipment', name: 'Equipment' }, { id: 'spells', name: 'Spells' }, { id: 'finish', name: 'Finish' }];
-const COMING: Record<string, { title: string; list: string[] }> = {
-  scores: { title: 'Ability scores', list: ['Place the standard numbers, use points, or roll dice.', 'See how the race changes each number.', 'Get a suggestion that fits the class.'] },
-  background: { title: 'Background', list: ['Choose one of the 13 backgrounds of the book, or make your own.', 'Choose skills, languages and alignment.', 'Write about personality, ideals, bonds and flaws.'] },
-  equipment: { title: 'Equipment', list: ['Choose the starting equipment of the class and the background.', 'Or start with gold and buy the equipment.'] },
-  spells: { title: 'Spells', list: ['Choose cantrips and spells from the list of the class.', 'This step will appear only for classes with magic.'] },
-};
-function Story({ d, step }: { d: Draft; step: string }) {
-  const at = Math.max(0, STEPS.findIndex((s) => s.id === step)), s = STEPS[at], next = STEPS[at + 1], before = STEPS[at - 1], later = COMING[s.id];
+/** The steps. The other two ways also use them, for a person who wants to change something at the end. */
+function Story({ d, step }: { d: Draft; step: StepId }) {
+  const list = stepsFor(d), at = Math.max(0, list.findIndex((s) => s.id === step)), s = list[at], next = list[at + 1], before = list[at - 1], story = d.way === 'story', to = (id: string) => go(`new/${d.way}/${id}`);
   const missing = (s.id === 'race' && !d.race) || (s.id === 'class' && !d.cls);
   return (
     <>
-      <h1>{WAY.story.name}</h1>
-      <p className="step-count">Step {at + 1} of {STEPS.length}: <b>{s.name}</b></p>
-      <nav className="steps" aria-label="Steps">{STEPS.map((t) => <button key={t.id} type="button" className="btn toggle" aria-current={t.id === s.id ? 'step' : undefined} onClick={() => go(`new/story/${t.id}`)}>{t.name}</button>)}</nav>
-      {s.id === 'race' && <Box title="Which people do you come from?" k="race"><div className="picks">{RACE_LIST.map((r) => <button key={r.id} type="button" className="pick" aria-pressed={d.race === r.id} onClick={() => change(d, { race: r.id })}><Cut name={r.id} /><b>{r.name}</b><span>{r.line}</span></button>)}</div></Box>}
-      {s.id === 'class' && <><Box title="What do you do best?" k="class"><div className="picks">{CLASSES.map((c) => <ClassCard key={c.id} id={c.id} on={d.cls === c.id} pick={() => change(d, { cls: c.id })} />)}</div></Box>
-        <Box title="Level and subclass" k="level"><Stepper label="Level" k="level" value={d.level} set={(level) => change(d, { level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={d.cls} level={d.level} value={d.sub} set={(sub) => change(d, { sub })} /></Box></>}
-      {later && <Box title={later.title} k={s.id}><Later><p>Here you will be able to:</p><ul>{later.list.map((l) => <li key={l}>{l}</li>)}</ul></Later></Box>}
-      <Foot>{before ? <Btn onClick={() => go(`new/story/${before.id}`)}>Back: {before.name}</Btn> : cancel(d)}<Btn look="main" disabled={missing} onClick={() => go(`new/story/${next.id}`)}>{missing ? `Choose a ${s.id} first` : `Next: ${next.name}`}</Btn></Foot>
+      <h1>{WAY[d.way].name}</h1>
+      <p className="step-count">Step {at + 1} of {list.length + 1}: <b>{s.name}</b></p>
+      <StepNav list={[...list, { id: 'finish', name: 'Finish' }]} now={s.id} to={to} />
+      <StepBody id={s.id} b={d} set={(part) => change(d, part)} />
+      {story ? <Foot>{before ? <Btn onClick={() => to(before.id)}>Back: {before.name}</Btn> : cancel(d)}<Btn look="main" disabled={missing} onClick={() => to(next?.id ?? 'finish')}>{missing ? `Choose a ${s.id} first` : `Next: ${next?.name ?? 'Finish'}`}</Btn></Foot> : <Foot><Btn look="main" onClick={() => to('finish')}>Done</Btn></Foot>}
     </>
   );
 }
+export const StepNav = ({ list, now, to }: { list: readonly { id: string; name: string }[]; now: string; to: (id: string) => void }) => <nav className="steps" aria-label="Steps">{list.map((t) => <button key={t.id} type="button" className="btn toggle" aria-current={t.id === now ? 'step' : undefined} onClick={() => to(t.id)}>{t.name}</button>)}</nav>;
 
 // ---- 3. "Take a guess" ----
 function Guess({ d }: { d: Draft }) {
@@ -100,7 +94,7 @@ function Guess({ d }: { d: Draft }) {
       <Box title="Your hints"><Pick label="How do you want to solve a fight?" value={w.way} set={(way) => setW({ ...w, way })} options={[{ value: 'any', label: 'Surprise me' }, { value: 'weapons', label: 'With weapons' }, { value: 'magic', label: 'With magic' }, { value: 'both', label: 'With both' }]} />
         <Pick label="How many choices do you want to have while you play?" value={w.ease} set={(ease) => setW({ ...w, ease })} options={[{ value: 'any', label: 'Surprise me' }, { value: 'easy', label: 'As few as possible' }]} />
         <Stepper label="Level" k="level" value={w.level} set={(level) => setW({ ...w, level })} min={1} max={20} by={[1, 5]} /></Box>
-      <Foot>{cancel(d)}<Btn look="main" glyph="dice" onClick={() => { change(d, guess(w)); go('new/guess/finish'); }}>Take a guess</Btn></Foot>
+      <Foot>{cancel(d)}<Btn look="main" glyph="dice" onClick={() => { setDraft(fillOpen({ ...d, ...EMPTY, ...guess(w) }) as Draft); go('new/guess/finish'); }}>Take a guess</Btn></Foot>
     </>
   );
 }
@@ -109,13 +103,17 @@ function Guess({ d }: { d: Draft }) {
 function Finish({ d }: { d: Draft }) {
   const ready = !!(d.race && d.cls && d.name.trim());
   const make = () => { const h = addHero(d); setDraft(null); go(`floor/${floorOf(getState(), h)}/arrive/${h.id}`, true); };
-  const back = { game: 'new/game/result', story: 'new/story/spells', guess: 'new/guess/wishes' }[d.way];
+  const back = { game: 'new/game/result', story: `new/story/${stepsFor(d).at(-1)!.id}`, guess: 'new/guess/wishes' }[d.way], todo = d.race && d.cls ? [...work(d).todo, ...kitTodo(d)] : [], auto = d.way !== 'story';
+  // Outside the story, the barkeep looks after the small choices when the race, the class or the level changes.
+  const main = (part: Partial<Draft>) => { const n = { ...d, ...part, ...(auto && part.cls && d.method === 'array' ? { base: null } : {}) }; if (auto && n.race && n.cls) setDraft(fillOpen({ ...n, sub: subFor(n.cls, n.sub, n.level) }) as Draft); else change(d, n); };
   return (
     <>
       <h1>Who are you?</h1>
       <p className="lead">Check your character. You can still change everything on this page.</p>
       <Box title="Name"><Field label="Name of the character" value={d.name} set={(name) => change(d, { name: name.slice(0, 80) })} /><Btn glyph="dice" onClick={() => change(d, { name: NAMES.filter((n) => n !== d.name)[Math.floor(Math.random() * (NAMES.length - 1))] })}>Choose a name for me</Btn></Box>
-      <Box title="Race, class and level"><div className="grid two"><RaceSelect value={d.race} set={(race) => change(d, { race })} /><ClassSelect value={d.cls} set={(cls) => change(d, { cls })} /><Stepper label="Level" k="level" value={d.level} set={(level) => change(d, { level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={d.cls} level={d.level} value={d.sub} set={(sub) => change(d, { sub })} /></div></Box>
+      <Box title="Race, class and level"><div className="grid two"><RaceSelect value={d.race} set={(race) => main({ race })} /><ClassSelect value={d.cls} set={(cls) => main({ cls })} /><Stepper label="Level" k="level" value={d.level} set={(level) => main({ level })} min={1} max={20} by={[1, 5]} /><SubSelect cls={d.cls} level={d.level} value={d.sub} set={(sub) => change(d, { sub })} /></div></Box>
+      {d.race && d.cls && <Box title="Your character so far" action={<div className="row tight">{stepsFor(d).filter((t) => t.id !== 'race' && t.id !== 'spells').map((t) => <Btn key={t.id} glyph="edit" onClick={() => go(`new/${d.way}/${t.id}`)}>{t.name}</Btn>)}</div>}><Glance b={{ ...d, ...kitOf(d) }} />
+        {todo.length > 0 ? <div className="note"><div><p><b>Some choices are still open.</b> You can make them now or later.</p><ul className="todo">{todo.map((t) => <li key={t.text}><span>{t.text}</span><Btn onClick={() => go(`new/${d.way}/${t.step}`)} aria-label={`Choose now: ${t.text}`}>Choose now</Btn></li>)}</ul></div><Btn look="main" glyph="dice" onClick={() => { setDraft(fillOpen(d) as Draft); say('The barkeep made the open choices for you.'); }}>Choose the rest for me</Btn></div> : <p className="soft">All choices for level 1 are made, except the spells.</p>}</Box>}
       <Box title="Campaign" k="campaign"><Place d={d} set={(p) => change(d, p)} /></Box>
       <Foot><Btn onClick={() => go(back)}>Back</Btn><Btn look="main" disabled={!ready} onClick={make}>{ready ? 'Make this character' : `Still needed: ${[!d.name.trim() && 'name', !d.race && 'race', !d.cls && 'class'].filter(Boolean).join(', ')}`}</Btn></Foot>
     </>
@@ -132,7 +130,8 @@ export function Make({ way, step = '' }: { way: string; step?: string }) {
   const d = useTavern((s) => s.draft);
   if (!d || d.way !== way) return <Lost to={`floor/${GROUND}/bar`} text="There is no unfinished character here. Talk to the barkeep to start." word="Go to the bar" />;
   if (step === 'finish') return <Finish d={d} />;
-  return way === 'game' ? <Game d={d} step={step} /> : way === 'story' ? <Story d={d} step={step} /> : <Guess d={d} />;
+  const s = STEPS.find((q) => q.id === step)?.id; if (s) return <Story d={d} step={s} />;
+  return way === 'game' ? <Game d={d} step={step} /> : way === 'story' ? <Story d={d} step="race" /> : <Guess d={d} />;
 }
 
 /** The new character stands at the bar, and the player decides what happens next. */

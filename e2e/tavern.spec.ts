@@ -21,11 +21,18 @@ test('a player tells a story, rests, and goes on an adventure', async ({ page })
   await expect(page.getByRole('button', { name: 'Choose a race first' })).toBeDisabled();
   await press(page, /^High elf/); await press(page, 'Next: Class'); await press(page, /^Wizard/); await expect(page.getByText('A wizard chooses a subclass at level 2.')).toBeVisible();
   await press(page, 'Level: 1 more'); await page.getByLabel('Subclass (tradition)').selectOption('School of Evocation');
-  for (const n of ['Ability scores', 'Background', 'Equipment', 'Spells', 'Finish']) await press(page, `Next: ${n}`);
+  await page.getByRole('group', { name: 'Skills of your class' }).getByRole('button', { name: 'Arcana' }).click(); await page.getByRole('group', { name: 'Skills of your class' }).getByRole('button', { name: 'History' }).click();
+  // The standard numbers change places, and the race adds its bonus: 15 + 1.
+  await press(page, 'Next: Ability scores'); await press(page, /^Standard numbers/); await expect(page.getByLabel('Intelligence in total')).toContainText('16'); await page.getByLabel('Number for Strength').selectOption('15'); await expect(page.getByLabel('Intelligence in total')).toContainText('9'); await press(page, 'Best places for a wizard'); await expect(page.getByLabel('Intelligence in total')).toContainText('16');
+  // The sage also gives Arcana and History, so the player chooses two other skills.
+  await press(page, 'Next: Background'); await press(page, /^Sage/); const other = page.getByRole('group', { name: 'Another skill' }); await expect(other).toContainText('Choose 2.'); await other.getByRole('button', { name: /^Nature/ }).click(); await other.getByRole('button', { name: /^Survival/ }).click(); await expect(other.getByRole('button', { name: /^Stealth/ })).toBeDisabled(); await press(page, 'Give me an idea: Flaw'); await expect(page.getByRole('textbox', { name: 'Flaw' })).not.toHaveValue('');
+  await press(page, 'Next: Equipment'); await page.getByRole('group', { name: 'Choice 1' }).getByRole('button', { name: 'Dagger' }).click(); await expect(page.getByRole('listitem').filter({ hasText: /^Spellbook/ })).toBeVisible();
+  await press(page, 'Next: Spells'); await press(page, 'Next: Finish');
   // The unfinished character stays after the page loads again.
   await page.getByLabel('Name of the character').fill('Radagast'); await page.reload(); await expect(page.getByLabel('Name of the character')).toHaveValue('Radagast');
   await press(page, 'Make this character'); await title(page, 'Radagast the Wizard'); await expect(page.getByText('High elf, level 2, School of Evocation')).toBeVisible();
-  await press(page, /^Rest/); await title(page, 'Ground floor'); await press(page, /Radagast the Wizard/); await press(page, /^Adventure/);
+  await press(page, /^Rest/); await title(page, 'Ground floor'); await press(page, /Radagast the Wizard/); await press(page, /^Adventure/); await expect(page.getByText('Some choices are still open:')).toBeVisible();
+  await press(page, 'Choose the rest for me'); await expect(page.getByText('Some choices are still open:')).toHaveCount(0);
   await expect(page).toHaveURL(/#\/sheet\//); await press(page, 'Story'); await page.getByLabel('Notes').fill('Likes birds.'); await press(page, 'Equipment'); await press(page, 'Story'); await expect(page.getByLabel('Notes')).toHaveValue('Likes birds.');
   await press(page, 'Back to the tavern'); await title(page, 'Ground floor');
 });
@@ -36,6 +43,14 @@ test('a player plays the game and gets a class', async ({ page }) => {
   await press(page, 'Back to the bar'); await press(page, 'Go on with the game'); await press(page, /There is a price for power/);
   await title(page, 'The barkeep has an idea'); await expect(page.getByText(/you are a wizard/)).toBeVisible(); await press(page, /^Wizard/); await press(page, 'Go on as a wizard');
   await page.getByLabel('Race', { exact: true }).selectOption('Human'); await press(page, 'Choose a name for me'); await press(page, 'Make this character'); await title(page, /the Wizard$/);
+});
+test('the numbers can be explained, the equipment can change, and saved choices can be changed', async ({ page }) => {
+  await page.goto('/#/floor/ground/bar'); await press(page, /^Take a guess\.\.\./); await press(page, 'Take a guess'); await page.getByLabel('Class', { exact: true }).selectOption('Fighter'); await page.getByLabel('Race', { exact: true }).selectOption('Human'); await expect(page.getByText('All choices for level 1 are made')).toBeVisible();
+  await press(page, 'Equipment'); await press(page, /^Buy everything with gold/); await press(page, /^Take the average: 125 gp/); await press(page, 'Buy: Longsword'); await press(page, 'Armour'); await press(page, 'Buy: Chain mail'); await expect(page.getByText('You have 35 gp left.')).toBeVisible(); await expect(page.getByRole('button', { name: 'Buy: Plate' })).toBeDisabled(); await press(page, 'Done');
+  await page.getByLabel('Name of the character').fill('Ulric'); await press(page, 'Make this character'); await press(page, /^Adventure/);
+  const ac = page.locator('.sheet-nums .num').filter({ hasText: 'Armour Class' }); await expect(ac).toContainText(/1[67]/); await press(page, 'Explain'); await ac.click(); await expect(page.getByRole('dialog', { name: 'Armour Class' })).toContainText('Chain mail'); await press(page, 'Stop explaining');
+  await press(page, 'Equipment'); await press(page, /^In use: Chain mail/); await page.getByLabel('Object from the book').selectOption('Shield'); await press(page, 'Add'); await page.getByLabel('Something else').fill('Old key'); await press(page, 'Add this'); await expect(page.getByRole('listitem').filter({ hasText: 'Old key' })).toBeVisible(); await press(page, 'Numbers'); await expect(ac).toContainText(/1[0-2]/);
+  await press(page, 'Change choices'); await title(page, 'Change Ulric'); await press(page, 'Background'); await press(page, /^Your own background/); await press(page, 'Done: go to the sheet'); await expect(page.getByText(/your own background\. No campaign yet/)).toBeVisible(); await press(page, 'Undo'); await expect(page.getByText(/your own background\. No campaign yet/)).toHaveCount(0);
 });
 test('each campaign has its own floor, with main and backup characters', async ({ page }) => {
   await page.goto('/#/floor/ground'); await press(page, /^Staircase/);
@@ -78,15 +93,17 @@ test.describe('with movement', () => {
 });
 
 const HERO = { id: 'h1', name: 'Radagast', race: 'elf/high', cls: 'wizard', sub: 'necromancy', level: 3, campaign: 'c1', role: 'main', notes: '', made: 1, updated: 1 };
+/** Radagast with all choices. The other characters are from an older version of the app, so their choices are open. */
+const FULL = { ...HERO, id: 'h2', name: 'Bartholomew Underbough', role: 'backup', race: 'half-elf', cls: 'rogue', sub: undefined, level: 1, base: { str: 8, dex: 15, con: 13, int: 12, wis: 10, cha: 14 }, method: 'array', background: 'criminal', align: 'cg', traits: 'I hum.', gear: [{ id: 'leather', n: 1, worn: true }, { id: 'rapier', n: 1 }, { id: 'dagger', n: 2 }, { id: 'chain-mail', n: 1 }, { id: 'own', n: 1, name: 'A very long and old letter from somebody' }], purse: 1523, picks: { 'race.ability': ['dex', 'con'], 'race.skill': ['perception', 'arcana'], 'race.lang': ['Giant'], 'class.skill': ['acrobatics', 'insight', 'sleight', 'persuasion'], 'class.expert': ['stealth', 'thieves-tools'], 'bg.tool': ['dice-set'] } };
 for (const look of [{ name: 'parchment', s: {} }, { name: 'soft dark', s: { tone: 'dark' } }, { name: 'strong contrast', s: { contrast: true } }, { name: 'text at 200%', s: { text: 200, size: 'huge' } }]) {
   test(`every page is accessible and fits: ${look.name}`, async ({ page }) => {
-    test.setTimeout(120_000);
-    await page.addInitScript(({ s, h }) => {
+    test.setTimeout(150_000);
+    await page.addInitScript(({ s, h, full }) => {
       const put = (k: string, v: unknown) => localStorage.setItem(`cce:5e:${k}`, JSON.stringify(v));
-      put('settings', s); put('campaign:c1', { id: 'c1', name: 'The Lost Mine of the Northern Mountains', made: 1 }); put('hero:h1', h); put('hero:h2', { ...h, id: 'h2', name: 'Bartholomew Underbough', role: 'backup' }); put('hero:h3', { ...h, id: 'h3', name: 'Ada', campaign: null });
+      put('settings', s); put('campaign:c1', { id: 'c1', name: 'The Lost Mine of the Northern Mountains', made: 1 }); put('hero:h1', h); put('hero:h2', full); put('hero:h3', { ...h, id: 'h3', name: 'Ada', campaign: null });
       put('draft', { ...h, way: 'story', answers: [] });
-    }, { s: look.s, h: HERO });
-    for (const u of ['', 'floor/ground', 'floor/c1', 'floor/c1/bar', 'floor/c1/hero/h1', 'floor/c1/arrive/h1', 'stairs', 'new/story/race', 'new/story/class', 'new/story/scores', 'new/story/finish', 'sheet/h1', 'sheet/h1/features', 'sheet/h1/story', 'settings', 'help']) { await page.goto(`/#/${u}`); await page.getByRole('heading', { level: 1 }).waitFor(); await check(page, u || 'street'); }
+    }, { s: look.s, h: HERO, full: FULL });
+    for (const u of ['', 'floor/ground', 'floor/c1', 'floor/c1/bar', 'floor/c1/hero/h1', 'floor/c1/arrive/h1', 'stairs', 'new/story/race', 'new/story/class', 'new/story/scores', 'new/story/background', 'new/story/equipment', 'new/story/spells', 'new/story/finish', 'edit/h1/scores', 'sheet/h1', 'sheet/h1/features', 'sheet/h1/spells', 'sheet/h1/equipment', 'sheet/h1/story', 'sheet/h2', 'sheet/h2/equipment', 'settings', 'help']) { await page.goto(`/#/${u}`); await page.getByRole('heading', { level: 1 }).waitFor(); await check(page, u || 'street'); }
     await page.goto('/#/floor/c1/bar'); await press(page, /^Let’s play a game/); await check(page, 'game'); for (let i = 0; i < 3; i++) await page.locator('.answer').first().click(); await check(page, 'result');
     await page.goto('/#/floor/c1/bar'); await press(page, /^Take a guess/); await check(page, 'guess');
   });

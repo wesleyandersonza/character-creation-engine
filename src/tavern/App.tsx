@@ -6,10 +6,11 @@ import { ExplainPanel, InspectLayer, openExplanation, setInspect, setWords, useI
 import { BOOK } from './basics';
 import { floorName } from './bits';
 import { Arrive, Bar, Make } from './make';
-import { Close, saveFile, Sheet } from './hero';
+import { Close, Edit, saveFile, Sheet } from './hero';
 import { HelpPage, SettingsPage } from './more';
 import { Floor, Stairs, Street } from './places';
 import { RoomScene, type Focus } from './Scene';
+import { STEPS } from './steps';
 import { floorOf, GROUND, titleOf, undo, useTavern } from './store';
 import { WORDS } from './words';
 
@@ -25,9 +26,9 @@ export function App() {
   useEffect(() => { const check = () => setMoved(window.scrollY > 140); check(); window.addEventListener('scroll', check, { passive: true }); return () => window.removeEventListener('scroll', check); }, []);
 
   const known = id === GROUND || s.campaigns.some((c) => c.id === id);
-  const hero = s.heroes.find((h) => h.id === (page === 'sheet' ? id : page === 'floor' ? extra : ''));
+  const hero = s.heroes.find((h) => h.id === (page === 'sheet' || page === 'edit' ? id : page === 'floor' ? extra : ''));
   if (page === 'floor' && known) floor = id;
-  if (page === 'sheet' && hero) floor = floorOf(s, hero);
+  if ((page === 'sheet' || page === 'edit') && hero) floor = floorOf(s, hero);
   if (floor !== GROUND && !s.campaigns.some((c) => c.id === floor)) floor = GROUND;
 
   const screen = (): [string, React.ReactNode] | null => {
@@ -38,6 +39,7 @@ export function App() {
       case 'help': return ['Help', <HelpPage />];
       case 'new': return id === 'game' || id === 'story' || id === 'guess' ? ['New character', <Make way={id} step={part} />] : null;
       case 'sheet': return hero ? [titleOf(hero), <Sheet h={hero} part={part} />] : null;
+      case 'edit': return hero ? [`Change ${hero.name}`, <Edit h={hero} step={part} />] : null;
       case 'floor':
         if (!known) return null;
         if (!part) return [floorName(id, s.campaigns), <Floor id={id} />];
@@ -50,7 +52,7 @@ export function App() {
 
   // The picture of the room stays while the person goes from the tables to the bar or to a character. So its view can move there.
   const d = s.draft, focus: Focus | null = page === 'floor' && known ? (!part ? { at: 'floor' } : part === 'bar' ? { at: 'bar' } : hero && (part === 'hero' || part === 'arrive') ? { at: part, id: extra } : null)
-    : page === 'new' && d?.way === id && (id !== 'story' || part === 'finish') ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
+    : page === 'new' && d?.way === id && (part === 'finish' || !STEPS.some((q) => q.id === part)) ? { at: 'draft', h: d.race && d.cls && part === 'finish' ? { id: d.id, race: d.race, cls: d.cls } : null } : null;
 
   useLayoutEffect(() => {
     const root = document.documentElement;
