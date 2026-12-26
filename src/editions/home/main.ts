@@ -2,9 +2,7 @@
 import headUrl from '@fontsource/eb-garamond/files/eb-garamond-latin-600-normal.woff2?url';
 import { stayFresh } from '../../app/update';
 import { drawStreet, SH, SW } from '../../tavern/art/street';
-import placeUrl from '../../tavern/art/pages/place-heartwood.webp?url';
-import dragonUrl from '../../tavern/art/pages/foe-dragon.webp?url';
-import travellerUrl from '../../tavern/art/pages/you.webp?url';
+import tavernUrl from './tavern.webp?url';
 import hatUrl from '../simple/icons/wizard.svg?url';
 import './home.css';
 
@@ -16,7 +14,7 @@ const frame = (id: string, name: string, text: string, picture: string, href?: s
 document.getElementById('root')!.innerHTML = `<main class="choice"><h1>Choose your version</h1>${[
   frame('plain', 'Plain', 'A character sheet in a few minutes.', `<img src="${hatUrl}" alt="">`, './simple/'),
   frame('pixel', 'Pixel', 'A tavern full of characters and stories.', '<canvas></canvas>', './pixel/'),
-  frame('medieval', 'Medieval', 'The same tavern, painted like an old manuscript.', `<img class="land" src="${placeUrl}" alt=""><img class="man" src="${travellerUrl}" alt=""><img class="dragon" src="${dragonUrl}" alt="">`),
+  frame('medieval', 'Medieval', 'The same tavern, painted like an old manuscript.', `<img src="${tavernUrl}" alt="">`),
 ].join('')}</main>`;
 
 /** The front of the tavern. It moves, unless the person does not want movement. Every pixel of the art has the same size on the screen. */

@@ -18,7 +18,9 @@ def cut(p, draw, m):
     return e(p.image()), e(al)
 
 def places(ns):
-    for n in ns or PLACES: save(f'place-{n}', paint(n, 10), size=(1200, 600), q=74)
+    if not ns or 'tavern' in ns:  # the main page has its own folder, and it needs a larger picture
+        global OUT; pages, OUT = OUT, os.path.join(OUT, '../../../editions/home'); save('tavern', paint('tavern', 14), size=(2000, 1000), q=80); OUT = pages
+    for n in [q for q in ns or PLACES if q != 'tavern']: save(f'place-{n}', paint(n, 10), size=(1200, 600), q=74)
 
 def small(table, gold, ns):
     for n in ns or table:

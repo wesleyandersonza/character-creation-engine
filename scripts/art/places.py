@@ -393,6 +393,45 @@ def throne(p):
     for a, b in (((62, 61.4), (47.6, 90)), ((86, 61.4), (100.4, 90))): k.line([a, b], 2.4, 'leadtin', 'even')
     for x in (116, 144): put(p, 'candle', x, 74, 19)
 
-PLACES = dict(road=road, cart=cart, fork=fork, gate=gate, yard=yard, hall=hall, camp=camp, bridge=bridge, tower=tower_place, library=library, study=study, peak=peak, market=market, ballroom=ballroom, vault=vault, stage=stage_place, roofs=roofs, forest=forest, river=river, chapel=chapel, heartwood=heartwood, lake=lake, door=door, throne=throne)
+# ---- The tavern, for the main page and for the first page of the manuscript version ----
+def shingles(k, x, y0, y1, half, apex, col, row=3.0):
+    """a gable roof with round shingles: the top is at (x, apex), and the lower edge is at y1"""
+    S = poly((x - half, y1), (x, apex), (x + half, y1)); k.fill(S, col, width=4, lo=.4, hi=.35)
+    for j, yy in enumerate(np.arange(apex + 5, y1 - .6, row)):
+        w = half * (yy - apex) / (y1 - apex) - 1.2
+        for q in np.arange(-np.floor(w / 3) * 3 - (j % 2) * 1.5, w - 1.4, 3): a, b = max(q, -w), min(q + 3, w); b - a > 1.2 and k.line(curve((x + a, yy), (x + a + .3, yy + 1.5), (x + (a + b) / 2, yy + 2.1), (x + b - .3, yy + 1.5), (x + b, yy)), .75)
+def lit(k, x, y, w, h):
+    """a window with warm light and small panes"""
+    k.fill(box(x - 1, y - h - 1, w + 2, h + 2), 'chestnut', width=.6); k.fill(box(x, y - h, w, h), 'leadtin', width=1.4, lo=.05)
+    for i in np.arange(-h, w + h, 1.9):
+        for s_ in (1, -1): q = resample(np.array([(x + i, y), (x + i + s_ * h, y - h)], float), .3); q = q[(q[:, 0] > x + .1) & (q[:, 0] < x + w - .1)]; len(q) > 4 and k.line(q, .5, 'umber', 'even', .8)
+    k.fill(box(x + w / 2 - .4, y - h, .8, h), 'chestnut', width=.3); k.fill(box(x - 1.6, y + 1, w + 3.2, 1.2), 'ochre', width=.4)
+def tavern(p):
+    field(p, 'indigo', 0, 66, kind='stars'); moon(K(p, lw=.2), 121, 13, .15); hill(p, [(-M, 50), (24, 45), (60, 49), (110, 48), (140, 44), (W + M, 49)], 'sap', 1); town(p, 132, 47, .5)
+    houses(p, [(4, 17, 63, 20, 'rose', 'azure'), (24, 19, 64, 24, 'white', 'verdigris'), (124, 18, 64, 22, 'rose', 'verdigris'), (145, 17, 63, 19, 'white', 'azure')]); hill(p, [(-M, 62), (40, 64), (80, 65), (120, 64), (W + M, 61)], 'verdigris', 3)
+    k = K(p, lw=.2); k.fill(box(92, 2, 7, 22), 'rose', width=1.4); bricks(k, 92.1, 2, 6.8, 22, 2, 3.2); k.fill(box(91, .4, 9, 2.2), 'rose', width=.6)
+    for i, (x, y, r) in enumerate(((95, -3, 2.2), (98, -6, 2.8))): cloud(k, x, y, r / 7)
+    # the upper floor with its timber, and the lower floor of stone
+    k.fill(box(57.5, 26, 45, 19), 'white', width=2, lo=.5); k.fill(box(59, 46, 42, 21), 'ochre', width=2.4, lo=.45); bricks(k, 59.2, 46, 41.6, 21, 2.6, 5, .6)
+    for x in (57.5, 68.6, 79.2, 89.8, 100.9): k.fill(box(x, 26, 1.7, 19), 'chestnut', width=.5)
+    for a, b in ((59.2, 68.6), (91.5, 100.9)): k.fill(poly((a, 45), (a + 1.6, 45), (b, 38), (b, 36.4)), 'chestnut', width=.4)
+    k.fill(box(56, 44, 48, 2.6), 'chestnut', width=.7); [k.fill(box(x, 46.4, 2, 1.8), 'chestnut', width=.4) for x in np.arange(57, 103, 6.2)]
+    shingles(k, 80, 8, 28, 29, 3, 'vermilion'); k.fill(V([[(49.6, 28.6), (80, 1.6), (110.4, 28.6), (107.6, 28.6), (80, 4.6), (52.4, 28.6), (49.6, 28.6)]]), 'ochre', width=.8); k.fill(circle((80, .8), 1.5), 'gold', width=.4)
+    k.fill(arch(76, 24, 8, 9.6), 'white', width=.8); k.fill(arch(77, 23.4, 6, 7.6), 'leadtin', width=.8); k.line([(80, 23.4), (80, 16)], .8, 'umber', 'even'); k.line([(77, 20), (83, 20)], .8, 'umber', 'even')
+    lit(k, 71.4, 40.4, 6.6, 9); lit(k, 82.2, 40.4, 6.6, 9); lit(k, 62, 61, 6.4, 8); lit(k, 90.2, 61, 6, 8)
+    # the door
+    k.fill(arch(72.4, 68, 15.2, 20.6), 'white', width=1.2)
+    for i in range(1, 9): a = np.pi - i * np.pi / 9; c, d = np.cos(a), -np.sin(a); k.line([(80 + c * 6, 54.6 + d * 6), (80 + c * 7.4, 54.6 + d * 7.6)], .7, 'ink', 'even', .7)
+    k.fill(arch(74.2, 68, 11.6, 18.2), 'chestnut', width=1.8, lo=.3)
+    for x in (77.1, 80, 82.9): k.line([(x, 67.6), (x, 51.6)], .8, 'ink', 'even')
+    for y in (56, 63): k.fill(V([curve((74.4, y - .7), (80, y - 1), (83, y - 1.4), (84.2, y)), curve((84.2, y), (83, y + 1.4), (80, y + 1), (74.4, y + .7)), [(74.4, y - .7)]]), 'iron', width=.3)
+    k.stud((84, 60), .8); k.fill(box(71, 67.6, 18, 2), 'grey', width=.6)
+    # the sign with the mug hangs over the way, and lanterns burn beside the door
+    k.rod([(102, 41.6), (112.6, 41.6)], 1.3, 'ochre'); [k.line([(x, 42), (x, 45)], 1.6, 'leadtin', 'even') for x in (100.6, 106)]
+    k.fill(circle((103.3, 50.6), 6.6), 'ochre', width=1); k.fill(circle((103.3, 50.6), 5.5), 'azure', width=1); put(p, 'tankard', 103.3, 54.6, 8.8)
+    put(p, 'lantern', 71.6, 55, 6.4); put(p, 'lantern', 88.4, 55, 6.4)
+    winding(p, [(80, 69), (80, 73), (78, 80), (76, 92)], [9, 12, 17, 24]); leafy(p, 50, 73, 23); leafy(p, 119, 74, 24); put(p, 'barrel' if 'barrel' in IT.ITEMS else 'chest', 97, 70, 8)
+    traveller(p, P0(65.5, 74), 23)
+PLACES = dict(road=road, cart=cart, fork=fork, gate=gate, yard=yard, hall=hall, camp=camp, bridge=bridge, tower=tower_place, library=library, study=study, peak=peak, market=market, ballroom=ballroom, vault=vault, stage=stage_place, roofs=roofs, forest=forest, river=river, chapel=chapel, heartwood=heartwood, lake=lake, door=door, throne=throne, tavern=tavern)
 def paint(name, pp=8, seed=7):
     p = Page(W + 2 * M, H + 2 * M, pp, seed=seed, age=.12); PLACES[name](p); m = M * pp; return p.image()[m:-m, m:-m]
