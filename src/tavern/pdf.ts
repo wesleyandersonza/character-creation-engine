@@ -6,8 +6,8 @@ import { PDFDocument, PDFHexString, PDFName, PDFString, type PDFForm } from 'pdf
 import bodyUrl from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff?url';
 import boldUrl from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff?url';
 import headUrl from '@fontsource/almendra/files/almendra-latin-700-normal.woff?url';
-import { H, Sheet, W, type Assets, type Look } from '../pdf/kit';
-import { person, PH, PW } from './art/people';
+import { H, Sheet, W, type Assets } from '../pdf/kit';
+import { edition } from './edition';
 import { getClass, getRace } from './basics';
 import { lineOf } from './names';
 import { getBackground } from './rules/backgrounds';
@@ -21,20 +21,19 @@ import { armorText, weaponText } from './steps';
 import type { Campaign, Hero } from './store';
 
 const KEY = PDFName.of('CharacterCreationEngine');
-const PAL = { ink: '#43341f', soft: '#6a573b', field: '#fbf5e6', line: '#8f7a5a', accentInk: '#76551f', accentLine: '#a07f48', pip: 'dot' } as Look['pal'];
 const signed = (n: number) => (n < 0 ? `-${-n}` : `+${n}`), cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The text boxes of the PDF that come back into the app when somebody changed them. */
 const BACK = { Name: 'name', 'Personality trait': 'traits', Ideal: 'ideal', Bond: 'bond', Flaw: 'flaw', Notes: 'notes' } as const;
 
 /** "json" is the character as a file of this app. */
 export async function makeSheet(h: Hero, campaign: Campaign | undefined, json: string, a: Assets): Promise<Uint8Array> {
-  const w = work(h), s = await Sheet.open({ pal: PAL, cls: h.cls }, a, `${h.name}, character sheet`), bg = getBackground(h.background);
+  const PAL = edition.pdf.pal, w = work(h), s = await Sheet.open({ pal: PAL, cls: h.cls }, a, `${h.name}, character sheet`), bg = getBackground(h.background);
   s.doc.setCreator('Character Creation Engine'); s.doc.setProducer('Character Creation Engine');
   // This app has its own border: two thin lines, as on an old map.
-  s.start = () => { s.page = s.doc.addPage([W, H]); s.rect(14, 14, W - 28, H - 28, { stroke: PAL.accentLine, w: 2 }); s.rect(18.5, 18.5, W - 37, H - 37, { stroke: PAL.line, w: 0.6 }); return { x: 28, y: 28, w: W - 56, bottom: H - 28 }; };
+  s.start = () => { s.page = s.doc.addPage([W, H]); if (!edition.pdf.plain) s.rect(14, 14, W - 28, H - 28, { stroke: PAL.accentLine, w: 2 }); s.rect(18.5, 18.5, W - 37, H - 37, { stroke: PAL.line, w: 0.6 }); return { x: 28, y: 28, w: W - 56, bottom: H - 28 }; };
   const p = s.start('main'), x = p.x; let y = p.y;
   // The head of the sheet
-  if (s.portrait) s.page.drawImage(s.portrait, { x, y: H - y - 74, width: (74 * PW) / PH, height: 74 }); const hx = s.portrait ? x + 66 : x, hw = p.x + p.w - hx, col = (hw - 18) / 4;
+  if (s.portrait) s.page.drawImage(s.portrait, { x, y: H - y - 74, width: (74 * s.portrait.width) / s.portrait.height, height: 74 }); const hx = s.portrait ? x + (74 * s.portrait.width) / s.portrait.height + 11.7 : x, hw = p.x + p.w - hx, col = (hw - 18) / 4;
   s.labelled('Name', h.name, hx, y, col * 2 + 6, 22, { size: 14 }); s.labelled('Class and level', classLine(h, ' / '), hx + (col + 6) * 2, y, col, 22, { size: 11 }); s.labelled('Player', '', hx + (col + 6) * 3, y, col, 22);
   y += 38; [['Race', getRace(h.race)?.name ?? ''], ['Background', bg?.name ?? ''], ['Alignment', ALIGNMENTS.find((q) => q.id === h.align)?.name ?? ''], ['Campaign', campaign?.name ?? '']].forEach(([k, v], i) => s.labelled(k, v, hx + (col + 6) * i, y, col, 18, { size: 9.5 }));
   y += 40;
@@ -83,7 +82,7 @@ export async function readSheet(bytes: Uint8Array): Promise<string | null> {
 
 const load = async (url: string) => { const r = await fetch(url); if (!r.ok) throw new Error('A font did not load.'); return new Uint8Array(await r.arrayBuffer()); };
 export async function sheetFile(h: Hero, campaign: Campaign | undefined, json: string): Promise<Blob> {
-  const k = 8, c = Object.assign(document.createElement('canvas'), { width: PW * k, height: PH * k }), g = c.getContext('2d')!; g.imageSmoothingEnabled = false; g.drawImage(person(h, 'front', 0).canvas(), 0, 0, PW * k, PH * k);
-  const png = await new Promise<Blob | null>((done) => c.toBlob(done, 'image/png')), [body, bold, head] = await Promise.all([bodyUrl, boldUrl, headUrl].map(load));
+  const c = await edition.picture?.(h);
+  const png = await new Promise<Blob | null>((done) => { if (c) c.toBlob(done, 'image/png'); else done(null); }), [body, bold, head] = await Promise.all([bodyUrl, boldUrl, edition.pdf.head ?? headUrl].map(load));
   return new Blob([(await makeSheet(h, campaign, json, { body, bold, head, portrait: png ? new Uint8Array(await png.arrayBuffer()) : undefined })) as BlobPart], { type: 'application/pdf' });
 }

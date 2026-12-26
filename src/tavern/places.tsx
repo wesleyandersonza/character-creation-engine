@@ -1,5 +1,5 @@
 /** The places of the tavern: the street, the floors with everything that a person can press in the picture, the notice board, the guest book and the plan of the house. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { go } from '../app/route';
 import { Btn, Field, say,  } from '../ui/controls';
 import { x } from '../ui/explain';
@@ -8,7 +8,7 @@ import { KEEPS } from './art/people';
 import { SEATS, seatBox, SPOTS } from './art/room';
 import { DecorNotes, pinStyle } from './NoticeBoard';
 import { floorName, lineOf, titleOf, Token } from './bits';
-import { openFile,  } from './files';
+import { OpenFile } from './OpenFile';
 import { dive, FloorPicture, seating, still, StreetScene, type Spot } from './Scene';
 import { Tour } from './Tour';
 import { addCampaign, firstVisit, floors, GROUND, heroesOn, undo, useTavern, type Campaign, type Hero } from './store';
@@ -57,21 +57,16 @@ const Leave = ({ floor }: { floor: string }) => <Btn onClick={() => go(`floor/${
 const Seat = ({ h, floor }: { h: Hero; floor: string }) => <li><button type="button" className="seat" onClick={() => go(`floor/${floor}/hero/${h.id}`)}><Token h={h} /><span><b>{titleOf(h)}</b><span className="soft">{lineOf(h)}</span></span></button></li>;
 export function Book({ floor }: { floor: string }) {
   const s = useTavern((q) => q), list = [floor, ...[GROUND, ...floors(s.campaigns).map((c) => c.id)].filter((f) => f !== floor)].map((f) => ({ f, all: heroesOn(s, f) })).filter((q) => q.all.length || q.f === floor);
-  return <section className="panel paper"><h1>The guest book</h1>{list.map(({ f, all }) => { const main = all.filter((h) => f === GROUND || h.role === 'main'), side = all.filter((h) => !main.includes(h)); return <section key={f}><h2>{floorName(f, s.campaigns)}</h2>{all.length === 0 && <p>Nobody is here yet.</p>}{main.length > 0 && <ul className="seats">{main.map((h) => <Seat key={h.id} h={h} floor={f} />)}</ul>}{side.length > 0 && <><h3 {...x('backup')}>Backup characters</h3><ul className="seats">{side.map((h) => <Seat key={h.id} h={h} floor={f} />)}</ul></>}</section>; })}<div className="row"><Leave floor={floor} /><OpenFile floor={floor} character>Open a character file</OpenFile></div></section>;
+  return <section className="panel paper"><h1>The guest book</h1>{list.map(({ f, all }) => { const main = all.filter((h) => f === GROUND || h.role === 'main'), side = all.filter((h) => !main.includes(h)); return <section key={f}><h2>{floorName(f, s.campaigns)}</h2>{all.length === 0 && <p>Nobody is here yet.</p>}{main.length > 0 && <ul className="seats">{main.map((h) => <Seat key={h.id} h={h} floor={f} />)}</ul>}{side.length > 0 && <><h3 {...x('backup')}>Backup characters</h3><ul className="seats">{side.map((h) => <Seat key={h.id} h={h} floor={f} />)}</ul></>}</section>; })}<div className="row"><Leave floor={floor} /><OpenFile then={(f) => go(`floor/${f}`)} character>Open a character file</OpenFile></div></section>;
 }
 
 /** Opens a file, and goes to the floor that has the news. */
-export function OpenFile({ children, floor, into, character, main }: { children: string; floor?: string; /** The news of a campaign file belongs to this floor. */ into?: string; character?: boolean; main?: boolean }) {
-  const file = useRef<HTMLInputElement>(null), [busy, setBusy] = useState(false);
-  return <><Btn look={main ? 'main' : undefined} glyph="page" disabled={busy} onClick={() => file.current?.click()}>{children}</Btn>
-    <input ref={file} type="file" accept={character ? '.json,.pdf,application/json,application/pdf' : '.txt,.md,.json,.pdf,text/plain,application/json,application/pdf'} hidden aria-label={`${children}: choose a file`} onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); const to = await openFile(f, into).catch(() => undefined); setBusy(false); if (file.current) file.current.value = ''; if (to && floor) go(`floor/${to}${into ? '/board' : ''}`); }} /></>;
-}
 export function NewFloor({ from }: { from: string }) {
   const [name, setName] = useState(''), [decor, setDecor] = useState<DecorId | null>(null), ok = !!name.trim();
   return (
     <form className="panel paper" onSubmit={(e) => { e.preventDefault(); if (ok) go(`floor/${addCampaign(name, decor ? { decor } : {}).id}`); }}>
       <h1>Build a new floor</h1><p {...x('campaign')}>Every campaign has its own floor. If your Game Master sent you a campaign file, open it here. The app then builds the floor for you.</p>
-      <OpenFile floor={from}>Open a campaign file</OpenFile>
+      <OpenFile then={(f) => go(`floor/${f}`)}>Open a campaign file</OpenFile>
       <Field label="Name of the campaign" value={name} set={setName} />
       <h2 {...x('decor')}>Decor</h2><p>{decor ? `${getDecor(decor).name} is chosen.` : 'If you choose nothing, the app looks for a decor that fits the name.'} You can change it later.</p><div className="pinboard part" style={pinStyle()}><DecorNotes value={decor} set={setDecor} /></div>
       <div className="row"><Btn look="main" type="submit" disabled={!ok}>{ok ? 'Build this floor' : 'Enter a name first'}</Btn><Leave floor={from} /></div>
@@ -87,7 +82,7 @@ export function Stairs({ from }: { from: string }) {
     <>
       <h1>All floors</h1>
       <p className="lead" {...x('campaign')}>This is the plan of the house. Every campaign has its own floor. Choose a floor to go there.</p>
-      <div className="row"><Btn look="main" glyph="add" onClick={() => go(`floor/${from}/new`)}>Start a new campaign</Btn><OpenFile floor={from}>Open a campaign file</OpenFile></div>
+      <div className="row"><Btn look="main" glyph="add" onClick={() => go(`floor/${from}/new`)}>Start a new campaign</Btn><OpenFile then={(f) => go(`floor/${f}`)}>Open a campaign file</OpenFile></div>
       {/* The newest floor is at the top, as in a real house. */}
       <ol className="levels">{up.map((c, i) => step(c.id, String(i + 1))).reverse()}{step(GROUND, '0')}</ol>
     </>

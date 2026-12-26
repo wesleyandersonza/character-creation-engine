@@ -1,9 +1,6 @@
 /** Everything that the app remembers: characters, campaigns and settings. It stays in the browser on this device. */
 import { useSyncExternalStore } from 'react';
-import { DECORS, decorFor, type DecorId } from './art/decor';
-import { KEEPS } from './art/people';
-import { hueOf } from './art/room';
-import { dice } from './art/px';
+import { DECOR_WORDS, decorFor, dice, hueOf, KEEP_COUNT, type DecorId } from './looks';
 import { getClass, getRace, getSub, subFor } from './basics';
 import { getBackground } from './rules/backgrounds';
 import { getThing } from './rules/gear';
@@ -62,9 +59,9 @@ export function readCampaign(x: unknown): Campaign | null {
   const r = obj(x), id = str(r.id, 80), name = str(r.name, 80).trim();
   return id && name ? { id, name, made: num(r.made, 0), gm: str(r.gm, 80), level: level(r.level), story: str(r.story, 20_000), decor: decorOf(r.decor) ?? 'tavern', who: keepOf(r.who) ?? keepFor(id) } : null;
 }
-const decorOf = (x: unknown) => DECORS.find((d) => d.id === x)?.id, keepOf = (x: unknown) => (typeof x === 'number' && KEEPS[x] ? x : undefined);
+const decorOf = (x: unknown) => DECOR_WORDS.find((d) => d.id === x)?.id, keepOf = (x: unknown) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 && x < KEEP_COUNT ? x : undefined);
 /** Every new floor gets a barkeep of its own. Bram stays on the ground floor. */
-const keepFor = (id: string) => 1 + Math.floor(dice(`keep ${id}`)() * (KEEPS.length - 1));
+const keepFor = (id: string) => 1 + Math.floor(dice(`keep ${id}`)() * (KEEP_COUNT - 1));
 function readDraft(): Draft | null {
   const r = obj(parse(localStorage.getItem(DRAFT)));
   return r.way === 'game' || r.way === 'story' || r.way === 'guess' ? { ...core(r), id: str(r.id, 80) || uid(), way: r.way, answers: Array.isArray(r.answers) ? r.answers.filter((a) => typeof a === 'number').slice(0, 50) : [] } : null;
@@ -135,7 +132,7 @@ export const GROUND = 'ground';
 /** The floors above the ground floor, from the oldest campaign to the newest. */
 export const floors = (list: Campaign[]) => [...list].sort((a, b) => a.made - b.made || a.id.localeCompare(b.id));
 export function addCampaign(name: string, more: Partial<Context> = {}): Campaign {
-  const id = uid(), used = new Set(state.campaigns.map((c) => c.who)), free = KEEPS.map((_, i) => i).filter((i) => i > 0 && !used.has(i)), first = keepFor(id);
+  const id = uid(), used = new Set(state.campaigns.map((c) => c.who)), free = Array.from({ length: KEEP_COUNT }, (_, i) => i).filter((i) => i > 0 && !used.has(i)), first = keepFor(id);
   const c: Campaign = { gm: '', level: 1, story: '', decor: decorFor(`${name} ${more.story ?? ''}`), ...more, id, name: name.trim().slice(0, 80), who: free.length && !free.includes(first) ? free[first % free.length] : first, made: Math.max(Date.now(), ...state.campaigns.map((x) => x.made + 1)) };
   commit({ campaigns: [...state.campaigns, c] });
   return c;

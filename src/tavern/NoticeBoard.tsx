@@ -7,7 +7,7 @@ import { blueprint, inkPortrait, nailHead, boardWood, SHOWS } from './art/bluepr
 import { DECORS, type DecorId } from './art/decor';
 import { KEEPS } from './art/people';
 import { saveContext } from './files';
-import { OpenFile } from './places';
+import { OpenFile } from './OpenFile';
 import { changeCampaign, lookOf, removeCampaign, setLook, undo, useTavern } from './store';
 
 function Drawing({ make, name }: { make: () => HTMLCanvasElement; name: string }) { const ref = useRef<HTMLCanvasElement>(null); useEffect(() => { const s = make(), c = ref.current!; c.width = s.width; c.height = s.height; c.getContext('2d')!.drawImage(s, 0, 0); }, [name]); return <canvas ref={ref} className="drawing" aria-hidden="true" />; }
@@ -30,7 +30,7 @@ export function Board({ floor, tab = '' }: { floor: string; tab?: string }) {
       </div>}
       {at === 'decor' && <><p className="pin-line" {...x('decor')}>These are the plans of the carpenter. Which one do you like?</p><DecorNotes value={look.decor} set={(decor) => setLook(floor, { decor })} /></>}
       {at === 'keep' && <><p className="pin-line">Who works at the bar on this floor?</p><div className="pins small" role="group" aria-label="Barkeep">{KEEPS.map((k, i) => <Note key={k.name} n={i} aria-pressed={look.who === i} onClick={() => setLook(floor, { who: i })}><Drawing name={k.name} make={() => inkPortrait(i)} /><b>{k.name}</b><span>{k.about}</span></Note>)}</div></>}
-      {at === 'story' && c && <div className="pins wide"><Note n={2}><p>Your Game Master can send you a campaign file. It brings the story, the level for new characters and the right decor.</p><div className="row"><OpenFile floor={floor} into={floor}>Open a campaign file</OpenFile></div>
+      {at === 'story' && c && <div className="pins wide"><Note n={2}><p>Your Game Master can send you a campaign file. It brings the story, the level for new characters and the right decor.</p><div className="row"><OpenFile then={(f) => go(`floor/${f}/board`)} into={floor}>Open a campaign file</OpenFile></div>
         <Field label="Name of the campaign" value={name} set={(v) => { setName(v); if (v.trim()) changeCampaign(floor, { name: v }, 'name'); }} /><div className="grid two"><Field label="Game Master" k="gm" value={c.gm} set={write('gm')} /><Stepper label="Level of new characters" k="level" value={c.level} set={(level) => changeCampaign(floor, { level })} min={1} max={20} by={[1, 5]} /></div><Field area label="Story so far" value={c.story} set={write('story')} hint="Write what happens in this campaign, or let a campaign file fill it in." /></Note></div>}
       {at === 'file' && c && <div className="pins wide"><Note n={2}><h2>For the Game Master</h2><p>Save an empty campaign file and send it to your Game Master. The Game Master writes the story in it and sends it back. It is a simple text file, so any text program can open it.</p><div className="row"><Btn glyph="share" onClick={() => saveContext()}>Save an empty campaign file</Btn><Btn glyph="share" onClick={() => saveContext(c)}>Save the file of this campaign</Btn></div></Note>
         <Note n={3}><h2>Close this floor</h2><p>This removes the campaign. Its characters move to the ground floor.</p><Btn onClick={() => setShut(true)}>Close this floor</Btn></Note></div>}

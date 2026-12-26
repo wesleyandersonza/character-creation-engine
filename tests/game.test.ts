@@ -1,43 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import { PAGE_NAMES } from '../src/tavern/art/pages';
 import { bodyPic, facePic, PORTRAIT } from '../src/tavern/art/portrait';
-import { BOX, PLACE_NAMES, PLACES } from '../src/tavern/art/tale';
+import { PLACE_NAMES, PLACES } from '../src/tavern/art/tale';
 import { KEEPS } from '../src/tavern/art/people';
 import { CLASSES, getClass, getRace, RACES } from '../src/tavern/basics';
-import { DOOR, LAKE, THRONE } from '../src/tavern/game/end';
-import { INTENTS, type Intent } from '../src/tavern/game/intent';
-import { chances, isOver, LENGTH, points, result, TALES, walk, type TaleScene } from '../src/tavern/game/play';
-import { getThing, THINGS } from '../src/tavern/game/things';
-import { WAYS } from '../src/tavern/game/ways';
-import { FOES, GOLDS, PLACES_OF, TROUBLES } from '../src/tavern/game/world';
+import { isOver, LENGTH, result, walk } from '../src/tavern/game/play';
+import { ask, found, isDone, points, QUESTIONS, type Question } from '../src/tavern/game/quiz';
+import { THINGS } from '../src/tavern/game/things';
+import { FOES, GOLDS, PLACES_OF } from '../src/tavern/game/world';
 import { VOICES } from '../src/tavern/keepers';
 import { BACKGROUNDS } from '../src/tavern/rules/backgrounds';
 
-/** Plays one adventure. "choose" gets a scene and gives the number of an action. */
-const play = (seed: string, choose: (s: TaleScene, i: number) => number) => { const a: number[] = []; for (let i = 0; i < LENGTH; i++) a.push(choose(walk(seed, a).at(-1)!.scene, i)); return walk(seed, a); };
-const wish = (cls: string) => (s: TaleScene) => { const v = s.acts.map((x) => (x.intent ? INTENTS[x.intent].points[cls] ?? 0 : 0)); return v.indexOf(Math.max(...v)); };
-const some = Array.from({ length: 60 }, (_, k) => play(`some${k}`, (s, i) => (k * 7 + i * 5) % s.acts.length));
+/** Answers all questions. "choose" gets a question and gives the number of an answer. */
+const play = (seed: string, choose: (q: Question, i: number) => number) => { const a: number[] = []; for (let i = 0; i < QUESTIONS; i++) a.push(choose(ask(seed, a).at(-1)!.q, i)); return a; };
+/** A player whose answers always fit one class. */
+const fan = (cls: string) => (q: Question) => { const own = q.answers.findIndex((x) => x.gives === cls); if (own >= 0) return own; const v = q.answers.map((x) => x.points?.[cls] ?? 0); return v.indexOf(Math.max(...v)); };
+const some = Array.from({ length: 60 }, (_, k) => ({ seed: `some${k}`, a: play(`some${k}`, (q, i) => (k * 7 + i * 5) % q.answers.length) }));
 
 describe('the parts of the adventure', () => {
   it('have pictures', () => { const has = (n: string) => expect(PAGE_NAMES, n).toContain(n); for (const t of THINGS) has(`thing-${t.id}`); for (const g of Object.keys(GOLDS)) has(g === 'door' ? 'gold-door' : `gold-${g}`); for (const f of [...FOES, { id: 'king' }]) has(`foe-${f.id}`); for (const p of [...PLACES_OF.map((q) => q.id), 'lake', 'door', 'throne']) { expect(PLACES).toContain(p); has(`place-${p}`); expect(PLACE_NAMES[p], p).toBeTruthy(); } ['glory', 'you', 'you2'].forEach(has); });
   it('have a portrait of every barkeep, with a face that blinks, looks around and speaks', () => { KEEPS.forEach((k, i) => { const open = facePic(i, 'open', 0), seen = [open, facePic(i, 'shut', 0), facePic(i, 'side', 0), facePic(i, 'wink', 0), facePic(i, 'open', 1), facePic(i, 'open', 2), facePic(i, 'open', 3)].map((p) => p.d.join()); expect(open.w, k.name).toBe(PORTRAIT.w); expect(new Set(seen).size, k.name).toBeGreaterThanOrEqual(i === 6 ? 6 : 7); expect(bodyPic(i).has(60, PORTRAIT.h - 1), k.name).toBe(true); }); });
-  it('have a far place that nothing covers', () => { for (const { away: a } of PLACES_OF) { expect(a.y + 32, a.name).toBeLessThanOrEqual(BOX.foe.y); expect(a.x - 32, a.name).toBeGreaterThan(a.y + 32 > BOX.gold.y ? BOX.gold.x + BOX.gold.w : 200); expect(a.x, a.name).toBeLessThan(440); } });
-  it('have intentions that are fair to every class', () => { const top = new Map<string, number>(); for (const i of Object.values(INTENTS)) { expect(i.says.length).toBeGreaterThanOrEqual(5); for (const [c, n] of Object.entries(i.points)) { expect(getClass(c), c).toBeDefined(); top.set(c, Math.max(top.get(c) ?? 0, n)); } } for (const c of CLASSES) expect(top.get(c.id), c.id).toBe(5); });
-  it('can show every intention in more than one way, and every thing in several', () => { for (const i of Object.keys(INTENTS) as Intent[]) { const l = WAYS.filter((w) => w.intent === i); expect(l.length, i).toBeGreaterThanOrEqual(2); expect(new Set(l.map((w) => w.target)).size, i).toBeGreaterThanOrEqual(i === 'sneak' ? 2 : 2); expect(THINGS.filter((t) => l.some((w) => w.needs.some((q) => t.is.includes(q)))).length, i).toBeGreaterThan(4); } for (const t of THINGS) expect(new Set(WAYS.filter((w) => w.needs.some((q) => t.is.includes(q))).map((w) => w.intent)).size, t.id).toBeGreaterThanOrEqual(2); });
-  it('lead to every people, past and subclass', () => { const of = (l: { gives: string }[]) => l.map((f) => f.gives).sort(); expect(of(LAKE)).toEqual(RACES.map((r) => r.id).sort()); expect(of(DOOR)).toEqual(BACKGROUNDS.filter((b) => b.id !== 'custom').map((b) => b.id).sort()); expect(of(THRONE)).toEqual(CLASSES.flatMap((c) => c.subs.map((s) => s.id)).sort());
-    for (const c of CLASSES) { const l = THRONE.filter((f) => c.subs.some((s) => s.id === f.gives)); expect(new Set(l.map((f) => f.thing + f.target)).size, c.id).toBe(l.length); expect(new Set(l.map((f) => f.thing)).size, c.id).toBeLessThanOrEqual(5); } for (const l of [LAKE, DOOR]) expect(new Set(l.map((f) => f.thing + f.target)).size).toBe(l.length); for (const f of [...LAKE, ...DOOR, ...THRONE]) { expect(getThing(f.thing), f.thing).toBeDefined(); expect(f.reply.length, f.gives).toBeGreaterThan(10); } });
   it('has a voice for every barkeep', () => { expect(VOICES).toHaveLength(KEEPS.length); const said = new Set<string>(); for (const v of VOICES) { expect(v.chat.length).toBeGreaterThanOrEqual(12); expect(v.holds.every((h) => h.includes('{T}'))).toBe(true); for (const c of v.chat) { expect(said.has(c), c).toBe(false); said.add(c); expect(c.length, c).toBeLessThan(130); } } });
 });
-describe('the engine', () => {
-  it('gives complete scenes', () => { for (const s of some) { expect(isOver(s)).toBe(true); expect(s.map((q) => q.scene.kind)).toEqual([...Array(TALES).fill('tale'), 'lake', 'door', 'throne']); for (const { scene: q } of s) { expect(q.things.length).toBeGreaterThanOrEqual(2); expect(q.things.length).toBeLessThanOrEqual(6); for (const t of q.things) { const l = q.acts.filter((a) => a.thing === t.id); expect(l.length, t.id).toBeGreaterThan(0); expect(new Set(l.map((a) => a.target)).size).toBe(l.length); } for (const x of [q.title, q.text, ...q.acts.flatMap((a) => [a.text, a.end, a.reply])]) { expect(x).not.toMatch(/[{}]|undefined| {2}/); expect(x).toMatch(/^[“A-Z]/); } if (q.kind === 'tale') { expect(q.things.length).toBeGreaterThanOrEqual(4); expect(new Set(q.acts.map((a) => a.intent)).size).toBeGreaterThanOrEqual(7); } } } });
-  it('finds the class that a player shows with every choice', () => { for (const c of CLASSES) for (let k = 0; k < 8; k++) expect(points(play(`${c.id}${k}`, wish(c.id)))[0][0], c.id).toBe(c.id); });
-  it('reaches all 40 subclasses', () => { const got = new Set<string>(); for (const c of CLASSES) c.subs.forEach((q, k) => { const r = result(play(`sub${k}`, (s) => (s.kind === 'throne' ? s.acts.findIndex((a) => a.gives === q.id) : wish(c.id)(s)))); expect(r.cls).toBe(c.id); got.add(r.sub); }); expect(got.size).toBe(40); });
-  it('is different every time, and the same for the same seed', () => { const texts = some.map((s) => s.slice(0, TALES).map((q) => q.scene.text).join()); expect(new Set(texts).size).toBe(some.length); const first = new Set(some.map((s) => `${s[0].scene.place}${s[0].scene.foe!.id}${s[0].scene.gold}${s[0].scene.title}`)); expect(first.size).toBeGreaterThan(50); expect(walk('some3', [1, 2]).map((q) => q.scene.text)).toEqual(walk('some3', [1, 2]).map((q) => q.scene.text)); for (const s of some) { const l = s.slice(0, TALES).map((q) => q.scene); expect(new Set(l.map((q) => q.place)).size).toBe(TALES); expect(new Set(l.map((q) => q.gold)).size).toBe(TALES); expect(new Set(l.map((q) => q.foe!.id)).size).toBe(TALES); expect(new Set(l.map((q) => q.title)).size).toBe(TALES); } });
-  it('lets an action have consequences', () => { const start = walk('cause', [])[0].scene, by = (i: Intent) => start.acts.findIndex((a) => a.intent === i), marks = new Map<string, string>(); start.acts.forEach((a, i) => marks.set(INTENTS[a.intent!].mark, walk('cause', [i])[1].scene.text)); expect(new Set(marks.values()).size).toBe(marks.size); expect(marks.size).toBeGreaterThan(2); void by;
-    // A thing that is not lost stays with the player.
-    for (const s of some) for (let i = 1; i < TALES; i++) { const a = s[i - 1].act!; if (!a.lost) expect(s[i].scene.things.map((t) => t.id)).toContain(a.thing); } });
-  it('asks more about the classes that still fit', () => { const s = walk('ask', []), c = chances(s); expect([...c.values()].every((v) => Math.abs(v - 1 / 12) < 1e-9)).toBe(true); const w = play('ask', wish('warlock')), late = chances(w); expect(late.get('warlock')!).toBeGreaterThan(0.6); });
-  it('gives a people, a past and an alignment that exist', () => { for (const s of some) { const r = result(s); expect(getRace(r.race)).toBeDefined(); expect(BACKGROUNDS.some((b) => b.id === r.background)).toBe(true); expect(getClass(r.cls)!.subs.some((q) => q.id === r.sub)).toBe(true); expect(r.did.length).toBeGreaterThan(0); expect(r.others).toHaveLength(2); } expect(new Set(some.map((s) => result(s).align)).size).toBeGreaterThan(3); expect(TROUBLES.length).toBeGreaterThan(10); });
-  it('stays calm with strange answers', () => { expect(walk('x', [99])).toHaveLength(1); expect(isOver(walk('x', []))).toBe(false); expect(walk('x', [0, 0, 0, 77])).toHaveLength(4); });
+describe('the questions', () => {
+  it('are simple: short words, and three to five answers', () => { for (const { seed, a } of some) for (const { q } of ask(seed, a)) { expect(q.ask.endsWith('?'), q.ask).toBe(true); expect(q.ask.length).toBeLessThan(95); expect(q.answers.length).toBeGreaterThanOrEqual(2); expect(q.answers.length).toBeLessThanOrEqual(5); expect(new Set(q.answers.map((x) => x.thing)).size, q.id).toBe(q.answers.length); for (const x of q.answers) { expect(x.short.length, x.short).toBeLessThanOrEqual(18); expect(x.text.length).toBeGreaterThan(8); expect(x.reply.length).toBeGreaterThan(8); } } });
+  it('find the class that a player shows with every answer', () => { for (const c of CLASSES) for (let k = 0; k < 8; k++) { const seed = `${c.id}${k}`, a = play(seed, fan(c.id)), l = ask(seed, a); expect(points(l)[0][1] - points(l).find(([id]) => id === c.id)![1], c.id).toBeLessThanOrEqual(1); expect(found(l).cls).toBe(c.id); } });
+  it('are fair: with answers by chance, every class is often one of the four', () => {
+    const four = new Map<string, number>(), n = 3000; let x = 7; const rnd = () => { x = (x * 16807) % 2147483647; return x / 2147483647; };
+    for (let k = 0; k < n; k++) { const l = ask(`fair${k}`, Array.from({ length: 5 }, () => Math.floor(rnd() * 3.9999) % 4).map((v) => v)), hero = l.find((s) => s.q.id === 'hero'); hero?.q.answers.forEach((h) => four.set(h.gives!, (four.get(h.gives!) ?? 0) + 1)); }
+    const all = [...four.values()].reduce((p, q) => p + q, 0); for (const c of CLASSES) { const share = (four.get(c.id) ?? 0) / all; expect(share, `${c.id} ${share}`).toBeGreaterThan(0.045); expect(share, `${c.id} ${share}`).toBeLessThan(0.14); }
+  });
+  it('reach all subclasses, all peoples and all backgrounds', () => {
+    const subs = new Set<string>(), people = new Set<string>(), past = new Set<string>();
+    for (const c of CLASSES) for (let k = 0; k < 60; k++) { const seed = `all${c.id}${k}`, r = found(ask(seed, play(seed, (q) => (q.id === 'look' || q.id === 'past' || q.id === 'path' ? k % q.answers.length : fan(c.id)(q))))); expect(r.cls).toBe(c.id); subs.add(r.sub); people.add(r.race.split('/')[0]); past.add(r.background); expect(getClass(r.cls)!.subs.some((q) => q.id === r.sub)).toBe(true); expect(getRace(r.race)).toBeDefined(); expect(r.others).toHaveLength(2); }
+    expect(subs.size).toBe(CLASSES.reduce((n, c) => n + c.subs.length, 0)); expect(people.size).toBe(new Set(RACES.map((r) => r.id)).size); expect(past.size).toBeGreaterThanOrEqual(BACKGROUNDS.length - 3);
+  });
+  it('are not the same in every game, but the same for the same seed', () => { expect(new Set(some.map(({ seed, a }) => ask(seed, a).map((s) => s.q.ask).join())).size).toBeGreaterThan(40); for (const { seed, a } of some.slice(0, 9)) expect(ask(seed, a)).toEqual(ask(seed, a)); });
+  it('stay calm with strange answers', () => { expect(ask('x', [99])).toHaveLength(1); expect(isDone(ask('x', []))).toBe(false); expect(ask('x', [0, 0, 77])).toHaveLength(3); });
+});
+describe('the scenes', () => {
+  it('give every question a place, a gold thing and an object for each answer', () => { for (const { seed, a } of some) { const s = walk(seed, a); expect(isOver(s)).toBe(true); expect(s).toHaveLength(LENGTH); expect(s.slice(-3).map((q) => q.scene.kind)).toEqual(['lake', 'door', 'throne']); expect(new Set(s.map((q) => q.scene.gold)).size).toBe(LENGTH); expect(new Set(s.map((q) => q.scene.place)).size).toBe(LENGTH); for (const { scene: q } of s) { expect(PLACES).toContain(q.place); expect(PLACE_NAMES[q.place]).toBeTruthy(); expect(q.things.every(Boolean)).toBe(true); expect(q.things).toHaveLength(q.acts.length); } expect(result(seed, a).cls).toBe(s[5].act!.short.toLowerCase()); } });
   it('remembers the subclass for a later level', async () => { const { readHero } = await import('../src/tavern/store'); expect(readHero({ id: 'a', race: 'human', cls: 'fighter', wish: 'champion', level: 1 })).toMatchObject({ wish: 'champion', sub: undefined }); expect(readHero({ id: 'a', race: 'human', cls: 'fighter', wish: 'evocation' })!.wish).toBe(''); });
 });

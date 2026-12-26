@@ -6,11 +6,23 @@ This is a free, unofficial app for players of 5th edition games. It makes charac
 
 The repository started as a copy of [character-sheet-manager-5e](https://github.com/wesleyandersonza/character-sheet-manager-5e), an app for games in Azeroth. The two apps are separate, and each one saves its own characters. This app cannot open the characters of the first app, because the rules are different.
 
-## What the app does now
+## Three editions
+
+One project makes three editions of the app. They share the rules, the saved characters, the files, the PDF and the questions. A correction in a shared part reaches all of them.
+
+| Edition | Address | What it is | State |
+| --- | --- | --- | --- |
+| Simple | `/simple/` | Plain pages in black, white and light grey, with woodcut icons. It makes a sheet quickly and sends it to the Game Master | Ready. Six of the icons are in the new style |
+| Pixel | `/` | The tavern, with animations | Ready. The scenes of the game and the icons still need pixel art |
+| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready |
+
+All editions save in the same place, so a character from one edition also opens in the others, in the same browser. Each edition has its own folder in `src/editions`. The differences for the shared parts are in `src/tavern/edition.ts`.
+
+## What the pixel edition does now
 
 - **The door** opens the tavern.
 - **The barkeep** makes a new character with you, in one of three ways:
-  - **Let’s play a game...** is a story about a valley that has lost its colours. The barkeep rolls crystal dice, and the crystal opens into the grey world. There are no buttons for the answers. The player picks up a thing in the picture and uses it on the gold thing, on a creature, on a place far away or on themselves. The app puts every scene together from its parts, so no two games are the same. The result is one of the 12 classes and 40 subclasses, with a race, a background and an alignment.
+  - **Let’s play a game...** asks nine simple questions about how the player likes to play. The barkeep rolls crystal dice, and the crystal opens into a valley that has lost its colours. Every answer is an object in the picture. At the end, the player chooses between the four classes that fit best.
   - **Let me tell you a story...** guides you through every step. You choose the race, the class, the ability scores, the background and the equipment.
   - **Take a guess...** builds a character from a few hints.
 - **The tavern is one picture.** You press the things in it. Hanging signs in the style of the decor show the way to other places. When you point at a person or a thing, light appears behind it, together with its name. On a phone you move the picture with your finger or with two arrow buttons. On the first visit, a gold arrow shows the way.
@@ -71,23 +83,27 @@ These commands check and build the app:
 | --- | --- |
 | `npm test` | Tests the 5th edition basics, the saving of characters, and the parts of the first app that are still in the repository |
 | `npm run e2e` | Tests the app in a browser, in the sizes of a phone, a tablet and a computer, with accessibility checks. Run `npx playwright install chromium` once before the first test |
-| `npm run build` | Makes the finished app in the `dist` folder |
-| `npm run build:single` | Makes one HTML file in the `dist-single` folder that you can open without a server |
+| `npm run build` | Makes the finished app in the `dist` folder, and the simple edition in `dist/simple` |
+| `npm run build:single` | Makes one HTML file for each of these two editions in the `dist-single` folder. You can open them without a server |
+| `npm run dev:simple` | Starts the simple edition while you work on it |
+| `npm run build:manuscript` | Makes the manuscript edition in `dist/manuscript`. It is not published yet |
 
 ## Where things are
 
 | Folder | Contents |
 | --- | --- |
-| `src/tavern` | The new app: the pages, the 5th edition basics, the saving and the colours |
+| `src/editions` | The three editions: how each one starts, its icons, and the pages of the simple edition |
+| `src/tavern` | The shared parts and the pages of the tavern: the pages, the 5th edition basics, the saving and the colours |
 | `src/tavern/rules` | The rules: races, classes, levels, feats, spells, backgrounds and equipment. `howto.ts` has the rules for playing, and `work.ts` works out the numbers |
-| `src/tavern/game` | The adventure. `intent.ts` has the intentions and their points, `things.ts` the things and their qualities, `ways.ts` what a player can do with a quality, `world.ts` the places, creatures and troubles, and `end.ts` the last three scenes. All of them are simple text. `play.ts` puts the scenes together |
+| `src/tavern/game` | The game of questions. `quiz.ts` has the questions, the answers and their points, and `play.ts` turns them into scenes. `things.ts` and `world.ts` name the objects, places and creatures. `intent.ts`, `ways.ts` and `end.ts` belong to an earlier version of the game that no page uses any more |
 | `src/tavern/keepers.ts` | How the ten barkeepers talk, ask and chat |
 | `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |
 | `src/tavern/art` | The pictures. The code draws the pixel art of the tavern. The adventure has painted pictures in the manner of a medieval manuscript: `pages` has the files, `pages.ts` loads them and makes the grey versions, and `tale.ts` puts the scenes together |
 | `scripts/art` | Paints the pictures of the adventure with the [Scriptorium](https://github.com/wesleyandersonza/medieval-manuscript-artwork-tool) tool. Set `SCRIPTORIUM` to its `scriptorium/scripts` folder, and run `python scripts/art/make.py all`, or for example `python scripts/art/make.py places road` |
-| `src/tavern/icons` | The woodcuts of the classes, subclasses, races and backgrounds. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
+| `src/tavern/icons` | The first woodcuts of the classes, subclasses, races and backgrounds. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
+| `scripts/engrave` | The new woodcut tool. It draws the icons of the simple edition as vector files: run `python scripts/engrave/icons.py` with numpy, scipy, opencv and scikit-image |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |
 | `docs/PLAN-5E.md` | The comparison, the plan, and the list of files from the first app that no page uses any more |

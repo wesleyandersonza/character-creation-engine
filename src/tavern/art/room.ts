@@ -96,9 +96,7 @@ const chair = (): Pic => { const p = new Pic(24, 40), w = ramp('#8a5a34'); for (
 
 const lights = (k: number, WARM: RGB): Light[] => [{ x: 440, y: 60, r: 90, c: WARM, k: 0.6 }, { x: 282, y: 124, r: 130, c: WARM, k: 1.0 * k, wide: 1.3 }, { x: 190, y: 30, r: 130, c: WARM, k: 0.86, wide: 1.5 }, ...CANDLES.slice(3).map(([x, y]) => ({ x, y: y - 6, r: 34, c: WARM, k: 0.6 * k })), ...TABLE.map(([x, y]) => ({ x, y, r: 64, c: WARM, k: 0.72 * k, wide: 1.4 })), { x: 20, y: 44, r: 60, c: WARM, k: 0.6 }];
 interface Made { back: HTMLCanvasElement[]; tables: HTMLCanvasElement; leaf: HTMLCanvasElement; chair: HTMLCanvasElement; things: HTMLCanvasElement; shelf: HTMLCanvasElement }
-const rooms = new Map<string, Made>(), HUES = ['#94383c', '#3c5c8c', '#4a7048', '#8a5c28', '#6c4a80', '#2f7074'];
-/** The colour of a floor: the carpet and the banner. The ground floor is always red. */
-export const hueOf = (floor: string) => (floor === 'ground' ? HUES[0] : HUES[1 + Math.floor(dice(floor)() * (HUES.length - 1))]);
+const rooms = new Map<string, Made>();
 function room(hue: string, d: Decor): Made {
   const id = `${hue}|${d.id}`, old = rooms.get(id); if (old) return old; if (rooms.size > 14) rooms.clear();
   const { p, shine } = back(hue, d), keep = (x: number, y: number) => shine[y * RW + x], l = lights(1, d.light);

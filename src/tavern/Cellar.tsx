@@ -5,7 +5,7 @@ import { Btn, Dialog, Field, say } from '../ui/controls';
 import { x } from '../ui/explain';
 import { FRAMES, frameBox, PLACES, type End } from './art/cellar';
 import { lineOf, titleOf, Token } from './bits';
-import { Share } from './hero';
+import { Share } from './Share';
 import type { Spot } from './Scene';
 import { changeHero, endStory, floorOf, getState, onWall, removeHero, undo, useTavern, type Hero } from './store';
 

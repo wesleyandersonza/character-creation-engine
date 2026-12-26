@@ -1,11 +1,12 @@
 /** Files that come in and go out: campaign files from a Game Master, character files, and PDF files that carry a character. */
-import { DECORS, decorFor, type DecorId } from './art/decor';
+import { DECOR_WORDS, decorFor, type DecorId } from './looks';
 import { safeName, saveUrl } from '../app/save';
+import { edition } from './edition';
 import { say } from '../ui/controls';
 import { floorOf, fromFile, getState, takeNews, toFile, undo, type Campaign, type Context, type Hero } from './store';
 
 const KEYS: [RegExp, 'name' | 'gm' | 'level' | 'decor' | 'story'][] = [[/^(campaign name|campaign|name|title)$/, 'name'], [/^(game master|dungeon master|gm|dm)$/, 'gm'], [/^(starting level|start level|level)$/, 'level'], [/^(decor|décor|place|style)$/, 'decor'], [/^(story|background|context|setting)$/, 'story']];
-const decorIn = (s: string): DecorId | undefined => { const w = s.toLowerCase(); return DECORS.find((d) => w.includes(d.id))?.id ?? (w.trim() && decorFor(w) !== 'tavern' ? decorFor(w) : undefined); };
+const decorIn = (s: string): DecorId | undefined => { const w = s.toLowerCase(); return DECOR_WORDS.find((d) => w.includes(d.id))?.id ?? (w.trim() && decorFor(w) !== 'tavern' ? decorFor(w) : undefined); };
 type News = Partial<Context> & { name: string };
 const finish = (r: Record<string, string>, spare: string): News | null => {
   const name = (r.name || spare).trim().slice(0, 80), story = (r.story ?? '').trim().slice(0, 20_000), level = parseInt(r.level ?? '', 10); if (!name || (!r.name && !story)) return null;
@@ -26,7 +27,7 @@ export function readContext(text: string, file = ''): News | null {
 }
 export const writeContext = (c?: Context) => `# Campaign file for the Character Creation Engine
 # Game Master: write after each colon, save the file, and send it to your players.
-# Decor can be: ${DECORS.map((d) => d.id).join(', ')}. If you leave it empty, the app chooses it from your story.
+# Decor can be: ${DECOR_WORDS.map((d) => d.id).join(', ')}. If you leave it empty, the app chooses it from your story.
 Name: ${c?.name ?? ''}
 Game Master: ${c?.gm ?? ''}
 Starting level: ${c?.level ?? 1}
@@ -50,5 +51,5 @@ export async function openFile(f: File, floor?: string): Promise<string | undefi
   if (r === 'old') return bad('This file comes from the Azeroth character sheet app. Its rules are different, so this app cannot open it.');
   if (r !== 'unknown') { say(`The file is open. New characters: ${r.added.length}. New campaigns: ${r.rooms.length}.`, undo); return r.rooms.length === 1 ? r.rooms[0].id : r.added.length && !r.added[0].fate ? floorOf(getState(), r.added[0]) : undefined; }
   const news = readContext(text, f.name); if (!news || text.includes('\u0000')) return bad('The app cannot read this file. Choose a campaign file, or a file that this app saved.');
-  const { campaign, fresh } = takeNews(news, floor); say(fresh ? `${campaign.name} has its own floor now.` : `The news for ${campaign.name} is on the board.`, undo); return campaign.id;
+  const { campaign, fresh } = takeNews(news, floor); say(edition.opened(campaign.name, fresh), undo); return campaign.id;
 }

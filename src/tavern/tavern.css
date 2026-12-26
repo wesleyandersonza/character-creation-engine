@@ -1,5 +1,3 @@
-@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Almendra'; font-weight: 400 700; font-display: swap; src: url('../../node_modules/@fontsource/almendra/files/almendra-latin-700-normal.woff2') format('woff2'); }
 
 /* Light sepia, like parchment. The names of the colours are the same as in src/styles.css, which has the shared buttons and boxes. */
@@ -18,22 +16,11 @@
 :root.strong { --ink: #271c0c; --soft: #46371f; --line: #5d4a2c; --hair: #8f7a5a; --accent-line: #6b4d1a; --accent-ink: #573b0f; }
 :root.dusk.strong { --ink: #fff8e8; --soft: #ece0c6; --line: #d3c19d; --hair: #a08c6b; --accent-line: #dcc08e; --accent-ink: #f0d9ab; }
 
-.later { padding: 1rem; border: 1.5px dashed var(--line); border-radius: var(--r); } .later ul { margin-top: .5rem; padding-left: 1.4rem; } .facts + .later, .plain-list + .later { margin-top: 1rem; }
-.says { font-size: 1.2rem; margin: 0 0 1rem; padding: .25rem 0 .25rem 1rem; border-left: 4px solid var(--accent-line); }
-.here { align-self: center; color: var(--soft); } .step-count { margin: .4rem 0 .75rem; }
-.token { display: grid; place-items: center; flex: none; width: 3.4rem; height: 3.4rem; border: 1.5px solid var(--accent-line); border-radius: 50%; background: var(--panel); font: 700 1.4rem/1 var(--head-font); }
-/* A woodcut is a mask, so that it has the colour of the text. */
-.cut { display: block; flex: none; width: 4.6rem; height: 4.6rem; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; } .cut.large { width: 6rem; height: 6rem; } .token .cut { width: 2.5rem; height: 2.5rem; }
-@media (forced-colors: active) { .cut { forced-color-adjust: none; background: CanvasText; } }
-.hello { display: flex; align-items: center; gap: 1rem; margin: .25rem 0 1rem; } .hello > div { flex: 1; min-width: 0; } .hello .lead { margin-bottom: 0; } .narrow .hello .cut { width: 4rem; height: 4rem; } .narrow .hello .cut ~ .cut, .tiny .hello .cut { display: none; }
 
-h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 /* The pixel art keeps its hard edges */
 .scene { display: block; width: 100%; image-rendering: pixelated; border-radius: 10px; background: #2b1c1c; } .scene.can { cursor: pointer; } .app:has(.scene-box) .topbar { max-width: 88rem; }
 .scene-box { position: relative; margin: .75rem auto; max-width: min(100%, calc(62vh * 16 / 9)); } .scene-box .scene { aspect-ratio: 16 / 9; } .scene-box.part .scene { aspect-ratio: 16 / 6.4; } .narrow .scene-box.part .scene { aspect-ratio: 16 / 8; }
 .topbar, .scene-box { view-transition-class: stays; } .scene-box { view-transition-name: room; } ::view-transition-old(room) { display: none; } ::view-transition-new(room) { animation: none; } ::view-transition-group(room) { animation-duration: .3s; }
-.figure { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; font-size: 1.15rem; } .figure .token { width: 4.5rem; height: 4.5rem; font-size: 2.2rem; } .figure > div, .figure > p { min-width: 0; }
-.big .glyph { grid-row: 1 / span 2; }
 
 /* Things in the tavern that a person can choose */
 .spot { display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 0; min-height: 6.5rem; padding: .9rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); text-align: center; line-height: 1.3; }
@@ -50,21 +37,7 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .strip { display: flex; gap: .5rem; margin-bottom: 1rem; height: 9rem; min-height: 144px; } .narrow .strip { height: 7rem; min-height: 112px; } .strip > .scene { flex: 1; min-width: 0; height: 100%; }
 .front-small { position: relative; flex: none; height: 100%; aspect-ratio: 84 / 72; padding: 0; border: 0; border-radius: 10px; background: #2b1c1c; color: var(--ink); overflow: hidden; } .front-small .scene { height: 100%; }
 .front-small b { position: absolute; inset: auto 0 0; padding: .2rem .3rem; background: var(--panel); font: 700 .95rem/1.2 var(--body-font); } .front-small:hover b { background: var(--accent-soft); } .tiny .strip { height: auto; flex-direction: column; } .tiny .front-small { width: 100%; height: auto; } .tiny .strip > .scene { flex: none; height: 144px; }
-.steps .btn { flex: 0 1 auto; }
-/* On a phone, the woodcut stands beside the text, so that the list stays short. */
-.narrow .pick:has(.cut) { grid-template-columns: auto minmax(0, 1fr); column-gap: .9rem; } .narrow .pick:has(.cut) > .cut { grid-area: 1 / 1 / span 5 / 2; align-self: center; } .narrow .pick:has(.cut) > :not(.cut) { grid-column: 2; } .micro .pick:has(.cut) { grid-template-columns: minmax(0, 1fr); } .micro .pick:has(.cut) > :is(.cut, :not(.cut)) { grid-area: auto; }
 
-/* Choices, scores and the numbers of the sheet */
-.choice-box { margin: 1rem 0; padding: .2rem 1rem 1rem; border: 1px solid var(--hair); border-radius: 10px; background: var(--page); } .choice-box .picks, .choice-box .row { margin-top: .6rem; } .open { font-weight: 700; color: var(--bad-ink); } .btn:disabled .sr { color: inherit; } .pick:disabled { border-style: dashed; background: transparent; color: var(--soft); cursor: default; }
-.features li { line-height: 1.5; } h3 .soft { font-weight: 400; font-size: .95rem; } .idea { display: flex; flex-wrap: wrap; align-items: end; gap: 0 .75rem; } .idea .field { flex: 1 1 16rem; } .idea .btn { margin-bottom: .5rem; }
-.scores { list-style: none; margin: 1rem 0; padding: 0; } .scores li { display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(5rem, .8fr) auto; gap: .4rem 1rem; align-items: center; max-width: none; padding: .5rem 0; border-top: 1px solid var(--hair); } .scores .field, .scores .stepper { margin: 0; } .scores select { min-width: 5.5rem; } .scores output b { font-size: 1.5rem; } .scores .tag { margin-left: .4rem; } .sum { color: var(--soft); }
-.narrow .scores li { grid-template-columns: minmax(0, 1fr) auto; } .narrow .scores li > :first-child, .narrow .sum { grid-column: 1 / -1; } .narrow .scores li > output { justify-self: end; } .narrow .sum { grid-row: 3; } .narrow .sum:empty { display: none; } .micro .scores li { grid-template-columns: minmax(0, 1fr); } .micro .scores li > * { grid-area: auto !important; justify-self: start !important; }
-.goods { list-style: none; margin: .75rem 0; padding: 0; } .goods li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; max-width: none; padding: .5rem 0; border-top: 1px solid var(--hair); } .goods li > span { flex: 1 1 14rem; min-width: 0; } .goods .stepper { margin: 0; }
-.glance, .sheet-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.4rem, 100%), 1fr)); gap: .5rem; margin: .75rem 0; } .glance .num { font-size: .95rem; } .num small { font-size: 1rem; color: var(--soft); }
-.lines { list-style: none; margin: 0; padding: 0; } .lines li { display: flex; align-items: center; gap: .6rem; max-width: none; padding: .42rem .2rem; border-top: 1px solid var(--hair); } .lines li > b:last-child { flex: none; margin-left: auto; font-size: 1.15rem; white-space: nowrap; } .lines li > span:not(.mark, .sr) { min-width: 0; }
-.mark { flex: none; width: .8rem; height: .8rem; border: 1.5px solid var(--line); border-radius: 50%; } .m1, .m2 { background: var(--accent-ink); border-color: var(--accent-ink); } .m2 { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent-ink); }
-.end-line { align-items: end; } .end-line .field { flex: 1 1 14rem; } .end-line .btn { margin-bottom: .5rem; } .note .todo { margin-top: .4rem; } .note > div:first-child { flex: 1 1 20rem; min-width: 0; } .hello + .note { margin-top: 0; }
-.chosen { margin-bottom: .75rem; } .level-up { margin-bottom: 1rem; } .goods li > span > .soft { line-height: 1.7; }
 
 /* The tavern is one picture that fills the screen. On a low screen it is higher than the screen, so that everything in it stays large enough. */
 .wide-picture { position: relative; padding-bottom: 0; } .wide-picture .scene-box { position: fixed; inset: 0; z-index: 0; max-width: none; margin: 0; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .wide-picture .scene-box .scene { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
@@ -96,7 +69,6 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 @media (hover: hover) { .hotspot:hover { cursor: pointer; } .hotspot:hover .sign { filter: brightness(1.22); animation: sway 1.1s ease-in-out; } } @keyframes sway { 25% { rotate: 1.8deg; } 60% { rotate: -1.2deg; } 85% { rotate: .5deg; } } .calm .hotspot:hover .sign { animation: none; } @media (prefers-reduced-motion: reduce) { .hotspot:hover .sign { animation: none; } .whisper { transition: none; } }
 .look { position: absolute; z-index: 5; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid transparent; border-image: var(--board) 20 fill / 20px / 0 repeat; background: transparent; color: var(--sign-ink); image-rendering: pixelated; } .look .glyph { width: 30px; height: 30px; } .look.left { left: 10px; } .look.left .glyph { transform: scaleX(-1); } .look.right { right: 10px; }
 .decors { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); } .decors .scene { aspect-ratio: 240 / 150; border-radius: 0; } .keeps { grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); } .keep-picture { width: 128px; height: 160px; margin: 0 auto; background: #4a3430; border-radius: 0; }
-.todo-steps { padding-left: 1.4rem; display: grid; gap: .9rem; } .todo-steps .btn { margin-top: .4rem; }
 /* The tour: gold, with the hard edges of the pixel art */
 .tour-box, .tour-arrow { position: fixed; z-index: 11; pointer-events: none; } .tour-box { border: 5px solid #f2bf3c; box-shadow: 0 0 0 3px #3a2410, inset 0 0 0 3px #3a2410, 0 0 24px 6px #f2bf3c88; animation: glow 1.6s steps(4) infinite alternate; } @keyframes glow { to { border-color: #ffe9a0; box-shadow: 0 0 0 3px #3a2410, inset 0 0 0 3px #3a2410, 0 0 34px 12px #ffe9a0aa; } }
 .tour-arrow { width: 54px; height: 66px; margin: -66px 0 0 -27px; filter: drop-shadow(0 4px 0 #3a241055); } .tour-arrow svg { display: block; width: 100%; height: 100%; animation: hover .9s steps(5) infinite alternate; } @keyframes hover { from { transform: translateY(-14px); } to { transform: translateY(-2px); } }
@@ -158,7 +130,6 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .open-line { padding: .5rem 1rem; } .open-line p { margin: 0; }
 :root:not(.narrow) .rpg.fight { grid-template-columns: 20.5rem minmax(0, 1fr); }
 .table-say .btn.quiet { color: #ffe9bd; }
-.cut.small { width: 3rem; height: 3rem; } .cut-head { display: flex; align-items: center; gap: .6rem; } .signs { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .5rem 0; } .signs .cut { width: 5rem; height: 5rem; }
 .entry.with-cut { grid-template-columns: auto minmax(0, 1fr); column-gap: .8rem; } .entry.with-cut > .cut { grid-area: 1 / 1 / span 3 / 2; align-self: center; } .entry.with-cut > :not(.cut) { grid-column: 2; } .micro .entry.with-cut { grid-template-columns: minmax(0, 1fr); } .micro .entry.with-cut > * { grid-area: auto; }
 
 /* The adventure: the picture fills the page. The portrait and the words are one block at the upper left, and it lies over the picture. */
@@ -175,11 +146,17 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .roll { position: fixed; inset: 0; z-index: 60; } .roll canvas { width: 100%; height: 100%; } @keyframes appear { from { opacity: 0; } } .calm :is(.dialogue .words, .tip, .tale-page .scene-box) { animation: none; } @media (prefers-reduced-motion: reduce) { .dialogue .words, .tip, .in-tale .tale-page .scene-box { animation: none; } }
 /* A tall screen: the words stay beside the portrait. What a thing does is explained below the picture. */
 :root:not(.side) .tale-page { --high: max(15rem, 240px); --pic: min(39vw, 11rem); padding-bottom: 6rem; } :root:not(.side) .in-tale .tale-page .scene-box { height: calc(var(--high) + min(100vw, 54dvh)); } :root:not(.side) .dialogue { padding-right: 0; } :root:not(.side) .story { border-width: 0 0 4px; outline-width: 0; } :root:not(.side) .dialogue h1 { font-size: 1.2rem; } :root:not(.side) .more-words { position: static; align-self: flex-end; margin: 0 6px 6px; } :root:not(.side) .dialogue .words { padding: .5rem .7rem; } :root:not(.side) .dialogue .says { font-size: 1.05rem; } :root:not(.side) .back-die { top: calc(var(--high) + min(100vw, 54dvh) + 12px); right: 8px; } :root:not(.side) .portrait figcaption { font-size: min(1rem, 20px); }
-:root:not(.side) .scene-box:has(.tip) ~ .story .back-die { visibility: hidden; }
-:root:not(.side) .tale-page .tip { position: fixed; left: 8px !important; top: auto !important; bottom: 8px; right: 8px; width: auto; max-width: none; transform: none; }
+/* On a tall screen, the complete answer stands in the box with the words, so that it does not cover the other answers. */
+:root:not(.side):not(.low) .tale-page .tip { display: none; } :root:is(.side, .low) .tip-words { display: none; }
+:root.low:not(.side) .tale-page .tip { position: fixed; transform: none; top: auto !important; bottom: 8px; right: 8px; }
 :root.low:not(.side) .tale-page { --high: max(8.2rem, 132px); --pic: max(8.2rem, 132px); padding-bottom: 0; } :root.low:not(.side) .in-tale .tale-page .scene-box { height: max(calc(100dvh - 68px), calc(var(--high) + 186px)); } :root.low:not(.side) .back-die { top: 4px; } :root.low:not(.side) .dialogue { padding-right: 7.4rem; } :root.low:not(.side) .more-words { position: absolute; margin: 0; } :root.low:not(.side) .tale-page .tip { left: auto !important; width: min(300px, 40vw); }
 .teller { display: flex; gap: 1rem; align-items: flex-start; } .teller .portrait { flex: none; width: 112px; height: 112px; border: 3px solid #b8862c; } .teller > div { min-width: 0; } .tiny .teller { display: grid; } .teller .speech { margin-top: .5rem; }
 .bubble { position: absolute; z-index: 6; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; width: max-content; max-width: min(15rem, 62vw); padding: .4rem .7rem; border: 3px solid #2c1a10; background: #fbf0d4; color: #2c1a10; font: 400 min(1.05rem, 22px)/1.3 var(--body-font, inherit); text-align: center; text-wrap: balance; pointer-events: none; animation: appear .25s; box-shadow: 0 3px 0 #1a0e0866; } .bubble::after { content: ''; position: absolute; left: calc(50% - 7px); top: 100%; width: 12px; height: 9px; background: #2c1a10; clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .bubble.beside { z-index: 3; left: 50%; top: calc(var(--head, 4.6rem) + .4rem); bottom: auto; translate: 34% 0; max-width: min(17rem, 34vw); } .bubble.beside::after { left: auto; right: 100%; top: 1.4rem; width: 11px; height: 14px; clip-path: polygon(100% 0, 100% 100%, 0 50%); } .hotspot:has(.bubble) { z-index: 3; } .hotspot:is(:hover, :focus-visible) .bubble, .is-inspecting .bubble { visibility: hidden; }
 @media (max-width: 640px) { .bubble.beside { top: calc(var(--scene, 60dvh) * .34); translate: -50% 0; max-width: 78vw; } .bubble.beside::after { right: auto; left: calc(50% - 7px); top: auto; bottom: 100%; width: 14px; height: 10px; clip-path: polygon(0 100%, 100% 100%, 50% 0); } } .calm .bubble { animation: none; } @media (prefers-reduced-motion: reduce) { .bubble { animation: none; } }
 .telling .talk { position: relative; z-index: 1; }
+
+/* An answer: its short words stand below the object. */
+.answer > span { position: absolute; left: 50%; bottom: -4px; translate: -50% 0; width: max-content; max-width: calc(100% + 10px); padding: 1px 6px 3px; border: 2px solid #b8862c; background: #1c1018e8; color: #ffe9bd; font: 700 min(1.05rem, 20px)/1.15 var(--head-font); text-wrap: balance; } .answer:is(:hover, :focus-visible) > span { background: #b8862c; color: #1c1018; }
+:root:not(.side) .answer > span { max-width: 100%; padding: 0 3px 2px; font-size: min(.95rem, 15px); }
+:root.low:not(.side) .answer > span { bottom: 6px; }

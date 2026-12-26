@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { getClass, RACE_LIST, CLASSES, SUB_LINE } from './basics';
-import { floorOf, floors, GROUND, titleOf, useTavern, type Campaign, type Hero } from './store';
+import { changeHero, floorOf, floors, GROUND, titleOf, useTavern, type Campaign, type Hero } from './store';
 import { Cut } from './Cut';
-import { Btn, Select, Stepper, Toggle } from '../ui/controls';
+import { edition } from './edition';
+import { Btn, Field, Pick, Select, Stepper, Toggle } from '../ui/controls';
 import type { Build } from './rules/model';
 import { levelIn, totalOf, whyNot } from './rules/multi';
 import { scoresNow } from './rules/work';
@@ -48,8 +49,20 @@ export function MoreClasses({ b, set }: { b: Build; set: (p: Partial<Build>) => 
       {totalOf(b) < 20 ? <><p>Choose another class to add its first level.</p><div className="row tight">{free.map(({ c, no }) => <Btn key={c.id} disabled={!!no} title={no} onClick={() => set(levelIn(b, c.id))}>{c.name}{no && <span className="soft"> ({no})</span>}</Btn>)}</div></> : <p>Level 20 is the highest level.</p>}</>}
   </Box>;
 }
-export function CampaignSelect({ value, set, none = 'No campaign yet (ground floor)' }: { value: string | null; set: (v: string | null) => void; none?: string }) {
+export function CampaignSelect({ value, set, none = edition.alone }: { value: string | null; set: (v: string | null) => void; none?: string }) {
   const list = floors(useTavern((s) => s.campaigns));
   return <Select label="Campaign" k="campaign" value={list.some((c) => c.id === value) ? value! : ''} set={(v) => set(v || null)} options={[{ value: '', label: none }, ...list.map((c) => ({ value: c.id, label: c.name }))]} />;
+}
+/** The campaign of a character, and whether this is the main character or a backup. */
+export function Place({ d, set }: { d: Pick<Hero, 'campaign' | 'role'>; set: (p: Partial<Pick<Hero, 'campaign' | 'role'>>) => void }) {
+  const known = useTavern((s) => s.campaigns).some((c) => c.id === d.campaign);
+  return <><CampaignSelect value={d.campaign} set={(campaign) => set({ campaign, role: campaign ? d.role : 'main' })} />{known ? <Pick label="Role in this campaign" k="backup" value={d.role} set={(role) => set({ role })} options={[{ value: 'main', label: 'Main character' }, { value: 'backup', label: 'Backup character' }]} /> : <p className="soft">{edition.start}</p>}</>;
+}
+export const StepNav = ({ list, now, to }: { list: readonly { id: string; name: string }[]; now: string; to: (id: string) => void }) => <nav className="steps" aria-label="Steps">{list.map((t) => <button key={t.id} type="button" className="btn toggle" aria-current={t.id === now ? 'step' : undefined} onClick={() => to(t.id)}>{t.name}</button>)}</nav>;
+
+/** A name must not be empty, so an empty box keeps the last name. */
+export function NameField({ h }: { h: Hero }) {
+  const [name, setName] = useState(h.name);
+  return <><Field label="Name of the character" value={name} set={(v) => { setName(v); if (v.trim()) changeHero(h.id, { name: v.trim().slice(0, 80) }, 'name'); }} />{!name.trim() && <p role="alert">Enter a name. Until then, the name stays {h.name}.</p>}</>;
 }
 export { titleOf };

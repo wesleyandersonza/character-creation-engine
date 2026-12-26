@@ -2,7 +2,8 @@ import { existsSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FEET, person, PW } from '../src/tavern/art/people';
 import { Pic, ramp } from '../src/tavern/art/px';
-import { hueOf, RH, RW, SEATS, seatBox, seatsFor } from '../src/tavern/art/room';
+import { hueOf } from '../src/tavern/looks';
+import { RH, RW, SEATS, seatBox, seatsFor } from '../src/tavern/art/room';
 import { CLASSES, RACE_LIST, RACES } from '../src/tavern/basics';
 
 it('has a woodcut for every race and class, and keeps the files small', () => { for (const n of [...RACES, ...CLASSES].map((x) => x.id).concat('mug')) { const f = `src/tavern/icons/${n}.png`; expect(existsSync(f), n).toBe(true); expect(statSync(f).size, n).toBeLessThan(25_000); } });

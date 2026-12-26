@@ -1,0 +1,31 @@
+/* The parts that every edition uses: icons, choices, scores, lists and the numbers of the sheet. The colours come from the edition. */
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('../../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
+
+.later { padding: 1rem; border: 1.5px dashed var(--line); border-radius: var(--r); } .later ul { margin-top: .5rem; padding-left: 1.4rem; } .facts + .later, .plain-list + .later { margin-top: 1rem; }
+.says { font-size: 1.2rem; margin: 0 0 1rem; padding: .25rem 0 .25rem 1rem; border-left: 4px solid var(--accent-line); }
+.here { align-self: center; color: var(--soft); } .step-count { margin: .4rem 0 .75rem; }
+.token { display: grid; place-items: center; flex: none; width: 3.4rem; height: 3.4rem; border: 1.5px solid var(--accent-line); border-radius: 50%; background: var(--panel); font: 700 1.4rem/1 var(--head-font); }
+/* A woodcut is a mask, so that it has the colour of the text. */
+.cut { display: block; flex: none; width: 4.6rem; height: 4.6rem; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; } .cut.large { width: 6rem; height: 6rem; } .token .cut { width: 2.5rem; height: 2.5rem; }
+@media (forced-colors: active) { .cut { forced-color-adjust: none; background: CanvasText; } }
+.hello { display: flex; align-items: center; gap: 1rem; margin: .25rem 0 1rem; } .hello > div { flex: 1; min-width: 0; } .hello .lead { margin-bottom: 0; } .narrow .hello .cut { width: 4rem; height: 4rem; } .narrow .hello .cut ~ .cut, .tiny .hello .cut { display: none; }
+h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
+.figure { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; font-size: 1.15rem; } .figure .token { width: 4.5rem; height: 4.5rem; font-size: 2.2rem; } .figure > div, .figure > p { min-width: 0; }
+.big .glyph { grid-row: 1 / span 2; }
+.steps .btn { flex: 0 1 auto; }
+/* On a phone, the woodcut stands beside the text, so that the list stays short. */
+.narrow .pick:has(.cut) { grid-template-columns: auto minmax(0, 1fr); column-gap: .9rem; } .narrow .pick:has(.cut) > .cut { grid-area: 1 / 1 / span 5 / 2; align-self: center; } .narrow .pick:has(.cut) > :not(.cut) { grid-column: 2; } .micro .pick:has(.cut) { grid-template-columns: minmax(0, 1fr); } .micro .pick:has(.cut) > :is(.cut, :not(.cut)) { grid-area: auto; }
+/* Choices, scores and the numbers of the sheet */
+.choice-box { margin: 1rem 0; padding: .2rem 1rem 1rem; border: 1px solid var(--hair); border-radius: 10px; background: var(--page); } .choice-box .picks, .choice-box .row { margin-top: .6rem; } .open { font-weight: 700; color: var(--bad-ink); } .btn:disabled .sr { color: inherit; } .pick:disabled { border-style: dashed; background: transparent; color: var(--soft); cursor: default; }
+.features li { line-height: 1.5; } h3 .soft { font-weight: 400; font-size: .95rem; } .idea { display: flex; flex-wrap: wrap; align-items: end; gap: 0 .75rem; } .idea .field { flex: 1 1 16rem; } .idea .btn { margin-bottom: .5rem; }
+.scores { list-style: none; margin: 1rem 0; padding: 0; } .scores li { display: grid; grid-template-columns: minmax(8rem, 1fr) auto minmax(5rem, .8fr) auto; gap: .4rem 1rem; align-items: center; max-width: none; padding: .5rem 0; border-top: 1px solid var(--hair); } .scores .field, .scores .stepper { margin: 0; } .scores select { min-width: 5.5rem; } .scores output b { font-size: 1.5rem; } .scores .tag { margin-left: .4rem; } .sum { color: var(--soft); }
+.narrow .scores li { grid-template-columns: minmax(0, 1fr) auto; } .narrow .scores li > :first-child, .narrow .sum { grid-column: 1 / -1; } .narrow .scores li > output { justify-self: end; } .narrow .sum { grid-row: 3; } .narrow .sum:empty { display: none; } .micro .scores li { grid-template-columns: minmax(0, 1fr); } .micro .scores li > * { grid-area: auto !important; justify-self: start !important; }
+.goods { list-style: none; margin: .75rem 0; padding: 0; } .goods li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; max-width: none; padding: .5rem 0; border-top: 1px solid var(--hair); } .goods li > span { flex: 1 1 14rem; min-width: 0; } .goods .stepper { margin: 0; }
+.glance, .sheet-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.4rem, 100%), 1fr)); gap: .5rem; margin: .75rem 0; } .glance .num { font-size: .95rem; } .num small { font-size: 1rem; color: var(--soft); }
+.lines { list-style: none; margin: 0; padding: 0; } .lines li { display: flex; align-items: center; gap: .6rem; max-width: none; padding: .42rem .2rem; border-top: 1px solid var(--hair); } .lines li > b:last-child { flex: none; margin-left: auto; font-size: 1.15rem; white-space: nowrap; } .lines li > span:not(.mark, .sr) { min-width: 0; }
+.mark { flex: none; width: .8rem; height: .8rem; border: 1.5px solid var(--line); border-radius: 50%; } .m1, .m2 { background: var(--accent-ink); border-color: var(--accent-ink); } .m2 { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--accent-ink); }
+.end-line { align-items: end; } .end-line .field { flex: 1 1 14rem; } .end-line .btn { margin-bottom: .5rem; } .note .todo { margin-top: .4rem; } .note > div:first-child { flex: 1 1 20rem; min-width: 0; } .hello + .note { margin-top: 0; }
+.chosen { margin-bottom: .75rem; } .level-up { margin-bottom: 1rem; } .goods li > span > .soft { line-height: 1.7; }
+.todo-steps { padding-left: 1.4rem; display: grid; gap: .9rem; } .todo-steps .btn { margin-top: .4rem; }
+.cut.small { width: 3rem; height: 3rem; } .cut-head { display: flex; align-items: center; gap: .6rem; } .signs { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .5rem 0; } .signs .cut { width: 5rem; height: 5rem; }

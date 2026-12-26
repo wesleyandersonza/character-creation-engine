@@ -44,7 +44,7 @@ self.addEventListener('fetch', (e) => {
   if (address.startsWith(`${HOME}assets/`) || known.has(address)) e.respondWith(file(request, address));
 });
 
-/** Copies every file of this version, then the page, and then removes the copies of the versions before it. The page asks for this when it has finished loading. */
+/** Copies every file of this version, then the page, and then removes the copies of the versions before it. The other editions of the app have folders below this address, and their copies stay. The page asks for this when it has finished loading. */
 async function keep() {
   const store = await caches.open(STORE);
   const one = async (f) => {
@@ -61,7 +61,7 @@ async function keep() {
     if ((text.match(/assets\/[\w.-]+/g) ?? []).some((a) => !known.has(HOME + a))) return;
     await store.put(HOME, answer);
   }
-  const names = await caches.keys(); for (const name of names.slice(0, names.indexOf(STORE))) if (name.includes(HOME)) await caches.delete(name);
+  const names = await caches.keys(); for (const name of names.slice(0, names.indexOf(STORE))) if (name.startsWith(`sheets ${HOME} `)) await caches.delete(name);
 }
 let work;
 self.addEventListener('message', (e) => { if (e.data === 'keep') e.waitUntil(work ??= keep().finally(() => { work = undefined; })); });

@@ -14,11 +14,8 @@ export function ramp(h: string): Ramp {
   const r: Ramp = [mix(c, dark, 0.62), mix(c, dark, 0.34), c, mix(c, light, 0.24), mix(c, light, 0.48)];
   ramps.set(h, r); return r;
 }
-/** Numbers that look random but are the same every time. */
-export function dice(seed: string | number) {
-  let h = 1779033703; const t = String(seed); for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 3432918353);
-  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-}
+export { dice } from '../looks';
+import { dice } from '../looks';
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 /** A number between 0 and 1 for the dotted pattern. */
 export const dot = (x: number, y: number) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;

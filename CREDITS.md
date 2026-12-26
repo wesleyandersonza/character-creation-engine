@@ -11,7 +11,7 @@ This is an unofficial aid for personal use. It is not made, approved or sponsore
 
 ## Pictures of this app
 
-All pictures were made for this app as code. The woodcuts of the classes, the subclasses, the races, the backgrounds and the mug are drawn by `scripts/icons`. The pixel art of the tavern, the people and the landscape is drawn by `src/tavern/art`. Nothing is copied from a book, a game or a collection of pictures. The headings use the font Almendra, and the text uses Atkinson Hyperlegible.
+All pictures were made for this app as code. The woodcuts of the classes, the subclasses, the races, the backgrounds and the mug are drawn by `scripts/icons`, and the new ones of the simple edition by `scripts/engrave`. The pixel art of the tavern, the people and the landscape is drawn by `src/tavern/art`. Nothing is copied from a book, a game or a collection of pictures. The headings use the font Almendra, and the text uses Atkinson Hyperlegible.
 
 The other parts of this page describe the files of the first app that are still in the repository. Most of them are not used in this app. See [docs/PLAN-5E.md](docs/PLAN-5E.md).
 
@@ -39,7 +39,7 @@ The pictures of "Let's play a game..." were painted with the Scriptorium tool of
 
 ## Fonts
 
-All fonts have the [SIL Open Font License 1.1](https://openfontlicense.org) and come from the [Fontsource](https://fontsource.org) packages.
+The headings of the simple edition use EB Garamond. All fonts have the [SIL Open Font License 1.1](https://openfontlicense.org) and come from the [Fontsource](https://fontsource.org) packages.
 
 | Use | Font |
 | --- | --- |

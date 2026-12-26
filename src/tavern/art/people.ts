@@ -1,7 +1,8 @@
 /** The people of the tavern. Race, class and a few details from the name of the character make each one look different. */
 import { dice, hex, mix, Pic, ramp, type Ramp, type RGB } from './px';
 
-export interface Looks { id: string; race: string; cls: string }
+import type { Looks } from '../looks';
+export type { Looks };
 export type View = 'front' | 'back' | 'side';
 /** The size of the picture of one person. The feet stand on the line FEET, in the middle. */
 export const PW = 44, PH = 60, FEET = 57, MID = 22;

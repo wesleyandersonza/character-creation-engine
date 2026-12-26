@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } });
-let S: typeof import('../src/tavern/store'), F: typeof import('../src/tavern/files'), P: typeof import('../src/tavern/pdf'), D: typeof import('../src/tavern/art/decor');
-beforeAll(async () => { S = await import('../src/tavern/store'); F = await import('../src/tavern/files'); P = await import('../src/tavern/pdf'); D = await import('../src/tavern/art/decor'); });
+let S: typeof import('../src/tavern/store'), F: typeof import('../src/tavern/files'), P: typeof import('../src/tavern/pdf'), D: typeof import('../src/tavern/looks');
+beforeAll(async () => { S = await import('../src/tavern/store'); F = await import('../src/tavern/files'); P = await import('../src/tavern/pdf'); D = await import('../src/tavern/looks'); });
 const font = (n: string) => new Uint8Array(readFileSync(`node_modules/@fontsource/${n}.woff`));
 
 describe('campaign files', () => {
