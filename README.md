@@ -16,7 +16,7 @@ The main page (`/`, in `src/editions/home`) shows a frame for each edition, and 
 | --- | --- | --- | --- |
 | Simple | `/simple/` | Plain pages in black, white and light grey, with woodcut icons. It makes a sheet quickly and sends it to the Game Master | Ready, with all icons in the new style |
 | Pixel | `/pixel/` | The tavern, with animations | Ready, with pixel art for all scenes and icons |
-| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready. [docs/ART-LIST-MEDIEVAL.md](docs/ART-LIST-MEDIEVAL.md) lists the pictures that it still needs |
+| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready, and every answer brings a colour into them: red, blue, green, gold or violet. `src/tavern/game/colours.ts` decides which one. [docs/ART-LIST-MEDIEVAL.md](docs/ART-LIST-MEDIEVAL.md) lists the pictures that it still needs |
 
 All editions save in the same place, so a character from one edition also opens in the others, in the same browser. Each edition has its own folder in `src/editions`. The differences for the shared parts are in `src/tavern/edition.ts`.
 
@@ -88,7 +88,7 @@ These commands check and build the app:
 | `npm run build` | Makes the main page in the `dist` folder, the pixel edition in `dist/pixel` and the simple edition in `dist/simple` |
 | `npm run build:single` | Makes one HTML file for each of these two editions in the `dist-single` folder. You can open them without a server |
 | `npm run dev:simple` | Starts the simple edition while you work on it |
-| `npm run build:manuscript` | Makes the manuscript edition in `dist/manuscript`. It is not published yet |
+| `npm run build:manuscript` | Makes the manuscript edition in `dist/manuscript`. It is not published yet. `npx vite build --mode manuscript-single` makes one HTML file of it |
 
 ## Where things are
 
@@ -98,6 +98,7 @@ These commands check and build the app:
 | `src/tavern` | The shared parts and the pages of the tavern: the pages, the 5th edition basics, the saving and the colours |
 | `src/tavern/rules` | The rules: races, classes, levels, feats, spells, backgrounds and equipment. `howto.ts` has the rules for playing, and `work.ts` works out the numbers |
 | `src/tavern/game` | The game of questions. `quiz.ts` has the questions, the answers and their points, and `play.ts` turns them into scenes. `things.ts` and `world.ts` name the objects, places and creatures. `intent.ts`, `ways.ts` and `end.ts` belong to an earlier version of the game that no page uses any more |
+| `src/tavern/game/colours.ts` | The five colour themes of the manuscript edition, the classes that belong to each of them, and their strength after every answer |
 | `src/tavern/keepers.ts` | How the ten barkeepers talk, ask and chat |
 | `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |

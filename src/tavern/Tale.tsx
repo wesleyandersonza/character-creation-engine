@@ -8,8 +8,9 @@ import { PIXELS, usePages } from './art/pages';
 import { KEEPS } from './art/people';
 import { PORTRAIT } from './art/portrait';
 import { paintKeep, wallOf } from './Keep';
-import { BOX, drawTale, GOLD, PLACE_NAMES, readyPages, SH, SW, thingBox, type Mood, type Stage } from './art/tale';
+import { BOX, drawTale, GOLD, PLACE_NAMES, readyPages, SH, SW, thingBox, type Mood, type Stage, type Tint } from './art/tale';
 import type { Act, TaleScene } from './game/play';
+import { THEMES } from './game/colours';
 
 import { VOICES } from './keepers';
 import { ease, fit, lay, sheet, still, useLoop } from './Scene';
@@ -70,7 +71,7 @@ function Words({ children }: { children: ReactNode }) {
 }
 // ---- One scene ----
 interface Tip { x: number; y: number; title: string; text: string; tap?: boolean }
-export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { scene: TaleScene; no: number; total: number; who: number; decor: string; back: () => void; backLabel: string; /** The player has seen the answer of the barkeep and goes on. */ take: (act: number) => void }) {
+export function Tale({ scene, no, total, who, decor, back, backLabel, take, before, after }: { /** The colour of the world before this question, and after each of its answers. Without them, the world stays grey. */ before?: Tint; after?: (Tint | undefined)[]; scene: TaleScene; no: number; total: number; who: number; decor: string; back: () => void; backLabel: string; /** The player has seen the answer of the barkeep and goes on. */ take: (act: number) => void }) {
   const voice = VOICES[who], [begin, setBegin] = useState(() => { const r = rolling && !still(); rolling = false; return r; }), [chosen, setChosen] = useState(-1), [done, setDone] = useState(false), [near, setNear] = useState(false), [taking, setTaking] = useState(false), [tip, setTip] = useState<Tip | null>(null), hot = useRef(-1), box = useRef<HTMLElement>(null), page = useRef<HTMLDivElement>(null), ref = useRef<HTMLCanvasElement>(null), here = usePages(), run = useRef({ q: 0, taken: 0, lit: [] as number[], since: 0, gone: false }), spots = useRef(new Map<string, HTMLButtonElement>()), kind = useRef('mouse'), /** The object that a finger has touched once. */ armed = useRef(-1);
   const act = scene.acts[chosen] as Act | undefined, area = scene.gold === 'door' ? { x: 204, y: 96, w: 122, h: 210 } : BOX.gold;
   const goOn = { tale: `Take ${scene.goldName}`, lake: 'Look at your face, and go on', door: 'Go through the gold door', throne: 'Take the gold crown' }[scene.kind];
@@ -78,7 +79,7 @@ export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { 
   useLoop(ref, (t, dt) => {
     const c = ref.current!, s = run.current, all = readyPages(stage); if (all) s.since += dt; if (act && !done) { s.q = Math.min(1, s.q + dt / 1.6); if (s.q >= 1) setDone(true); } if (taking) { s.taken = Math.min(1, s.taken + dt / 0.8); if (s.taken >= 1 && !s.gone) { s.gone = true; take(chosen); } }
     let busy = !all || (!!act && !done); scene.things.forEach((_, i) => { const wave = !still() && !act && s.since > 0.6 + i * 0.22 && s.since < 1.3 + i * 0.22 ? 0.8 : 0, want = act ? 0 : hot.current === i ? 1 : wave, n = s.lit[i] ?? 0; s.lit[i] = still() ? want : n + (want - n) * Math.min(1, dt * 9); if (Math.abs(want - s.lit[i]) > 0.02) busy = true; });
-    const mood: Mood = { lit: s.lit, held: done ? chosen : -1, targets: done && !taking ? ['gold'] : [], near: near ? 'gold' : '', taken: ease(s.taken), back: 0, act: act && !done ? { q: s.q, thing: chosen, target: 'gold', color: act.color, kind: 'bless', react: act.react, lost: false } : undefined, after: done ? act!.react : undefined };
+    const mood: Mood = { lit: s.lit, held: done ? chosen : -1, targets: done && !taking ? ['gold'] : [], near: near ? 'gold' : '', taken: ease(s.taken), back: 0, tint: after ? { old: before, next: act ? after[chosen] : undefined, flow: done ? 1 : act ? ease(Math.max(0, Math.min(1, (s.q - 0.4) / 0.56))) : 0 } : undefined, act: act && !done ? { q: s.q, thing: chosen, target: 'gold', color: after?.[chosen] ? THEMES[after[chosen]!.theme].light : act.color, kind: 'bless', react: act.react, lost: false } : undefined, after: done ? act!.react : undefined };
     // The stage fills the box. On a tall screen, its sides are outside.
     const v = view(c, (g) => drawTale(g, t, stage, mood));
     scene.things.forEach((_, i) => lay(spots.current.get(`t${i}`) ?? null, thingBox(i, scene.things.length), v, c)); if (done) lay(spots.current.get('gold') ?? null, area, v, c); return busy || taking;
@@ -103,7 +104,7 @@ export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { 
         <Portrait who={who} decor={decor} words={begin ? voice.dice : act ? act.reply : scene.text} />
         <Words key={act ? 'act' : 'ask'}>
           <div className="story-head"><h1 className="small-head">{scene.title}</h1><div className="gold-way" role="img" aria-label={`Question ${no} of ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={i < no - 1 ? 'gone' : i === no - 1 ? 'now' : ''} />)}</div></div>
-          <div role="status">{act ? <><p className="soft">You chose: {act.text}</p><p className="says">“{nod}{act.reply}”</p>{done && <p className="soft">{goOn}.</p>}</> : <><p className="says">“{scene.text}”</p>{tip ? <p className="tip-words"><b>{tip.text}</b>{tip.tap && ' Tap once more to choose this.'}</p> : <p className="soft">Choose one of the things on the ground.</p>}<ul className="all-answers">{scene.acts.map((a) => <li key={a.thing} className={tip?.title === a.short ? 'on' : ''}><b>{a.short}</b> <span>{a.text}</span></li>)}</ul></>}</div>
+          <div role="status">{act ? <><p className="soft">You chose: {act.text}</p><p className="says">“{nod}{act.reply}”</p>{done && after?.[chosen] && <p className="soft">{THEMES[after[chosen]!.theme].words}, {before?.theme === after[chosen]!.theme ? 'becomes stronger' : 'flows into the picture'}.</p>}{done && <p className="soft">{goOn}.</p>}</> : <><p className="says">“{scene.text}”</p>{tip ? <p className="tip-words"><b>{tip.text}</b>{tip.tap && ' Tap once more to choose this.'}</p> : <p className="soft">Choose one of the things on the ground.</p>}<ul className="all-answers">{scene.acts.map((a) => <li key={a.thing} className={tip?.title === a.short ? 'on' : ''}><b>{a.short}</b> <span>{a.text}</span></li>)}</ul></>}</div>
         </Words>
         <BackDie label={backLabel} press={back} />
       </div>
@@ -111,8 +112,8 @@ export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { 
   );
 }
 /** The hall of the Grey King, when the colours come back. */
-export function TaleEnd({ things }: { things: string[] }) {
+export function TaleEnd({ things, tint }: { things: string[]; tint?: Tint }) {
   const ref = useRef<HTMLCanvasElement>(null), q = useRef(0), here = usePages();
-  useLoop(ref, (t, dt) => { const stage: Stage = { place: 'throne', gold: 'crown', foe: 'king', things, away: { x: 0, y: 0 } }, all = readyPages(stage); if (all) q.current = still() ? 1 : Math.min(1, q.current + dt / 2.8); wideView(ref.current!, ref.current!.clientWidth >= 1000 ? 0.27 : 0.5, 0.7, (g) => drawTale(g, t, stage, { lit: [], held: -1, targets: [], near: '', taken: 0, back: ease(q.current) })); return q.current < 1; }, [here]);
+  useLoop(ref, (t, dt) => { const stage: Stage = { place: 'throne', gold: 'crown', foe: 'king', things, away: { x: 0, y: 0 } }, all = readyPages(stage); if (all) q.current = still() ? 1 : Math.min(1, q.current + dt / 2.8); wideView(ref.current!, ref.current!.clientWidth >= 1000 ? 0.27 : 0.5, 0.7, (g) => drawTale(g, t, stage, { lit: [], held: -1, targets: [], near: '', taken: 0, back: ease(q.current), tint: tint && { old: tint, flow: 0 } })); return q.current < 1; }, [here]);
   return <section className="scene-box" aria-label="Picture of the adventure"><canvas ref={ref} className="scene" role="img" aria-label="The colours come back into the hall of the Grey King." /></section>;
 }

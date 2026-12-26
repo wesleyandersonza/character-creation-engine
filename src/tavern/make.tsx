@@ -1,4 +1,6 @@
 /** Everything that happens at the bar: the three ways to make a character, and the moment when the new character stands there. */
+import { ANSWER_COLOURS } from './art/pages';
+import { colourOf } from './game/colours';
 import { useState, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { Btn, Field, Foot, Pick, say, Stepper } from '../ui/controls';
@@ -54,7 +56,7 @@ function Game({ d, step }: { d: Draft; step: string }) {
   const steps = walk(d.id, d.answers), over = isOver(steps), no = Number(step) || 1, at = steps[no - 1], { who, decor } = useLook(d.campaign ?? GROUND);
   if (step !== 'result' && at) {
     const take = (i: number) => { const n = { ...d, answers: [...d.answers.slice(0, no - 1), i], cls: '', race: '', sub: undefined, background: '', picks: {}, base: null, gear: [], purse: 0, wish: '' }; setDraft(n); go(gameStep(n)); };
-    return <Tale key={`${d.id}${no}`} scene={at.scene} no={no} total={LENGTH} who={who} decor={decor} take={take} back={() => go(no > 1 ? `new/game/${no - 1}` : `floor/${d.campaign ?? GROUND}/bar`)} backLabel={no > 1 ? 'One question back' : 'Back to the bar'} />;
+    return <Tale key={`${d.id}${no}`} scene={at.scene} {...(ANSWER_COLOURS ? { before: colourOf(d.id, d.answers.slice(0, no - 1)), after: at.scene.acts.map((_, i) => colourOf(d.id, [...d.answers.slice(0, no - 1), i])) } : {})} no={no} total={LENGTH} who={who} decor={decor} take={take} back={() => go(no > 1 ? `new/game/${no - 1}` : `floor/${d.campaign ?? GROUND}/bar`)} backLabel={no > 1 ? 'One question back' : 'Back to the bar'} />;
   }
   if (!over) return <Lost to={gameStep(d)} text="There are still a few questions." word="Go on" />;
   return <Ending d={d} r={result(d.id, d.answers)} reply={steps.at(-1)!.act!.reply} things={steps.at(-1)!.scene.things.map((t) => t.id)} who={who} decor={decor} back={`new/game/${steps.length}`} />;
@@ -64,7 +66,7 @@ function Ending({ d, r, reply, things, who, decor, back }: { d: Draft; r: Found;
   const [cls, setCls] = useState(r.cls), c = getClass(cls)!, mine = cls === r.cls, sub = mine ? getSub(cls, r.sub)! : undefined, early = d.level < c.subAt, article = (w: string) => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
   const make = () => { const wish = sub?.id ?? '', n = { ...d, ...EMPTY, level: d.level, cls, race: r.race, background: r.background, wish, sub: subFor(cls, wish, d.level) }; setDraft(fillOpen(n) as Draft); go('new/game/finish'); };
   return (
-    <><TaleEnd things={things} /><section className="talk tale">
+    <><TaleEnd things={things} tint={ANSWER_COLOURS ? colourOf(d.id, d.answers) : undefined} /><section className="talk tale">
       <div className="teller"><Portrait who={who} decor={decor} words={reply} name={false} /><div><h1>The colours come back</h1>
       <p className="speech"><b>{KEEPS[who].name}</b>“{reply} You took the gold crown, and all the colours flew back into the valley. You are {article(c.name.toLowerCase())}!”</p></div></div>
       <p>{c.line} {r.said.join('. ')}.</p>
