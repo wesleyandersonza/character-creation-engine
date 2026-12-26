@@ -10,10 +10,12 @@ The repository started as a copy of [character-sheet-manager-5e](https://github.
 
 One project makes three editions of the app. They share the rules, the saved characters, the files, the PDF and the questions. A correction in a shared part reaches all of them.
 
+The main page (`/`, in `src/editions/home`) shows a frame for each edition, and the player chooses one.
+
 | Edition | Address | What it is | State |
 | --- | --- | --- | --- |
-| Simple | `/simple/` | Plain pages in black, white and light grey, with woodcut icons. It makes a sheet quickly and sends it to the Game Master | Ready. Six of the icons are in the new style |
-| Pixel | `/` | The tavern, with animations | Ready. The scenes of the game and the icons still need pixel art |
+| Simple | `/simple/` | Plain pages in black, white and light grey, with woodcut icons. It makes a sheet quickly and sends it to the Game Master | Ready, with all icons in the new style |
+| Pixel | `/pixel/` | The tavern, with animations | Ready. The scenes of the game and the icons still need pixel art |
 | Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready |
 
 All editions save in the same place, so a character from one edition also opens in the others, in the same browser. Each edition has its own folder in `src/editions`. The differences for the shared parts are in `src/tavern/edition.ts`.
@@ -83,7 +85,7 @@ These commands check and build the app:
 | --- | --- |
 | `npm test` | Tests the 5th edition basics, the saving of characters, and the parts of the first app that are still in the repository |
 | `npm run e2e` | Tests the app in a browser, in the sizes of a phone, a tablet and a computer, with accessibility checks. Run `npx playwright install chromium` once before the first test |
-| `npm run build` | Makes the finished app in the `dist` folder, and the simple edition in `dist/simple` |
+| `npm run build` | Makes the main page in the `dist` folder, the pixel edition in `dist/pixel` and the simple edition in `dist/simple` |
 | `npm run build:single` | Makes one HTML file for each of these two editions in the `dist-single` folder. You can open them without a server |
 | `npm run dev:simple` | Starts the simple edition while you work on it |
 | `npm run build:manuscript` | Makes the manuscript edition in `dist/manuscript`. It is not published yet |
@@ -103,7 +105,7 @@ These commands check and build the app:
 | `src/tavern/art` | The pictures. The code draws the pixel art of the tavern. The adventure has painted pictures in the manner of a medieval manuscript: `pages` has the files, `pages.ts` loads them and makes the grey versions, and `tale.ts` puts the scenes together |
 | `scripts/art` | Paints the pictures of the adventure with the [Scriptorium](https://github.com/wesleyandersonza/medieval-manuscript-artwork-tool) tool. Set `SCRIPTORIUM` to its `scriptorium/scripts` folder, and run `python scripts/art/make.py all`, or for example `python scripts/art/make.py places road` |
 | `src/tavern/icons` | The first woodcuts of the classes, subclasses, races and backgrounds. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
-| `scripts/engrave` | The new woodcut tool. It draws the icons of the simple edition as vector files: run `python scripts/engrave/icons.py` with numpy, scipy, opencv and scikit-image |
+| `scripts/engrave` | The new woodcut tool. It draws the icons of the simple edition as vector files: run `python scripts/engrave/make.py`, or add names such as `wizard sub-moon`, with numpy, scipy, opencv and scikit-image |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |
 | `docs/PLAN-5E.md` | The comparison, the plan, and the list of files from the first app that no page uses any more |

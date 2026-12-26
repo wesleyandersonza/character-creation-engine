@@ -1,6 +1,6 @@
 /** The frame of the simple edition: the line at the top, and the page below it. */
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { measure } from '../../app/room';
+import { measure, textSize } from '../../app/room';
 import { go, useRoute } from '../../app/route';
 import { Btn, hush, MessageLine, turnPage } from '../../ui/controls';
 import { ExplainPanel, InspectLayer, openExplanation, setInspect, setWords, useInspect } from '../../ui/explain';
@@ -34,7 +34,7 @@ export function App() {
   };
   const [title, body] = screen() ?? ['Not here', <><h1>This page is empty</h1><p className="lead">This character is not on this device. It may have been removed, or saved in another browser.</p><Btn look="main" onClick={() => go('', true)}>Show my characters</Btn></>];
 
-  useLayoutEffect(() => { const root = document.documentElement; root.style.setProperty('font-size', `${look.text}%`); root.classList.toggle('calm', look.calm); root.classList.toggle('strong', look.contrast); measure(); }, [look]);
+  useLayoutEffect(() => { const root = document.documentElement; root.style.setProperty('font-size', textSize(look.text)); root.classList.toggle('calm', look.calm); root.classList.toggle('strong', look.contrast); measure(); }, [look]);
   // A new page starts at the top, closes old messages and tells a screen reader where it is.
   const place = [page, id, part].join('/'), first = useRef(true);
   useEffect(() => { openExplanation(null); if (first.current) { first.current = false; return; } turnPage(); window.scrollTo(0, 0); main.current?.focus({ preventScroll: true }); }, [place]);

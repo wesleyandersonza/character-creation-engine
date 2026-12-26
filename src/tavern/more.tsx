@@ -20,6 +20,7 @@ export function SettingsPage() {
       <Box title="Reading and movement"><Stepper label="Size of the text" value={s.text} set={(text) => setSettings({ text })} min={90} max={200} by={[10]} show={`${s.text}%`} keys={false} />
         <Pick label="Background" value={s.tone} set={(tone) => setSettings({ tone })} options={[{ value: 'light', label: 'Parchment' }, { value: 'dark', label: 'Soft dark' }]} />
         <div className="stack left"><Toggle on={s.contrast} set={(contrast) => setSettings({ contrast })}>Stronger contrast</Toggle><Toggle on={s.calm} set={(calm) => setSettings({ calm })}>No movement on the page</Toggle></div></Box>
+      {!import.meta.env.MODE.endsWith('single') && <Box title="Other versions"><p>The plain version has the same characters. It opens in this browser too.</p><a className="btn" href="../">Choose another version</a></Box>}
       <div className="row between"><Btn onClick={() => setSettings({ ...DEFAULTS, decor: s.decor, who: s.who, multi: s.multi, view: s.view })}>Use the first settings again</Btn><Btn look="main" onClick={back}>Done</Btn></div>
     </>
   );

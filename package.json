@@ -5,10 +5,10 @@
   "type": "module",
   "description": "An accessible app to make and manage player characters for 5th edition games.",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --mode simple",
+    "dev": "vite --mode pixel",
+    "build": "tsc --noEmit && vite build && vite build --mode pixel && vite build --mode simple",
     "build:manuscript": "vite build --mode manuscript",
-    "build:single": "vite build --mode single && vite build --mode simple-single",
+    "build:single": "vite build --mode pixel-single && vite build --mode simple-single",
     "dev:simple": "vite --mode simple",
     "preview": "vite preview",
     "test": "vitest run",

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { measure } from '../app/room';
+import { measure, textSize } from '../app/room';
 import { go, useRoute } from '../app/route';
 import { Btn, hush, MessageLine, say, turnPage } from '../ui/controls';
 import { ExplainPanel, InspectLayer, openExplanation, setInspect, setWords, useInspect } from '../ui/explain';
@@ -84,7 +84,7 @@ export function App() {
 
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('font-size', `${look.text}%`); root.classList.toggle('calm', look.calm); root.classList.toggle('dusk', look.tone === 'dark'); root.classList.toggle('strong', look.contrast); measure();
+    root.style.setProperty('font-size', textSize(look.text)); root.classList.toggle('calm', look.calm); root.classList.toggle('dusk', look.tone === 'dark'); root.classList.toggle('strong', look.contrast); measure();
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--page').trim());
   }, [look]);
   // A new page starts at the top, closes old messages and tells a screen reader where it is. The parts of one sheet, and the floors of one character, count as one page.

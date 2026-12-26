@@ -2,7 +2,7 @@
  * The adventure on the screen. The barkeep looks at the player from the upper left, and speaks below the portrait.
  * There are no plain buttons for the answers: every answer is a thing on the ground, and the player uses it on the gold thing.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { paintDie } from './art/crystal';
 import { usePages } from './art/pages';
 import { KEEPS } from './art/people';
@@ -47,8 +47,8 @@ function BackDie({ label, press }: { label: string; press: () => void }) {
   return <button type="button" className="back-die" aria-label={label} onClick={press} onPointerEnter={() => { hot.current = true; }} onPointerLeave={() => { hot.current = false; }}><canvas ref={ref} aria-hidden="true" /><span aria-hidden="true">{label}</span></button>;
 }
 
-/** Paints the part of the stage that fits into the box. "top" is the height of the words that lie over the picture. Below them, the traveller and the creature are always complete. */
-const view = (c: HTMLCanvasElement, top: number, draw: (g: CanvasRenderingContext2D) => void) => { const { g, w, h } = fit(c), k = w / c.clientWidth, s = Math.min(w / 376, (h - top * k) / 290), vw = w / s, vh = h / s, x = vw > SW ? (SW - vw) / 2 : Math.max(0, Math.min(SW - vw, GOLD.x + 4 - vw / 2)), y = SH - vh; g.save(); g.scale(s, s); g.translate(-x, -y); draw(g); g.restore(); return { x, y, w: vw, h: vh }; };
+/** Paints the part of the stage that fits into the box. The traveller, the creature and all things on the ground are always complete. */
+const view = (c: HTMLCanvasElement, draw: (g: CanvasRenderingContext2D) => void) => { const { g, w, h } = fit(c), s = Math.min(w / 376, h / 290), vw = w / s, vh = h / s, x = vw > SW ? (SW - vw) / 2 : Math.max(0, Math.min(SW - vw, GOLD.x + 4 - vw / 2)), y = SH - vh; g.save(); g.scale(s, s); g.translate(-x, -y); draw(g); g.restore(); return { x, y, w: vw, h: vh }; };
 /** The same for the last picture, which lies behind a page of text. */
 const wideView = (c: HTMLCanvasElement, at: number, low: number, draw: (g: CanvasRenderingContext2D) => void) => { const { g, w, h } = fit(c), a = w / h, vh = a > SW / SH ? SW / a : SH, vw = vh * a, x = Math.max(0, Math.min(SW - vw, GOLD.x - vw * at)), y = (SH - vh) * low; g.save(); g.scale(w / vw, h / vh); g.translate(-x, -y); draw(g); g.restore(); };
 
@@ -62,7 +62,7 @@ function Words({ children }: { children: ReactNode }) {
 // ---- One scene ----
 interface Tip { x: number; y: number; title: string; text: string; tap?: boolean }
 export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { scene: TaleScene; no: number; total: number; who: number; decor: string; back: () => void; backLabel: string; /** The player has seen the answer of the barkeep and goes on. */ take: (act: number) => void }) {
-  const voice = VOICES[who], [begin, setBegin] = useState(() => { const r = rolling && !still(); rolling = false; return r; }), [chosen, setChosen] = useState(-1), [done, setDone] = useState(false), [near, setNear] = useState(false), [taking, setTaking] = useState(false), [tip, setTip] = useState<Tip | null>(null), hot = useRef(-1), box = useRef<HTMLElement>(null), ref = useRef<HTMLCanvasElement>(null), here = usePages(), run = useRef({ q: 0, taken: 0, lit: [] as number[], since: 0, gone: false }), spots = useRef(new Map<string, HTMLButtonElement>()), bar = useRef<HTMLDivElement>(null), kind = useRef('mouse'), /** The object that a finger has touched once. */ armed = useRef(-1);
+  const voice = VOICES[who], [begin, setBegin] = useState(() => { const r = rolling && !still(); rolling = false; return r; }), [chosen, setChosen] = useState(-1), [done, setDone] = useState(false), [near, setNear] = useState(false), [taking, setTaking] = useState(false), [tip, setTip] = useState<Tip | null>(null), hot = useRef(-1), box = useRef<HTMLElement>(null), page = useRef<HTMLDivElement>(null), ref = useRef<HTMLCanvasElement>(null), here = usePages(), run = useRef({ q: 0, taken: 0, lit: [] as number[], since: 0, gone: false }), spots = useRef(new Map<string, HTMLButtonElement>()), kind = useRef('mouse'), /** The object that a finger has touched once. */ armed = useRef(-1);
   const act = scene.acts[chosen] as Act | undefined, area = scene.gold === 'door' ? { x: 204, y: 96, w: 122, h: 210 } : BOX.gold;
   const goOn = { tale: `Take ${scene.goldName}`, lake: 'Look at your face, and go on', door: 'Go through the gold door', throne: 'Take the gold crown' }[scene.kind];
   const stage: Stage = { place: scene.place, gold: scene.gold, foe: scene.foe?.id, things: scene.things.map((t) => t.id), away: scene.away };
@@ -71,16 +71,18 @@ export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { 
     let busy = !all || (!!act && !done); scene.things.forEach((_, i) => { const wave = !still() && !act && s.since > 0.6 + i * 0.22 && s.since < 1.3 + i * 0.22 ? 0.8 : 0, want = act ? 0 : hot.current === i ? 1 : wave, n = s.lit[i] ?? 0; s.lit[i] = still() ? want : n + (want - n) * Math.min(1, dt * 9); if (Math.abs(want - s.lit[i]) > 0.02) busy = true; });
     const mood: Mood = { lit: s.lit, held: done ? chosen : -1, targets: done && !taking ? ['gold'] : [], near: near ? 'gold' : '', taken: ease(s.taken), back: 0, act: act && !done ? { q: s.q, thing: chosen, target: 'gold', color: act.color, kind: 'bless', react: act.react, lost: false } : undefined, after: done ? act!.react : undefined };
     // The stage fills the box. On a tall screen, its sides are outside.
-    const v = view(c, bar.current?.offsetHeight ?? 0, (g) => drawTale(g, t, stage, mood));
+    const v = view(c, (g) => drawTale(g, t, stage, mood));
     scene.things.forEach((_, i) => lay(spots.current.get(`t${i}`) ?? null, thingBox(i, scene.things.length), v, c)); if (done) lay(spots.current.get('gold') ?? null, area, v, c); return busy || taking;
   }, [act, near, done, taking, scene, tip, here]);
   const show = (e: HTMLElement, a: Act, tap?: boolean) => { const b = box.current!, w = b.clientWidth, half = Math.min(150, w / 2 - 8); setTip({ x: Math.max(half + 6, Math.min(w - half - 6, e.offsetLeft + e.offsetWidth / 2)), y: e.offsetTop, title: a.short, text: a.text, tap }); }, hide = () => { setTip(null); hot.current = -1; armed.current = -1; };
   const look = (e: HTMLElement, i: number, tap?: boolean) => { hot.current = i; show(e, scene.acts[i], tap); };
+  // The words and the picture share all the room below the bar at the top.
+  useLayoutEffect(() => { const e = page.current!, top = document.querySelector<HTMLElement>('.topbar'), read = () => e.style.setProperty('--bar', `${top?.offsetHeight ?? 0}px`); read(); if (!top) return; const w = new ResizeObserver(read); w.observe(top); return () => w.disconnect(); }, []);
   // After an answer, the gold thing is the only way on. So the keyboard goes there.
   useEffect(() => { if (done) spots.current.get('gold')?.focus({ preventScroll: true }); }, [done]);
   const put = (k: string) => (e: HTMLButtonElement | null) => { if (e) spots.current.set(k, e); else spots.current.delete(k); }, nod = (no + who) % 2 ? `${voice.nods[no % voice.nods.length]} ` : '';
   return (
-    <div className="tale-page">
+    <div ref={page} className="tale-page">
       {begin && <Roll who={who} decor={decor} done={() => setBegin(false)} />}
       <section ref={box} className="scene-box" aria-label="Picture of the adventure" onPointerDown={(e) => { kind.current = e.pointerType; }}>
         <canvas ref={ref} className="scene" role="img" aria-label={`A grey picture: ${PLACE_NAMES[scene.place]}. Only ${scene.goldName} has a colour${scene.foe ? `, and beside it is ${scene.foe.name}` : ''}.`} />
@@ -88,11 +90,11 @@ export function Tale({ scene, no, total, who, decor, back, backLabel, take }: { 
         {done && !taking && <button ref={put('gold')} type="button" className="hotspot aim gold next" aria-label={goOn} onClick={() => setTaking(true)} onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)}><span className="go-on" aria-hidden="true">{goOn}</span></button>}
         {tip && <div className="tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true"><b>{tip.title}</b><span>{tip.text}</span>{tip.tap && <small>Tap once more to choose this.</small>}</div>}
       </section>
-      <div ref={bar} className="story">
+      <div className="story">
         <Portrait who={who} decor={decor} words={begin ? voice.dice : act ? act.reply : scene.text} />
         <Words key={act ? 'act' : 'ask'}>
           <div className="story-head"><h1 className="small-head">{scene.title}</h1><div className="gold-way" role="img" aria-label={`Question ${no} of ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={i < no - 1 ? 'gone' : i === no - 1 ? 'now' : ''} />)}</div></div>
-          <div role="status">{act ? <><p className="soft">You chose: {act.text}</p><p className="says">“{nod}{act.reply}”</p>{done && <p className="soft">{goOn}.</p>}</> : <><p className="says">“{scene.text}”</p>{tip ? <p className="tip-words"><b>{tip.text}</b>{tip.tap && ' Tap once more to choose this.'}</p> : <p className="soft">Choose one of the things on the ground.</p>}</>}</div>
+          <div role="status">{act ? <><p className="soft">You chose: {act.text}</p><p className="says">“{nod}{act.reply}”</p>{done && <p className="soft">{goOn}.</p>}</> : <><p className="says">“{scene.text}”</p>{tip ? <p className="tip-words"><b>{tip.text}</b>{tip.tap && ' Tap once more to choose this.'}</p> : <p className="soft">Choose one of the things on the ground.</p>}<ul className="all-answers">{scene.acts.map((a) => <li key={a.thing} className={tip?.title === a.short ? 'on' : ''}><b>{a.short}</b> <span>{a.text}</span></li>)}</ul></>}</div>
         </Words>
         <BackDie label={backLabel} press={back} />
       </div>

@@ -10,6 +10,8 @@ const NAMES: Record<string, (w: number, h: number) => boolean> = {
 /** Paper always gets the same layout, on every device. */
 const PAPER = 50;
 let width = 80;
+/** The size of the text on the page. 100% in the settings is a little smaller than the normal text of a browser, so that more fits on the screen. */
+export const textSize = (percent: number) => `${percent * 0.875}%`;
 const listeners = new Set<() => void>();
 export function measure(paper = false) {
   const root = document.documentElement, text = parseFloat(getComputedStyle(root).fontSize) || 16, height = window.innerHeight / text;

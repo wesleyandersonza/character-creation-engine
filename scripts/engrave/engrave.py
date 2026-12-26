@@ -31,8 +31,14 @@ def curve(P, closed=True, n=14):
     if not closed: out.append(np.array([P[-1][:2]], float))
     return np.concatenate(out)
 
+VIEW = [1., 0., 0.]
+def fit(k=1., x=0., y=0.):
+    """Makes the complete drawing smaller, or moves it, so that nothing lies outside the paper."""
+    VIEW[:] = [k, x, y]
+def seen(q): return (np.asarray(q, float) - 50) * VIEW[0] + 50 + np.array(VIEW[1:])
+
 def fill(polys, r=R):
-    m = np.zeros((100 * r, 100 * r), np.uint8); cv2.fillPoly(m, [np.round(p * r * 16).astype(np.int32) for p in polys], 255, cv2.LINE_AA, 4); return m.astype(np.float32) / 255
+    polys = [seen(p) for p in polys]; m = np.zeros((100 * r, 100 * r), np.uint8); cv2.fillPoly(m, [np.round(p * r * 16).astype(np.int32) for p in polys], 255, cv2.LINE_AA, 4); return m.astype(np.float32) / 255
 
 def ribbon(P, w0, w1=None, mid=None, closed=False):
     """The outline of a band along a line: w0 at the start, "mid" in the middle, and w1 at the end."""
@@ -52,18 +58,18 @@ def swell(m):
 
 def near(P, closed=False):
     """The distance of every place from a line, and how far along the line it is (0 to 1)."""
-    q = curve(P, closed); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); r = 5; yy, xx = np.mgrid[0:100 * r, 0:100 * r] / r; best = np.full(xx.shape, 1e9); at = np.zeros(xx.shape)
+    q = seen(curve(P, closed)); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); r = 5; yy, xx = np.mgrid[0:100 * r, 0:100 * r] / r; best = np.full(xx.shape, 1e9); at = np.zeros(xx.shape)
     for i in range(len(q) - 1):
         a, d = q[i], q[i + 1] - q[i]; l2 = d @ d + 1e-12; t = np.clip(((xx - a[0]) * d[0] + (yy - a[1]) * d[1]) / l2, 0, 1); e = np.hypot(xx - a[0] - t * d[0], yy - a[1] - t * d[1]); w = e < best; best[w] = e[w]; at[w] = (s[i] + t[w] * (s[i + 1] - s[i])) / s[-1]
     up = lambda f: cv2.resize(f.astype(np.float32), (N, N), interpolation=cv2.INTER_LINEAR); return up(best), up(at)
 
 class Plate:
     def __init__(self):
-        self.tone = np.zeros((N, N), np.float32); self.phase = np.zeros((N, N), np.float32); self.body = np.zeros((N, N), np.float32); self.black = np.zeros((N, N), np.float32); self.white = np.zeros((N, N), np.float32)
+        fit(); self.tone = np.zeros((N, N), np.float32); self.phase = np.zeros((N, N), np.float32); self.body = np.zeros((N, N), np.float32); self.black = np.zeros((N, N), np.float32); self.white = np.zeros((N, N), np.float32)
 
     def form(self, *paths, ang=35, gap=1.5, bend=1.0, puff=1.0, dark=.0, hard=1.0, folds=(), line=.55, halo=.5, shadow=.55, holes=(), flow=None, polys=(), tone=None, inner=None):
         """Adds one body. "folds" are [points, width, depth]: a positive depth is a ridge, and a negative one is a hollow. "flow" is a line that the cuts follow."""
-        P = [curve(p) for p in paths] + list(polys); m = fill(P)
+        P = [curve(p) for p in paths] + list(polys); m = np.maximum.reduce([fill([q]) for q in P])
         for h in holes: m = m * (1 - fill([curve(h) if not isinstance(h, np.ndarray) else h]))
         h = swell(m) * puff
         for f in folds:
@@ -98,23 +104,27 @@ class Plate:
         """Makes the places near a line darker, or lighter with a negative number."""
         q, s = near(P); self.tone += (np.exp(-(q / w) ** 2) * d * (self.body > .5)).astype(np.float32); return self
 
-    def ink(self):
+    def ink_now(self):
+        """All places that are black now."""
         t = np.clip((self.tone - .10) / .78, 0, 1); cover = np.where(t > .93, 1.2, t ** .92 * .97); f = np.abs((self.phase % 1) - .5) * 2
-        k = ((f < cover) & (t > .025) & (self.body > .5)) | (self.black > .5); k &= ~(self.white > .5); return cv2.GaussianBlur(k.astype(np.float32), (0, 0), R * .085)
+        k = ((f < cover) & (t > .025) & (self.body > .5)) | (self.black > .5); return k & ~(self.white > .5)
+    def ink(self): return cv2.GaussianBlur(self.ink_now().astype(np.float32), (0, 0), R * .085)
     def svg(self, path):
         v = np.pad(self.ink(), 2); d = []
         for c in find_contours(v, .5):
             if len(c) < 12: continue
             q = (c[:, ::-1] - 2) / R * 10; a = q[:, 0] @ np.roll(q[:, 1], 1) - q[:, 1] @ np.roll(q[:, 0], 1)
             if abs(a) < 14: continue
-            p = cv2.approxPolyDP(q[:-1].astype(np.float32).reshape(-1, 1, 2), .42, True).reshape(-1, 2)
+            p = cv2.approxPolyDP(q[:-1].astype(np.float32).reshape(-1, 1, 2), .5, True).reshape(-1, 2)
             if len(p) < 3: continue
             d.append(smooth(p))
-        s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path fill-rule="evenodd" d="' + ''.join(d) + '"/></svg>'; open(path, 'w').write(s); return len(s)
+        s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 4000"><path fill-rule="evenodd" d="' + ''.join(d) + '"/></svg>'; open(path, 'w').write(s); return len(s)
     def png(self, path, n=1000): v = np.clip((self.ink() - .5) * 3 + .5, 0, 1); cv2.imwrite(path, cv2.resize(255 - v * 255, (n, n), interpolation=cv2.INTER_AREA))
 
 def smooth(p):
-    """Turns a line of points into soft curves. Real corners stay sharp."""
-    n = len(p); f = lambda v: f'{v:.1f}'.rstrip('0').rstrip('.'); v1 = p - np.roll(p, 1, 0); v2 = np.roll(p, -1, 0) - p; turn = np.abs(np.degrees(np.arctan2(v1[:, 0] * v2[:, 1] - v1[:, 1] * v2[:, 0], (v1 * v2).sum(1)))); sharp = turn > 62; mids = (p + np.roll(p, -1, 0)) / 2; o = [f'M{f(mids[-1][0])} {f(mids[-1][1])}']
-    for i in range(n): o.append((f'L{f(p[i][0])} {f(p[i][1])}L' if sharp[i] else f'Q{f(p[i][0])} {f(p[i][1])} ') + f'{f(mids[i][0])} {f(mids[i][1])}')
-    return ''.join(o) + 'Z'
+    """Turns a line of points into soft curves. Real corners stay sharp. The numbers are whole and relative, so the file stays small."""
+    n = len(p); v1 = p - np.roll(p, 1, 0); v2 = np.roll(p, -1, 0) - p; turn = np.abs(np.degrees(np.arctan2(v1[:, 0] * v2[:, 1] - v1[:, 1] * v2[:, 0], (v1 * v2).sum(1)))); sharp = turn > 62
+    P = np.round(p * 4).astype(int); M = np.round((p + np.roll(p, -1, 0)) * 2).astype(int); f = lambda *v: ''.join((' ' if i and q >= 0 else '') + str(q) for i, q in enumerate(v)); at = M[-1]; o = [f'M{f(*at)}']
+    for i in range(n):
+        a, b = P[i] - at, M[i] - at; o.append(f'l{f(*a)}l{f(*(M[i] - P[i]))}' if sharp[i] else f'q{f(*a, *b)}'); at = M[i]
+    return ''.join(o) + 'z'

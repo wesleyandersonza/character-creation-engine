@@ -4,23 +4,24 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
 /**
- * One project, three editions. All of them share the rules, the saved characters, the files and the PDF. Each one has its own look in src/editions.
- * "--mode simple" chooses an edition, and "--mode simple-single" makes one HTML file of it. Without a mode, it is the pixel edition.
+ * One project, three editions, and a main page where people choose one of them. All of them share the rules, the saved characters, the files and the PDF. Each one has its own look in src/editions.
+ * "--mode pixel" chooses an edition, and "--mode pixel-single" makes one HTML file of it. Without a mode, it is the main page.
  */
 const EDITIONS = {
-  pixel: { name: 'Character Creation Engine', short: 'Characters', text: 'Make characters for 5th edition games, and keep them together in a tavern with one floor for each campaign.', color: '#f6efe0', opens: 'The tavern is opening.', out: '' },
-  simple: { name: 'Character Sheet', short: 'Sheet', text: 'Make a character for a 5th edition game in a few minutes, and send the sheet to your Game Master.', color: '#ffffff', opens: 'One moment.', out: '/simple' },
-  manuscript: { name: 'Character Manuscript', short: 'Manuscript', text: 'Make characters for 5th edition games in a medieval manuscript.', color: '#f6efe0', opens: 'The book is opening.', out: '/manuscript' },
+  home: { name: 'Character Creation Engine', short: 'Characters', text: 'Make characters for 5th edition games. Choose a plain, a pixel or a medieval version.', color: '#111111', opens: 'One moment.', out: '', start: 'main.ts' },
+  pixel: { name: 'Character Tavern', short: 'Tavern', text: 'Make characters for 5th edition games, and keep them together in a tavern with one floor for each campaign.', color: '#f6efe0', opens: 'The tavern is opening.', out: '/pixel', start: 'main.tsx' },
+  simple: { name: 'Character Sheet', short: 'Sheet', text: 'Make a character for a 5th edition game in a few minutes, and send the sheet to your Game Master.', color: '#ffffff', opens: 'One moment.', out: '/simple', start: 'main.tsx' },
+  manuscript: { name: 'Character Manuscript', short: 'Manuscript', text: 'Make characters for 5th edition games in a medieval manuscript.', color: '#f6efe0', opens: 'The book is opening.', out: '/manuscript', start: 'main.tsx' },
 };
 
 export default defineConfig(({ mode }) => {
-  const id = (Object.keys(EDITIONS) as (keyof typeof EDITIONS)[]).find((e) => mode.startsWith(e)) ?? 'pixel', e = EDITIONS[id], single = mode.endsWith('single');
+  const id = (Object.keys(EDITIONS) as (keyof typeof EDITIONS)[]).find((e) => mode.startsWith(e)) ?? 'home', e = EDITIONS[id], single = mode.endsWith('single');
   return {
     // Relative addresses, so that the app works in any folder and on GitHub Pages.
     base: './',
-    resolve: { alias: { '#cuts': new URL(`./src/editions/${id}/cuts.ts`, import.meta.url).pathname } },
+    resolve: { alias: { '#cuts': new URL(`./src/editions/${id === 'home' ? 'pixel' : id}/cuts.ts`, import.meta.url).pathname } },
     plugins: [
-      { name: 'edition', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%NAME%', e.name).replaceAll('%TEXT%', e.text).replaceAll('%COLOR%', e.color).replaceAll('%OPENS%', e.opens).replaceAll('%EDITION%', id) } },
+      { name: 'edition', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%NAME%', e.name).replaceAll('%TEXT%', e.text).replaceAll('%COLOR%', e.color).replaceAll('%OPENS%', e.opens).replaceAll('%START%', `${id}/${e.start}`) } },
       react(),
       ...(single ? [viteSingleFile()] : [VitePWA({
         // The app has its own service worker, which always asks for the newest version first.
@@ -33,7 +34,7 @@ export default defineConfig(({ mode }) => {
         },
       })]),
     ],
-    // The pixel edition is at the first address, and the others are in folders below it. So the pixel edition must be built first, because it empties the folder.
+    // The main page is at the first address, and the editions are in folders below it. So the main page must be built first, because it empties the folder.
     build: { outDir: `${single ? 'dist-single' : 'dist'}${e.out}`, emptyOutDir: true, assetsInlineLimit: single ? 100_000_000 : 0, chunkSizeWarningLimit: 1500 },
     test: { include: ['tests/**/*.test.ts'] },
   };

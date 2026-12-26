@@ -13,8 +13,8 @@ button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-colo
  */
 .app {
   --body-font: 'Atkinson Hyperlegible', Verdana, sans-serif;
-  --tap: max(48px, min(3rem, 60px)); --gap: .75rem; --r: 6px; --fw: clamp(24px, 6vw, 46px); --fp: clamp(14px, 3.4vw, 22px);
-  min-height: 100vh; min-height: 100dvh; color: var(--ink); background-color: var(--page); font: 400 1.0625rem/1.5 var(--body-font);
+  --tap: max(44px, min(3rem, 60px)); --gap: .7rem; --r: 6px; --fw: clamp(24px, 6vw, 46px); --fp: clamp(14px, 3.4vw, 22px);
+  min-height: 100vh; min-height: 100dvh; color: var(--ink); background-color: var(--page); font: 400 1.05rem/1.45 var(--body-font);
   padding: 0 max(.75rem, env(safe-area-inset-right)) 11rem max(.75rem, env(safe-area-inset-left)); overflow-wrap: break-word;
 }
 .size-large { --tap: max(60px, min(3.75rem, 76px)); --gap: 1rem; }

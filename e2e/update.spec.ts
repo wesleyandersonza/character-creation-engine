@@ -12,10 +12,10 @@ test.skip(({ isMobile }) => isMobile, 'The size of the screen makes no differenc
 let srv: Server | undefined, home = '', version = 1, online = true, wait = 0;
 test.beforeEach(async ({ baseURL }) => {
   version = 1; online = true; wait = 0;
-  const list = [...(await (await fetch(`${baseURL}/sw.js`)).text()).matchAll(/assets\/[\w.-]+\.js/g)].map((m) => m[0].slice(7));
+  const list = [...(await (await fetch(`${baseURL}/pixel/sw.js`)).text()).matchAll(/assets\/[\w.-]+\.js/g)].map((m) => m[0].slice(7));
   srv = createServer(async (q, r) => {
     if (!online) { q.socket.destroy(); return; }
-    const path = new URL(q.url!, 'http://x').pathname.replace(/^\/app/, ''), page = path === '/' || path === '/index.html', now = version;
+    const path = new URL(q.url!, 'http://x').pathname.replace(/^\/app/, ''), page = path === '/pixel/' || path === '/pixel/index.html', now = version;
     if (page && wait) await new Promise((done) => setTimeout(done, wait));
     const answer = await fetch(baseURL + path.replace('_2.js', '.js')), type = answer.headers.get('content-type') ?? '';
     // GitHub Pages also lets a browser keep every file for ten minutes.
@@ -26,7 +26,7 @@ test.beforeEach(async ({ baseURL }) => {
     r.end(text);
   });
   const s = srv; await new Promise<void>((done) => { s.listen(0, () => done()); });
-  home = `http://localhost:${(s.address() as AddressInfo).port}/app/`;
+  home = `http://localhost:${(s.address() as AddressInfo).port}/app/pixel/`;
 });
 test.afterEach(() => { srv?.closeAllConnections(); srv?.close(); });
 
@@ -72,9 +72,10 @@ test('a page never loads again and again, even if the server changes its answer 
   const flip = setInterval(() => { version = version === 1 ? 2 : 1; }, 70);
   try { await page.goto(home); await page.waitForTimeout(6000); expect(opened).toBeLessThanOrEqual(2); await menu(page); } finally { clearInterval(flip); }
 });
+const simple = () => home.replace('/pixel/', '/simple/');
 test('the simple edition has a copy of its own, and a new version of the pixel edition leaves it alone', async ({ page }) => {
-  await page.goto(`${home}simple/`); await expect(page.getByRole('heading', { level: 1, name: /^Make a character/ })).toBeVisible(); const names = () => page.evaluate(async () => (await caches.keys()).length), has = (u: string) => page.evaluate(async (at) => !!(await caches.match(at)), u);
-  await expect.poll(() => has(`${home}simple/`), { timeout: 20_000 }).toBe(true); await page.goto(home); await menu(page); await expect.poll(() => has(home), { timeout: 20_000 }).toBe(true); expect(await names()).toBe(2);
-  version = 2; await page.goto(`${home}?2`); await page.goto(home); await menu(page); await expect.poll(() => page.evaluate(async (at) => ((await (await caches.match(at))?.text()) ?? '').includes('_2.js'), home), { timeout: 20_000 }).toBe(true); expect(await has(`${home}simple/`)).toBe(true);
-  online = false; await page.goto(`${home}simple/`); await expect(page.getByRole('heading', { level: 1, name: /^Make a character/ })).toBeVisible();
+  await page.goto(simple()); await expect(page.getByRole('heading', { level: 1, name: /^Make a character/ })).toBeVisible(); const names = () => page.evaluate(async () => (await caches.keys()).length), has = (u: string) => page.evaluate(async (at) => !!(await caches.match(at)), u);
+  await expect.poll(() => has(simple()), { timeout: 20_000 }).toBe(true); await page.goto(home); await menu(page); await expect.poll(() => has(home), { timeout: 20_000 }).toBe(true); expect(await names()).toBe(2);
+  version = 2; await page.goto(`${home}?2`); await page.goto(home); await menu(page); await expect.poll(() => page.evaluate(async (at) => ((await (await caches.match(at))?.text()) ?? '').includes('_2.js'), home), { timeout: 20_000 }).toBe(true); expect(await has(simple())).toBe(true);
+  online = false; await page.goto(simple()); await expect(page.getByRole('heading', { level: 1, name: /^Make a character/ })).toBeVisible();
 });

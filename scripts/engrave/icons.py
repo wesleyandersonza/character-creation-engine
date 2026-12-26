@@ -1,5 +1,4 @@
-"""The drawings of the icons: python icons.py [names...] [--png folder]"""
-import os, sys
+"""The first six drawings: five classes and the elf. The other files add to the same list."""
 from engrave import *
 side = lambda s: (lambda x: 50 + s * (x - 50))
 
@@ -88,9 +87,3 @@ def elf(p):
     p.cut([(35.4, 25), (43, 25.6), (50, 31), (54.6, 39.6)], 1.7, mid=1.6); p.cut([(36, 25.2), (43, 26), (49.8, 31.3), (54, 38.8)], .55, ink=0); p.form([(35.4, 22.6), (37.6, 25), (36, 28.4), (33.6, 25.8)], ang=40, gap=.9, halo=.4)
 
 ICONS = {f.__name__: f for f in (barbarian, bard, druid, wizard, rogue, elf)}
-if __name__ == '__main__':
-    names = [a for a in sys.argv[1:] if a in ICONS] or list(ICONS); png = sys.argv[sys.argv.index('--png') + 1] if '--png' in sys.argv else ''; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/editions/simple/icons'); os.makedirs(out, exist_ok=True)
-    for n in names:
-        p = Plate(); ICONS[n](p)
-        if png: p.png(f'{png}/en-{n}.png', 1200)
-        else: print(n, p.svg(f'{out}/{n}.svg'))
