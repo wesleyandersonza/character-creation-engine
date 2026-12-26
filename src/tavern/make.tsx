@@ -65,7 +65,7 @@ function Ending({ d, r, reply, things, who, decor, back }: { d: Draft; r: Result
   const make = () => { const wish = sub?.id ?? '', n = { ...d, ...EMPTY, level: d.level, cls, race: r.race, background: r.background, align: r.align, wish, sub: subFor(cls, wish, d.level) }; setDraft(fillOpen(n) as Draft); go('new/game/finish'); };
   return (
     <><TaleEnd things={things} /><section className="talk tale">
-      <div className="teller"><Portrait who={who} decor={decor} words={reply} /><div><h1>The colours come back</h1>
+      <div className="teller"><Portrait who={who} decor={decor} words={reply} name={false} /><div><h1>The colours come back</h1>
       <p className="speech"><b>{KEEPS[who].name}</b>“{reply} And then you took the gold crown, and all the colours flew back into the valley. Now I know who you are. You are {article(c.name.toLowerCase())}!”</p></div></div>
       <p>In the story, you {r.did.length > 1 ? `${r.did.slice(0, -1).join(', you ')}, and you ${r.did.at(-1)}` : r.did[0]}.</p>
       <div className="signs" aria-hidden="true">{[cls, ...(sub ? [`sub-${sub.id}`] : []), r.race, `bg-${r.background}`].map((n) => <Cut key={n} name={n} />)}</div>

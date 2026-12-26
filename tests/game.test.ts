@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FOE_ART } from '../src/tavern/art/creatures';
-import { GOLD_ART, THING_ART } from '../src/tavern/art/objects';
+import { PAGE_NAMES } from '../src/tavern/art/pages';
+import { bodyPic, facePic, PORTRAIT } from '../src/tavern/art/portrait';
 import { BOX, PLACE_NAMES, PLACES } from '../src/tavern/art/tale';
 import { KEEPS } from '../src/tavern/art/people';
 import { CLASSES, getClass, getRace, RACES } from '../src/tavern/basics';
@@ -19,7 +19,8 @@ const wish = (cls: string) => (s: TaleScene) => { const v = s.acts.map((x) => (x
 const some = Array.from({ length: 60 }, (_, k) => play(`some${k}`, (s, i) => (k * 7 + i * 5) % s.acts.length));
 
 describe('the parts of the adventure', () => {
-  it('have pictures', () => { for (const t of THINGS) expect(THING_ART[t.id], t.id).toBeDefined(); for (const g of Object.keys(GOLDS)) if (g !== 'door') expect(GOLD_ART[g], g).toBeDefined(); for (const f of [...FOES, { id: 'king' }]) expect(FOE_ART[f.id], f.id).toBeDefined(); for (const p of [...PLACES_OF.map((q) => q.id), 'lake', 'door', 'throne']) { expect(PLACES[p], p).toBeDefined(); expect(PLACE_NAMES[p], p).toBeTruthy(); } });
+  it('have pictures', () => { const has = (n: string) => expect(PAGE_NAMES, n).toContain(n); for (const t of THINGS) has(`thing-${t.id}`); for (const g of Object.keys(GOLDS)) has(g === 'door' ? 'gold-door' : `gold-${g}`); for (const f of [...FOES, { id: 'king' }]) has(`foe-${f.id}`); for (const p of [...PLACES_OF.map((q) => q.id), 'lake', 'door', 'throne']) { expect(PLACES).toContain(p); has(`place-${p}`); expect(PLACE_NAMES[p], p).toBeTruthy(); } ['glory', 'you', 'you2'].forEach(has); });
+  it('have a portrait of every barkeep, with a face that blinks, looks around and speaks', () => { KEEPS.forEach((k, i) => { const open = facePic(i, 'open', 0), seen = [open, facePic(i, 'shut', 0), facePic(i, 'side', 0), facePic(i, 'wink', 0), facePic(i, 'open', 1), facePic(i, 'open', 2), facePic(i, 'open', 3)].map((p) => p.d.join()); expect(open.w, k.name).toBe(PORTRAIT.w); expect(new Set(seen).size, k.name).toBeGreaterThanOrEqual(i === 6 ? 6 : 7); expect(bodyPic(i).has(60, PORTRAIT.h - 1), k.name).toBe(true); }); });
   it('have a far place that nothing covers', () => { for (const { away: a } of PLACES_OF) { expect(a.y + 32, a.name).toBeLessThanOrEqual(BOX.foe.y); expect(a.x - 32, a.name).toBeGreaterThan(a.y + 32 > BOX.gold.y ? BOX.gold.x + BOX.gold.w : 200); expect(a.x, a.name).toBeLessThan(440); } });
   it('have intentions that are fair to every class', () => { const top = new Map<string, number>(); for (const i of Object.values(INTENTS)) { expect(i.says.length).toBeGreaterThanOrEqual(5); for (const [c, n] of Object.entries(i.points)) { expect(getClass(c), c).toBeDefined(); top.set(c, Math.max(top.get(c) ?? 0, n)); } } for (const c of CLASSES) expect(top.get(c.id), c.id).toBe(5); });
   it('can show every intention in more than one way, and every thing in several', () => { for (const i of Object.keys(INTENTS) as Intent[]) { const l = WAYS.filter((w) => w.intent === i); expect(l.length, i).toBeGreaterThanOrEqual(2); expect(new Set(l.map((w) => w.target)).size, i).toBeGreaterThanOrEqual(i === 'sneak' ? 2 : 2); expect(THINGS.filter((t) => l.some((w) => w.needs.some((q) => t.is.includes(q)))).length, i).toBeGreaterThan(4); } for (const t of THINGS) expect(new Set(WAYS.filter((w) => w.needs.some((q) => t.is.includes(q))).map((w) => w.intent)).size, t.id).toBeGreaterThanOrEqual(2); });

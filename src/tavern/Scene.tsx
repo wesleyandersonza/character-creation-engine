@@ -24,10 +24,10 @@ export function useLoop(ref: MutableRefObject<HTMLCanvasElement | null>, draw: (
   const calm = useTavern((s) => s.settings.calm), once = useRef(() => {});
   useEffect(() => {
     const el = ref.current!; let frame = 0, last = 0, seen = true, fast = true;
-    const run = (now: number) => { frame = requestAnimationFrame(run); if (!seen || now - last < (fast ? 30 : 66)) return; const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; fast = latest.current(now / 1000, dt); };
+    const run = (now: number) => { frame = requestAnimationFrame(run); if (!seen || !ref.current || now - last < (fast ? 30 : 66)) return; const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; fast = latest.current(now / 1000, dt); };
     const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }), size = new ResizeObserver(() => once.current());
     // The still picture shows a moment in which everybody has open eyes.
-    once.current = () => { latest.current(still() ? 2.3 : performance.now() / 1000, still() ? 99 : 0); };
+    once.current = () => { if (ref.current) latest.current(still() ? 2.3 : performance.now() / 1000, still() ? 99 : 0); };
     once.current(); size.observe(el); watch.observe(el); if (!still()) frame = requestAnimationFrame(run);
     return () => { cancelAnimationFrame(frame); watch.disconnect(); size.disconnect(); };
   }, [calm]);

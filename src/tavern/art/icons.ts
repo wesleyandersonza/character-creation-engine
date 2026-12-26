@@ -3,7 +3,7 @@ import { twice } from './closeup';
 import type { DecorId } from './decor';
 import { FEET, person, PW, type Looks } from './people';
 import { hex, Pic, ramp } from './px';
-import { PLACES, TH, TW } from './tale';
+import { PLACES, TH, TW } from './views';
 import type { Thing } from '../rules/gear';
 
 type Draw = (p: Pic) => void;

@@ -85,7 +85,8 @@ These commands check and build the app:
 | `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |
-| `src/tavern/art` | The pixel art. The code draws every picture, so there are no picture files |
+| `src/tavern/art` | The pictures. The code draws the pixel art of the tavern. The adventure has painted pictures in the manner of a medieval manuscript: `pages` has the files, `pages.ts` loads them and makes the grey versions, and `tale.ts` puts the scenes together |
+| `scripts/art` | Paints the pictures of the adventure with the [Scriptorium](https://github.com/wesleyandersonza/medieval-manuscript-artwork-tool) tool. Set `SCRIPTORIUM` to its `scriptorium/scripts` folder, and run `python scripts/art/make.py all`, or for example `python scripts/art/make.py places road` |
 | `src/tavern/icons` | The woodcuts of the classes, subclasses, races and backgrounds. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |

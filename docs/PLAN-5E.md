@@ -86,7 +86,7 @@ flowchart TD
 | Cellar | `cellar`, `cellar/<wall>`, `cellar/hero/<character>` | The wall of fallen heroes and the wall of legends, with ten frames each in the picture and a list of all | |
 | Plan of all floors | `stairs` | A picture of each floor | |
 | At the bar | `floor/<campaign>/bar` | The three ways, and going on with an unfinished character | |
-| Let's play a game | `new/game/1` to `new/game/result` | Seven scenes that the app puts together, and then the lake (race), the door (background) and the Grey King (subclass). The player uses things on targets in the picture, and the barkeep looks on from a portrait | |
+| Let's play a game | `new/game/1` to `new/game/result` | Seven scenes that the app puts together, and then the lake (race), the door (background) and the Grey King (subclass). The player uses things on targets in the picture, and the portrait of the barkeep and the words are one block over the upper part of the picture | |
 | Let me tell you a story | `new/story/race` | A plain page with every choice, for all levels, with spells and feats | |
 | Take a guess | `new/guess/wishes` | A complete character that fits the hints, from level 1 to 20 | |
 | Who are you? | `new/<way>/finish` | Name, race, class, level, subclass, campaign and role | |
@@ -125,7 +125,7 @@ Three decisions about campaigns:
 3. **Levels 2 to 20: ready.** Features, subclasses, ability score improvements, feats, the variant human, level up and more than one class. The school limits of the Eldritch Knight and the Arcane Trickster are only explained. The options of the DMG are missing.
 4. **The complete game: ready.** Only the intention behind an action gives points, and never the object. The app chooses each new scene so that it tells the classes apart that still fit. Actions have consequences: noise, friends, debts and lost things change the next scenes. The barkeep also remembers the suggested subclass until the level at which the class chooses one.
 5. **Sheet, PDF and sharing: ready.** Printing works from the PDF. Links are missing.
-6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. There is a woodcut for every class, subclass, race and background. The equipment has small pixel pictures.
+6. **Style:** the tavern, five kinds of decor, ten barkeepers and the codex are ready. There is a woodcut for every class, subclass, race and background. The equipment has small pixel pictures. The adventure has painted pictures in the manner of a medieval manuscript: 24 places, 12 creatures, 34 things, and 23 gold things. The ten barkeepers are pixel art in the bar and in the adventure. They breathe, blink, look around and speak, and each has one habit of their own. The next step is the same style for the 76 icons.
 7. **The two walls: ready.** The wall of fallen heroes and the wall of legends hang in the cellar.
 8. **An app for Game Masters:** it opens the PDF or the file of a player and brings the character to the table, with race, class, clothes and face. The PDF already carries everything that it needs. The README describes the form.
 

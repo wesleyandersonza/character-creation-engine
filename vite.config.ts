@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => ({
     ...(mode === 'single' ? [viteSingleFile()] : [VitePWA({
       // The app has its own service worker, which always asks for the newest version first.
       strategies: 'injectManifest', srcDir: 'src', filename: 'sw.js', injectRegister: false,
-      injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,woff,svg,png,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,woff2,woff,svg,png,webp,json}'], maximumFileSizeToCacheInBytes: 4_000_000 },
       manifest: {
         name: 'Character Creation Engine', short_name: 'Characters', description: 'Make and keep characters for 5th edition games.', lang: 'en-GB',
         start_url: './', scope: './', display: 'standalone', background_color: '#f6efe0', theme_color: '#f6efe0',

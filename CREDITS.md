@@ -29,6 +29,14 @@ A few spells in the book's lists are not in the open rules. For these spells, th
 
 All icons, borders, emblems and patterns were drawn for this app as code. They are in `src/theme`. All sounds were also made for this app as code. They are in `src/sound`, and no recordings are used. The icons of the classes and of the kinds of creatures are drawn like woodcuts, with cut lines that the code calculates from each shape. The pixel art of the camp was also drawn for this app, and is in `src/ui/camp-art.ts`. Fennimore the owl, Dobb the orc and everything that they say were also made for this app. They are not characters from a game or a book.
 
+## Pictures of the adventure
+
+The pictures of "Let's play a game..." were painted with the Scriptorium tool of this project's owner. They are new pictures in the manner of manuscripts from about 1300 to 1400.
+
+- The spider, the wolf and the bear follow the lines of animals in Jacob van Maerlant, *Der naturen bloeme* (The Hague, KB, National Library of the Netherlands, KA 16, about 1350): fol. 130r, fol. 58v and 62v, and fol. 71v. The scans are in the public domain and come from [Wikimedia Commons](https://commons.wikimedia.org).
+- The crest and the wings of the dragon follow a dragon in the *Belles Heures* (The Metropolitan Museum of Art, CC0).
+- The hands were studied from thirteenth-century manuscripts. No picture was copied for them.
+
 ## Fonts
 
 All fonts have the [SIL Open Font License 1.1](https://openfontlicense.org) and come from the [Fontsource](https://fontsource.org) packages.
