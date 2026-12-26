@@ -4,7 +4,7 @@
     "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true,
     "isolatedModules": true, "noUnusedLocals": true, "noFallthroughCasesInSwitch": true,
     "types": ["vite/client", "node"],
-    "paths": { "#cuts": ["./src/editions/pixel/cuts.ts"] }
+    "paths": { "#cuts": ["./src/editions/pixel/cuts.ts"], "#pages": ["./src/editions/pixel/pages.ts"] }
   },
   "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
 }

@@ -4,7 +4,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { paintDie } from './art/crystal';
-import { usePages } from './art/pages';
+import { PIXELS, usePages } from './art/pages';
 import { KEEPS } from './art/people';
 import { PORTRAIT } from './art/portrait';
 import { paintKeep, wallOf } from './Keep';
@@ -47,10 +47,19 @@ function BackDie({ label, press }: { label: string; press: () => void }) {
   return <button type="button" className="back-die" aria-label={label} onClick={press} onPointerEnter={() => { hot.current = true; }} onPointerLeave={() => { hot.current = false; }}><canvas ref={ref} aria-hidden="true" /><span aria-hidden="true">{label}</span></button>;
 }
 
+/** Pixel art is painted on a small sheet and then made larger, so that light, stars and people all have the same pixels. */
+const small = new WeakMap<HTMLCanvasElement, ReturnType<typeof sheet>>();
+const paint = (c: HTMLCanvasElement, x: number, y: number, s: number, draw: (g: CanvasRenderingContext2D) => void) => {
+  const { g, w, h } = fit(c); if (!PIXELS) { g.save(); g.scale(s, s); g.translate(-x, -y); draw(g); g.restore(); return; }
+  const k = s / PIXELS, W = Math.ceil(w / k) + 1, H = Math.ceil(h / k) + 1; let p = small.get(c); if (!p || p.c.width !== W || p.c.height !== H) small.set(c, (p = sheet(W, H)));
+  p.g.save(); p.g.scale(PIXELS, PIXELS); p.g.translate(-x, -y); draw(p.g); p.g.restore(); g.drawImage(p.c, 0, 0, W * k, H * k);
+};
+/** The nearest size that gives clean pixels. Below four screen pixels, half steps are allowed. */
+const clean = (s: number) => { if (!PIXELS) return s; const k = s / PIXELS; return Math.max(1, k < 4 ? Math.floor(k * 2) / 2 : Math.floor(k)) * PIXELS; }, snap = (v: number) => (PIXELS ? Math.round(v * PIXELS) / PIXELS : v);
 /** Paints the part of the stage that fits into the box. The traveller, the creature and all things on the ground are always complete. */
-const view = (c: HTMLCanvasElement, draw: (g: CanvasRenderingContext2D) => void) => { const { g, w, h } = fit(c), s = Math.min(w / 376, h / 290), vw = w / s, vh = h / s, x = vw > SW ? (SW - vw) / 2 : Math.max(0, Math.min(SW - vw, GOLD.x + 4 - vw / 2)), y = SH - vh; g.save(); g.scale(s, s); g.translate(-x, -y); draw(g); g.restore(); return { x, y, w: vw, h: vh }; };
+const view = (c: HTMLCanvasElement, draw: (g: CanvasRenderingContext2D) => void) => { const { w, h } = fit(c), s = Math.min(w / 376, h / 290) < PIXELS ? Math.min(w / 376, h / 290) : clean(Math.min(w / 376, h / 290)), vw = w / s, vh = h / s, x = snap(vw > SW ? (SW - vw) / 2 : Math.max(0, Math.min(SW - vw, GOLD.x + 4 - vw / 2))), y = snap(SH - vh); paint(c, x, y, s, draw); return { x, y, w: vw, h: vh }; };
 /** The same for the last picture, which lies behind a page of text. */
-const wideView = (c: HTMLCanvasElement, at: number, low: number, draw: (g: CanvasRenderingContext2D) => void) => { const { g, w, h } = fit(c), a = w / h, vh = a > SW / SH ? SW / a : SH, vw = vh * a, x = Math.max(0, Math.min(SW - vw, GOLD.x - vw * at)), y = (SH - vh) * low; g.save(); g.scale(w / vw, h / vh); g.translate(-x, -y); draw(g); g.restore(); };
+const wideView = (c: HTMLCanvasElement, at: number, low: number, draw: (g: CanvasRenderingContext2D) => void) => { const { w, h } = fit(c), a = w / h, vh = a > SW / SH ? SW / a : SH, vw = vh * a, x = Math.max(0, Math.min(SW - vw, GOLD.x - vw * at)), y = (SH - vh) * low; paint(c, snap(x), snap(y), w / vw, draw); };
 
 /** The words beside the portrait. The box is as high as the portrait, so longer words can move, and a button shows that there is more. */
 function Words({ children }: { children: ReactNode }) {

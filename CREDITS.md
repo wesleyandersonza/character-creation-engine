@@ -11,7 +11,7 @@ This is an unofficial aid for personal use. It is not made, approved or sponsore
 
 ## Pictures of this app
 
-All pictures were made for this app as code. The woodcuts of the classes, the subclasses, the races, the backgrounds and the mug are drawn by `scripts/icons`, and the new ones of the simple edition by `scripts/engrave`. The pixel art of the tavern, the people and the landscape is drawn by `src/tavern/art`. Nothing is copied from a book, a game or a collection of pictures. The headings use the font Almendra, and the text uses Atkinson Hyperlegible.
+All pictures were made for this app as code. The woodcuts of the classes, the subclasses, the races, the backgrounds and the mug are drawn by `scripts/icons`, and the new ones of the simple edition by `scripts/engrave`. The icons of the pixel edition use the same outlines, and `scripts/pixel` gives them pixels and colours. The pixel art of the tavern, the people and the landscape is drawn by `src/tavern/art`. Nothing is copied from a book, a game or a collection of pictures. The headings use the font Almendra, and the text uses Atkinson Hyperlegible.
 
 The other parts of this page describe the files of the first app that are still in the repository. Most of them are not used in this app. See [docs/PLAN-5E.md](docs/PLAN-5E.md).
 
@@ -31,7 +31,7 @@ All icons, borders, emblems and patterns were drawn for this app as code. They a
 
 ## Pictures of the adventure
 
-The pictures of "Let's play a game..." were painted with the Scriptorium tool of this project's owner. They are new pictures in the manner of manuscripts from about 1300 to 1400.
+The pictures of "Let's play a game..." in the manuscript edition were painted with the Scriptorium tool of this project's owner. The pixel edition uses the same drawings as pixel art. They are new pictures in the manner of manuscripts from about 1300 to 1400.
 
 - The spider, the wolf and the bear follow the lines of animals in Jacob van Maerlant, *Der naturen bloeme* (The Hague, KB, National Library of the Netherlands, KA 16, about 1350): fol. 130r, fol. 58v and 62v, and fol. 71v. The scans are in the public domain and come from [Wikimedia Commons](https://commons.wikimedia.org).
 - The crest and the wings of the dragon follow a dragon in the *Belles Heures* (The Metropolitan Museum of Art, CC0).

@@ -49,7 +49,7 @@ export function roomSpots(s: { heroes: Hero[]; campaigns: Campaign[] }, floor: s
 }
 export function Floor({ id }: { id: string }) {
   const s = useTavern((q) => q), n = heroesOn(s, id).length;
-  return <div className="board-sign"><h1>{floorName(id, s.campaigns)}</h1>{!s.tour && n === 0 && <p>Nobody sits here yet. Choose the barkeep to make {id === GROUND ? 'your first character' : 'a character for this campaign'}.</p>}</div>;
+  return <div className="board-sign"><h1>{floorName(id, s.campaigns)}</h1>{!s.tour && n === 0 && <p className="sr">Nobody sits here yet. Choose the barkeep to make {id === GROUND ? 'your first character' : 'a character for this campaign'}.</p>}</div>;
 }
 /** The way back from a board, a book or a dialogue to the whole room. */
 const Leave = ({ floor }: { floor: string }) => <Btn onClick={() => go(`floor/${floor}`)}>Back to the room</Btn>;

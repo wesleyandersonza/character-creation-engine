@@ -8,7 +8,9 @@
 .token { display: grid; place-items: center; flex: none; width: 3.4rem; height: 3.4rem; border: 1.5px solid var(--accent-line); border-radius: 50%; background: var(--panel); font: 700 1.4rem/1 var(--head-font); }
 /* A woodcut is a mask, so that it has the colour of the text. */
 .cut { display: block; flex: none; width: 4.6rem; height: 4.6rem; background: var(--ink); mask: center / contain no-repeat; -webkit-mask: center / contain no-repeat; } .cut.large { width: 6rem; height: 6rem; } .token .cut { width: 2.5rem; height: 2.5rem; }
-@media (forced-colors: active) { .cut { forced-color-adjust: none; background: CanvasText; } }
+/* Pixel art has whole pixels only at 64, 96 or 128. */
+.cut.coloured { width: 64px; height: 64px; background: center / contain no-repeat; mask: none; -webkit-mask: none; image-rendering: pixelated; } .cut.coloured.large { width: 96px; height: 96px; } .cut.coloured.small { width: 48px; height: 48px; image-rendering: auto; } .token .cut.coloured { width: 40px; height: 40px; image-rendering: auto; }
+@media (forced-colors: active) { .cut:not(.coloured) { forced-color-adjust: none; background: CanvasText; } }
 .hello { display: flex; align-items: center; gap: 1rem; margin: .25rem 0 1rem; } .hello > div { flex: 1; min-width: 0; } .hello .lead { margin-bottom: 0; } .narrow .hello .cut { width: 4rem; height: 4rem; } .narrow .hello .cut ~ .cut, .tiny .hello .cut { display: none; }
 h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .figure { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; font-size: 1.15rem; } .figure .token { width: 4.5rem; height: 4.5rem; font-size: 2.2rem; } .figure > div, .figure > p { min-width: 0; }

@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
   return {
     // Relative addresses, so that the app works in any folder and on GitHub Pages.
     base: './',
-    resolve: { alias: { '#cuts': new URL(`./src/editions/${id === 'home' ? 'pixel' : id}/cuts.ts`, import.meta.url).pathname } },
+    resolve: { alias: { '#cuts': new URL(`./src/editions/${id === 'home' ? 'pixel' : id}/cuts.ts`, import.meta.url).pathname, '#pages': new URL(`./src/editions/${id === 'manuscript' ? id : 'pixel'}/pages.ts`, import.meta.url).pathname } },
     plugins: [
       { name: 'edition', transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%NAME%', e.name).replaceAll('%TEXT%', e.text).replaceAll('%COLOR%', e.color).replaceAll('%OPENS%', e.opens).replaceAll('%START%', `${id}/${e.start}`) } },
       react(),

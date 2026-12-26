@@ -1,12 +1,14 @@
 /**
- * The painted pictures of the adventure, in the manner of a medieval manuscript. The scripts in "scripts/art" paint them with the Scriptorium tool.
+ * The pictures of the adventure. Every edition brings its own set: pixel art, or paintings in the manner of a medieval manuscript.
  * A picture is loaded when a scene needs it. Until then, the scene leaves it out. Every picture can also be had in grey, for the world without colours.
  */
 import { useEffect, useState } from 'react';
+import { PAGES, PIXELS } from '#pages';
 
-const FILES = import.meta.glob<string>('./pages/*.webp', { eager: true, query: '?url', import: 'default' });
-export const urlOf = (name: string) => FILES[`./pages/${name}.webp`];
-export const PAGE_NAMES = Object.keys(FILES).map((k) => k.slice(8, -5));
+/** The pixels of a picture in one unit of the stage, or 0 for a painting. */
+export { PIXELS };
+export const urlOf = (name: string): string | undefined => PAGES[name];
+export const PAGE_NAMES = Object.keys(PAGES);
 
 type Look = CanvasImageSource;
 interface Page { img: HTMLImageElement; ready: boolean; grey?: HTMLCanvasElement }

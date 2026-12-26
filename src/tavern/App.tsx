@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { measure, textSize } from '../app/room';
 import { go, useRoute } from '../app/route';
-import { Btn, hush, MessageLine, say, turnPage } from '../ui/controls';
+import { Btn, MessageLine, turnPage } from '../ui/controls';
 import { ExplainPanel, InspectLayer, openExplanation, setInspect, setWords, useInspect } from '../ui/explain';
 import { BOOK } from './basics';
 import { floorName } from './bits';
@@ -12,6 +12,7 @@ import { CodexEntry, CodexHome, CodexList, Ponder } from './CodexPages';
 import { Board } from './NoticeBoard';
 import { Arrive, arriveSpots, Bar, Make } from './make';
 import { Close, Leaving, Sheet } from './hero';
+import { Flags } from './Flags';
 import { Edit, LevelUp } from './grow';
 import { HelpPage, SettingsPage } from './more';
 import { Book, Floor, NewFloor, roomSpots, Stairs, Street } from './places';
@@ -20,7 +21,7 @@ import { useChatter } from './Chatter';
 import { CodexScene, RoomScene, signStyle, still, seating, type Focus, type SpotNear } from './Scene';
 import { Tour } from './Tour';
 import { STEPS } from './steps';
-import { floorOf, GROUND, heroesOn, lookOf, setTour, titleOf, undo, useTavern } from './store';
+import { floorOf, GROUND, heroesOn, lookOf, setTour, titleOf, useTavern } from './store';
 import { WORDS } from './words';
 
 setWords(WORDS, BOOK);
@@ -104,12 +105,7 @@ export function App() {
   return (
     <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', (page === 'floor' && !part) || (below && !id) ? 'whole-room' : '', page === 'codex' ? 'codex' : '', tale === 'result' ? 'telling' : tale ? 'in-tale' : '', table ? 'close-up' : '', pins ? 'pins-page' : '', moved ? 'moved' : ''].join(' ')} style={wide ? signStyle(page === '' ? 'tavern' : lookOf(s, floor).decor) : undefined}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
-      {page !== '' && <header className="topbar" data-tool>
-        <div className="row tight"><button type="button" className="btn ask" aria-label="Explain" aria-expanded={inspect} onClick={() => { hush(); setInspect(!inspect); }}><span aria-hidden="true">?</span></button>{!(page === 'floor' && !part) && <Btn glyph="home" onClick={() => go(`floor/${floor}`)}>To the room</Btn>}</div>
-        {/* In the room, the hourglass and the clockwork on the bookcase do this. */}
-        {page !== 'codex' && !(page === 'floor' && !part) && <div className="row tight">{page !== 'new' && <Btn glyph="undo" disabled={!s.past.length} onClick={() => { if (undo()) say('The last change is undone.'); }}>Undo</Btn>}{page !== 'settings' && <Btn glyph="settings" onClick={() => go('settings')}>Settings</Btn>}</div>}
-        {inspect && <section className="ask-box" aria-label="Explanations"><p role="status"><b>What do you want to know?</b> Choose anything with a dotted outline, and I will explain it.</p><div className="row tight"><Btn onClick={() => { setInspect(false); go('help'); }}>Help</Btn>{page !== 'codex' && <Btn onClick={() => { setInspect(false); go('codex'); }}>Codex</Btn>}<Btn look="main" onClick={() => setInspect(false)}>Close</Btn></div></section>}
-      </header>}
+      {page !== '' && <Flags page={page} room={page === 'floor' && !part} open={below && !id} floor={floor} decor={lookOf(s, floor).decor} />}
       {s.problem && <div className="problem" data-tool role="alert"><p>This device could not save your last change. Its storage may be full or switched off. Save a file now, so that nothing is lost.</p><Btn look="main" onClick={() => saveFile(s.heroes, 'tavern')}>Save everything as a file</Btn></div>}
       {focus && <RoomScene said={said} key={below ? 'cellar' : floor} floor={floor} focus={focus} spots={spots} aim={below ? 107 : seat ? SEATS[seat.seat].x : undefined} cellar={below ? { fresh: id === 'new' ? part : undefined } : undefined} />}
       {page === 'codex' && <CodexScene floor={floor} turn={`${id}/${part}`} busy={busy} />}

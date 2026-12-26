@@ -15,8 +15,8 @@ The main page (`/`, in `src/editions/home`) shows a frame for each edition, and 
 | Edition | Address | What it is | State |
 | --- | --- | --- | --- |
 | Simple | `/simple/` | Plain pages in black, white and light grey, with woodcut icons. It makes a sheet quickly and sends it to the Game Master | Ready, with all icons in the new style |
-| Pixel | `/pixel/` | The tavern, with animations | Ready. The scenes of the game and the icons still need pixel art |
-| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready |
+| Pixel | `/pixel/` | The tavern, with animations | Ready, with pixel art for all scenes and icons |
+| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready. [docs/ART-LIST-MEDIEVAL.md](docs/ART-LIST-MEDIEVAL.md) lists the pictures that it still needs |
 
 All editions save in the same place, so a character from one edition also opens in the others, in the same browser. Each edition has its own folder in `src/editions`. The differences for the shared parts are in `src/tavern/edition.ts`.
 
@@ -35,9 +35,9 @@ All editions save in the same place, so a character from one edition also opens 
 - **The character sheet** has three looks. “Traditional” is like the sheet on paper. “RPG” shows the character in a window, with tabs. “Combat” counts actions, movement, hit points, conditions, spell slots, and powers with a limit such as Rage. The player still rolls the dice.
 - **The bookcase** has the crystal ball with the codex, the guest book with a list of all characters, the hourglass for Undo, and the clockwork for the settings.
 - **The codex** has the races, classes, backgrounds, feats, spells, equipment and rules that a player needs, as short summaries with page numbers. **Ponder** answers questions in everyday words. It works on the device, without the internet.
-- **The character sheet** works out every number. Choose **?** and then a number to see where it comes from. **Level up** shows what the next level brings. If the group uses the optional rule, a character can also take a level in a new class. The switch is in the settings and on the “Level up” page.
+- **The character sheet** works out every number. Choose **Inspect** and then a number to see where it comes from. **Level up** shows what the next level brings. If the group uses the optional rule, a character can also take a level in a new class. The switch is in the settings and on the “Level up” page.
 - **Share with GM** makes a PDF that people can write in. A phone can give it directly to WhatsApp. On a computer, the app saves the PDF and opens WhatsApp with a message, and you attach the file yourself.
-- **The ? at the top left** explains anything with a dotted outline.
+- **The flags at the top right** lead to the main page (**Home**), the room (**Tavern**) and the **Codex**. **Inspect** explains anything with a dotted outline. Outside the room, there are also flags for **Undo** and **Settings**. One HTML file has no main page, so it has no flag for Home.
 
 ## Campaign files for Game Masters
 
@@ -102,11 +102,12 @@ These commands check and build the app:
 | `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |
-| `src/tavern/art` | The pictures. The code draws the pixel art of the tavern. The adventure has painted pictures in the manner of a medieval manuscript: `pages` has the files, `pages.ts` loads them and makes the grey versions, and `tale.ts` puts the scenes together |
+| `src/tavern/art` | The pictures. The code draws the pixel art of the tavern. The pictures of the adventure belong to the editions, and `pages.ts` loads them. `pages` has the painted ones of the manuscript edition. `pages.ts` also makes the grey versions, and `tale.ts` puts the scenes together |
+| `scripts/pixel` | Makes the pixel art of the questions and the icons. `hand.py` takes the drawings of `scripts/art` and puts them on a grid of pixels: run `python scripts/pixel/make.py all`, or for example `places road`, with `SCRIPTORIUM` set as below. `icons.py` gives the forms of `scripts/engrave` flat colours: run `python scripts/pixel/icons.py`, or add names. The results are in `src/editions/pixel/pages` and `src/editions/pixel/icons` |
 | `scripts/art` | Paints the pictures of the adventure with the [Scriptorium](https://github.com/wesleyandersonza/medieval-manuscript-artwork-tool) tool. Set `SCRIPTORIUM` to its `scriptorium/scripts` folder, and run `python scripts/art/make.py all`, or for example `python scripts/art/make.py places road` |
-| `src/tavern/icons` | The first woodcuts of the classes, subclasses, races and backgrounds. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
+| `src/tavern/icons` | The first woodcuts of the classes, subclasses, races and backgrounds. Only the manuscript edition uses them until it has its own icons. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
 | `scripts/engrave` | The new woodcut tool. It draws the icons of the simple edition as vector files: run `python scripts/engrave/make.py`, or add names such as `wizard sub-moon`, with numpy, scipy, opencv and scikit-image |
-| `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the **?** explanations |
+| `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the explanations of **Inspect** |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |
 | `docs/PLAN-5E.md` | The comparison, the plan, and the list of files from the first app that no page uses any more |
 
