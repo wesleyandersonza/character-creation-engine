@@ -1,4 +1,6 @@
-"""Draws the pictures of the story in pixel art: python make.py [places|things|golds|folk|all] [names...] [--sheet file]
+"""Not used any more: scenes.py paints the pictures of the pixel edition now. This file would replace them with pictures in the medieval form.
+
+Draws the pictures of the story in pixel art: python make.py [places|things|golds|folk|all] [names...] [--sheet file]
 Needs the Scriptorium skill (SCRIPTORIUM is its scripts folder), numpy, opencv, scikit-image and Pillow. The pictures go to src/editions/pixel/pages."""
 import hand
 from hand import *

@@ -58,7 +58,7 @@ const paint = (c: HTMLCanvasElement, x: number, y: number, s: number, draw: (g: 
 /** The nearest size that gives clean pixels. Below four screen pixels, half steps are allowed. */
 const clean = (s: number) => { if (!PIXELS) return s; const k = s / PIXELS; return Math.max(1, k < 4 ? Math.floor(k * 2) / 2 : Math.floor(k)) * PIXELS; }, snap = (v: number) => (PIXELS ? Math.round(v * PIXELS) / PIXELS : v);
 /** Paints the part of the stage that fits into the box. The traveller, the creature and all things on the ground are always complete. */
-const view = (c: HTMLCanvasElement, draw: (g: CanvasRenderingContext2D) => void) => { const { w, h } = fit(c), s = Math.min(w / 376, h / 290) < PIXELS ? Math.min(w / 376, h / 290) : clean(Math.min(w / 376, h / 290)), vw = w / s, vh = h / s, x = snap(vw > SW ? (SW - vw) / 2 : Math.max(0, Math.min(SW - vw, GOLD.x + 4 - vw / 2))), y = snap(SH - vh); paint(c, x, y, s, draw); return { x, y, w: vw, h: vh }; };
+const view = (c: HTMLCanvasElement, draw: (g: CanvasRenderingContext2D) => void) => { const { w, h } = fit(c), fits = Math.min(w / 376, h / (PIXELS && w > h * 1.2 && c.clientHeight > 480 ? 370 : 290)), s = fits < PIXELS ? fits : clean(fits), vw = w / s, vh = h / s, x = snap(vw > SW ? (SW - vw) / 2 : Math.max(0, Math.min(SW - vw, GOLD.x + 4 - vw / 2))), y = snap(SH - vh); paint(c, x, y, s, draw); return { x, y, w: vw, h: vh }; };
 /** The same for the last picture, which lies behind a page of text. */
 const wideView = (c: HTMLCanvasElement, at: number, low: number, draw: (g: CanvasRenderingContext2D) => void) => { const { w, h } = fit(c), a = w / h, vh = a > SW / SH ? SW / a : SH, vw = vh * a, x = Math.max(0, Math.min(SW - vw, GOLD.x - vw * at)), y = (SH - vh) * low; paint(c, snap(x), snap(y), w / vw, draw); };
 

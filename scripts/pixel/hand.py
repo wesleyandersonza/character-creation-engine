@@ -1,4 +1,6 @@
-"""The pixel hand. The drawings in "scripts/art" describe their shapes with a few basic operations: fill, shade, line and gold.
+"""Not used any more: scenes.py paints the pictures of the pixel edition now. This file would replace them with pictures in the medieval form.
+
+The pixel hand. The drawings in "scripts/art" describe their shapes with a few basic operations: fill, shade, line and gold.
 The manuscript version carries them out with paint. This file carries them out on a grid of pixels: every colour has five flat tones,
 light comes from the upper left, and a dark line goes around every form. Nothing is drawn large and then made smaller."""
 import os, sys

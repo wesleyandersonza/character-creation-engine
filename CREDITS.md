@@ -31,7 +31,7 @@ All icons, borders, emblems and patterns were drawn for this app as code. They a
 
 ## Pictures of the adventure
 
-The pictures of "Let's play a game..." in the manuscript edition were painted with the Scriptorium tool of this project's owner. The pixel edition uses the same drawings as pixel art. They are new pictures in the manner of manuscripts from about 1300 to 1400.
+The pictures of "Let's play a game..." in the manuscript edition were painted with the Scriptorium tool of this project's owner. The pixel edition has drawings of its own, made by `scripts/pixel`. They are new pictures in the manner of manuscripts from about 1300 to 1400.
 
 - The spider, the wolf and the bear follow the lines of animals in Jacob van Maerlant, *Der naturen bloeme* (The Hague, KB, National Library of the Netherlands, KA 16, about 1350): fol. 130r, fol. 58v and 62v, and fol. 71v. The scans are in the public domain and come from [Wikimedia Commons](https://commons.wikimedia.org).
 - The crest and the wings of the dragon follow a dragon in the *Belles Heures* (The Metropolitan Museum of Art, CC0).
