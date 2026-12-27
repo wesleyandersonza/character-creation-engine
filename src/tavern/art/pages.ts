@@ -42,7 +42,7 @@ const STOPS = [0, 0.34, 0.66, 1], shade = (p: RGB[], l: number, i: number) => { 
 /** Where a figure has skin. A red cheek has the same colour as a red robe, so it only counts when there is skin around it. */
 function skinOf(a: Uint8ClampedArray, w: number, h: number): Uint8Array {
   const plain = new Uint8Array(w * h), out = new Uint8Array(w * h), sum = new Int32Array((w + 1) * (h + 1)), R = Math.round(w / 55);
-  for (let y = 0, n = 0; y < h; y++) for (let x = 0, row = 0; x < w; x++, n++) { const i = n * 4, r = a[i], q = a[i + 1], b = a[i + 2]; plain[n] = a[i + 3] && r > 150 && q > 105 && r > q && q > b && r - b > 30 && r - b < 120 && q - b < (r - b) * 0.62 ? 1 : 0; row += plain[n]; sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row; }
+  for (let y = 0, n = 0; y < h; y++) for (let x = 0, row = 0; x < w; x++, n++) { const i = n * 4, r = a[i], q = a[i + 1], b = a[i + 2]; plain[n] = a[i + 3] && r > 150 && q > 118 && r > q && q > b && r - b > 30 && r - b < 120 && q - b < (r - b) * 0.62 ? 1 : 0; row += plain[n]; sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row; }
   for (let y = 0, n = 0; y < h; y++) for (let x = 0; x < w; x++, n++) { const i = n * 4; if (!a[i + 3]) continue; const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(w, x + R + 1), y1 = Math.min(h, y + R + 1), k = (sum[y1 * (w + 1) + x1] - sum[y0 * (w + 1) + x1] - sum[y1 * (w + 1) + x0] + sum[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0)); out[n] = plain[n] ? (k > 0.12 ? 1 : 0) : k > 0.4 && a[i] > a[i + 1] && a[i] > a[i + 2] ? 1 : 0; }
   return out;
 }

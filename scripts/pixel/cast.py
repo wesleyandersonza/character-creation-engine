@@ -1,4 +1,6 @@
-"""The traveller and the creatures of the pixel edition. They have their own outlines, on a paper of 100 x 100 units, and they stand on the line y = 95.
+"""Not used any more: the folder "flat" draws these pictures now, as flat pixel art.
+
+The traveller and the creatures of the pixel edition. They have their own outlines, on a paper of 100 x 100 units, and they stand on the line y = 95.
 Everybody looks to the left, where the gold thing gives light. The traveller is turned around at the end. "form" takes a colour and an outline, and "folds" press into it."""
 import importlib.util, os
 _s = importlib.util.spec_from_file_location('pixel_icons', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icons.py')); I = importlib.util.module_from_spec(_s); _s.loader.exec_module(I)

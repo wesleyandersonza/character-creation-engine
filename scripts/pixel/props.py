@@ -1,4 +1,6 @@
-"""The things on the ground, the golden things, their medal, and the golden door of the pixel edition. "THINGS" and "GOLDS" name the colours of the forms in the order in which they are drawn."""
+"""Not used any more: the folder "flat" draws these pictures now, as flat pixel art.
+
+The things on the ground, the golden things, their medal, and the golden door of the pixel edition. "THINGS" and "GOLDS" name the colours of the forms in the order in which they are drawn."""
 import cast, sys
 from cast import E, I, ramp, np, cv2
 from motifs import *
