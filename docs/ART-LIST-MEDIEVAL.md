@@ -2,6 +2,17 @@
 
 This is the list of pictures for Version 3, the medieval version of the app. **All of them are ready and in the app.** To change one, use the same file name in the Scriptorium tool, and run `scripts/manuscript/make.py` again.
 
+## What could still be better
+
+Most of the pictures are traced from real pages now, and also the 75 icons of the classes, races, subclasses and backgrounds. [CREDITS-MEDIEVAL.md](CREDITS-MEDIEVAL.md) names the page of each one. These pictures are still new drawings, because the tool has no traced page for them yet:
+
+- **In the tavern:** the notice board, the bookcase, the ring of candles on the ceiling, the clockwork, the crystal ball, the bowl of dice and the chair.
+- **In the other rooms and outside:** the ship's wheel, the cobweb, the birch, the windmill, the signpost and the sleeping cat.
+- **Equipment:** the armour, the leather armour, the quiver, the spear, the cloak, the potion, the spell book, the rope, the backpack and the bag of coins.
+- **On the table and on the notice board:** the map, the feather pen with ink, the open scroll, and the open helmet.
+
+The twelve characters have one view each. A view from the side for walking and a view for sitting would make the scenes more lively.
+
 ## How to use this list
 
 **Priority**
@@ -163,7 +174,7 @@ It would help to have two more views of each figure later: sitting, and walking 
 
 | Priority | Picture | File name | Notes |
 |---|---|---|---|
-| A | Tavern from the outside | `tavern-front` | Scene. A small painted version exists on the main page. The opening page needs a larger one. |
+| A | Tavern from the outside | `tavern-front` | Scene. The opening page shows it. The main page shows a part of it. |
 | B | Cellar with two empty walls | `cellar` | Scene. The wall of fallen heroes is on the left and the wall of legends on the right. |
 | B | Simple black frame | `frame-fallen` | Large object, empty in the middle. |
 | B | Golden frame | `frame-legend` | Large object, empty in the middle. |

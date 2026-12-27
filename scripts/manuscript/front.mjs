@@ -1,0 +1,10 @@
+/** Takes the picture of the street for the main page: node scripts/manuscript/front.mjs
+ *  First run "npm run build". The script opens the medieval edition from "dist", and saves the street as src/editions/home/tavern.webp. */
+import { createServer } from 'node:http'; import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'; import { dirname, extname, join } from 'node:path'; import { fileURLToPath } from 'node:url'; import { chromium } from 'playwright';
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..'), dist = join(root, 'dist'), TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const server = createServer((q, r) => { let f = join(dist, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html'); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f)); });
+await new Promise((f) => server.listen(0, f)); const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1500, height: 1000 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+await page.goto(`http://localhost:${server.address().port}/manuscript/`); await page.locator('.hotspot').waitFor(); await page.waitForLoadState('networkidle'); await page.waitForTimeout(800);
+// The canvas alone, without the button and the tour
+const data = await page.evaluate(() => { const c = document.querySelector('canvas.scene'), o = Object.assign(document.createElement('canvas'), { width: 1500, height: 1000 }); o.getContext('2d').drawImage(c, 0, 0, 1500, 1000); return o.toDataURL('image/webp', 0.8); });
+writeFileSync(join(root, 'src/editions/home/tavern.webp'), Buffer.from(data.split(',')[1], 'base64')); await browser.close(); server.close(); console.log('src/editions/home/tavern.webp', Math.round(data.length * 0.75 / 1024), 'KB');

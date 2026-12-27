@@ -16,17 +16,23 @@
 /* Two thin lines and gold corners around the large boxes, like the frame of a page. */
 :is(.talk, .paper) { border: 3px double var(--accent-line); outline: 2px solid #5a3414; box-shadow: 0 0 0 7px var(--panel), 0 0 0 9px #b98a34, 0 .6rem 1.6rem #1c0e0466; margin-block: 9px; }
 .cut.coloured { filter: drop-shadow(0 1px 1px #3a200a55); }
+/* The icons are painted for parchment. On a dark page, each one stands on its own small piece of parchment with a gold line. The equipment lies on parchment too. */
+.slot:not(.empty) { background: #f1e4c4; } .slot[aria-pressed='true'] { background: #ffe7a0; }
+:is(.dusk, .codex, .rpg, .fight) .cut.coloured { border-radius: 6px; background-color: #f4e8cb; box-shadow: 0 0 0 3px #f4e8cb, 0 0 0 4.5px #b98a34; filter: none; margin: 4.5px; }
 :is(.board-sign, .sign) { text-shadow: 0 1px 0 var(--sign-shade); }
 .pinboard { background-size: 900px 675px; box-shadow: inset 0 0 0 10px #6a4020, inset 0 0 0 13px #2c1a10; }
 .note-pin.blueprint { background: #efe0b8; color: #3a2410; } .note-pin.blueprint :is(b, span) { color: inherit; }
 .note-pin { box-shadow: 0 3px 8px #2c160677; }
 .bubble { border-width: 2px; border-radius: 12px; }
 
-/* The pages of the codex have a border with leaves, when there is room for it. */
+/* Every page has a border with ivy leaves, when there is room for it. The leaves repeat, so they keep their shape on a long page. */
 @media (min-width: 900px) { .app.codex :is(.mist, .talk) { box-shadow: 0 .8rem 2rem #02100c88; } }
-@media (min-width: 1200px) { .app:not(.wide-picture) { border: 74px solid transparent; border-image: var(--border-art) 246 / 74px stretch; } }
+@media (min-width: 1200px) { .app:not(.wide-picture) { border: 74px solid transparent; border-image: var(--border-art) 210 / 74px round; } .dusk .app:not(.wide-picture) { border-image-source: var(--border-dusk); } }
 
-/* The iron corners of the boards stay small, so that they never touch the words. */
+/* The sign "Down" hangs on the open lid of the trapdoor, so that it covers neither the stairs nor a head. */
+.hotspot[aria-label^="Down: "] .sign.bottom { top: 5%; }
+
+/* The edge of the boards stays small, so that it never touches the words. */
 :is(.board-sign, .sign, .look) { border-image: var(--board) 20 fill / 11px / 0 stretch; }
 
 /* The character in the window and the fight: a cover of dark red leather with gold. */
