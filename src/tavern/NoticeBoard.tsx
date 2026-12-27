@@ -3,14 +3,16 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { go } from '../app/route';
 import { Btn, Dialog, Field, say, Stepper } from '../ui/controls';
 import { x } from '../ui/explain';
-import { blueprint, inkPortrait, nailHead, boardWood, SHOWS } from './art/blueprint';
+import { SHOWS } from './art/blueprint';
+import { blueprint, boardWood, inkPortrait, nailHead } from '#stage';
+import { usePages } from './art/pages';
 import { DECORS, type DecorId } from './art/decor';
 import { KEEPS } from './art/people';
 import { saveContext } from './files';
 import { OpenFile } from './OpenFile';
 import { changeCampaign, lookOf, removeCampaign, setLook, undo, useTavern } from './store';
 
-function Drawing({ make, name }: { make: () => HTMLCanvasElement; name: string }) { const ref = useRef<HTMLCanvasElement>(null); useEffect(() => { const s = make(), c = ref.current!; c.width = s.width; c.height = s.height; c.getContext('2d')!.drawImage(s, 0, 0); }, [name]); return <canvas ref={ref} className="drawing" aria-hidden="true" />; }
+function Drawing({ make, name }: { make: () => HTMLCanvasElement; name: string }) { const ref = useRef<HTMLCanvasElement>(null), here = usePages(); useEffect(() => { const s = make(), c = ref.current!; c.width = s.width; c.height = s.height; c.getContext('2d')!.drawImage(s, 0, 0); }, [name, here]); return <canvas ref={ref} className="drawing" aria-hidden="true" />; }
 /** A piece of paper on the board. It hangs a little crooked, but always in the same way. */
 const Note = ({ n, kind = '', children, ...rest }: { n: number; kind?: string; children: ReactNode; onClick?: () => void; 'aria-pressed'?: boolean }) => { const style = { '--turn': `${[-1.6, 1.1, -0.7, 1.7, -1.2, 0.8][n % 6]}deg` } as CSSProperties; return rest.onClick ? <button type="button" className={`note-pin ${kind}`} style={style} {...rest}>{children}</button> : <section className={`note-pin ${kind}`} style={style}>{children}</section>; };
 export const DecorNotes = ({ value, set }: { value: DecorId | null; set: (d: DecorId) => void }) => <div className="pins blue" role="group" aria-label="Decor">{DECORS.map((d, i) => <Note key={d.id} n={i} kind="blueprint" aria-pressed={d.id === value} onClick={() => set(d.id)}><Drawing name={d.id} make={() => blueprint(d.id)} /><b>{d.name}</b><span>{d.text}</span><span className="sr"> The drawing shows {SHOWS[d.id]}.</span></Note>)}</div>;

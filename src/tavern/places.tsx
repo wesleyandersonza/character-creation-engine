@@ -5,7 +5,7 @@ import { Btn, Field, say,  } from '../ui/controls';
 import { x } from '../ui/explain';
 import { getDecor, type DecorId } from './art/decor';
 import { KEEPS } from './art/people';
-import { SEATS, seatBox, SPOTS } from './art/room';
+import { SEATS, seatBox, SPOTS } from '#stage';
 import { DecorNotes, pinStyle } from './NoticeBoard';
 import { floorName, lineOf, titleOf, Token } from './bits';
 import { OpenFile } from './OpenFile';

@@ -14,7 +14,7 @@ const frame = (id: string, name: string, text: string, picture: string, href?: s
 document.getElementById('root')!.innerHTML = `<main class="choice"><h1>Choose your version</h1>${[
   frame('plain', 'Plain', 'A character sheet in a few minutes.', `<img src="${hatUrl}" alt="">`, './simple/'),
   frame('pixel', 'Pixel', 'A tavern full of characters and stories.', '<canvas></canvas>', './pixel/'),
-  frame('medieval', 'Medieval', 'The same tavern, painted like an old manuscript.', `<img src="${tavernUrl}" alt="">`),
+  frame('medieval', 'Medieval', 'The same tavern, painted like an old manuscript.', `<img src="${tavernUrl}" alt="">`, './manuscript/'),
 ].join('')}</main>`;
 
 /** The front of the tavern. It moves, unless the person does not want movement. Every pixel of the art has the same size on the screen. */

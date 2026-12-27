@@ -64,4 +64,5 @@ export const mixTint = (names: string[], theme: Theme) => { const n = names.find
 /** Loads pictures that will be needed soon. */
 export const fetchPages = (names: string[]) => names.forEach((n) => { if (urlOf(n)) page(n); });
 /** Counts the pictures that have arrived, so that a still picture is painted again when a part of it arrives. */
+export const onPage = (f: () => void) => { heard.add(f); return () => { heard.delete(f); }; };
 export function usePages() { const [n, set] = useState(0); useEffect(() => { const f = () => set((k) => k + 1); heard.add(f); return () => { heard.delete(f); }; }, []); return n; }

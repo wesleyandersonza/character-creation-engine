@@ -9,5 +9,8 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     { name: 'tablet', use: { ...devices['Pixel 7'], viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2 } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } } },
+    // The medieval edition has the pages of the pixel edition, with other pictures.
+    { name: 'medieval-phone', testMatch: 'tavern.spec.ts', use: { ...devices['Pixel 7'] } },
+    { name: 'medieval-desktop', testMatch: 'tavern.spec.ts', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } } },
   ],
 });

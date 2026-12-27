@@ -14,7 +14,7 @@ import { EMPTY } from './rules/model';
 import { classLine, tidy, totalOf } from './rules/multi';
 import { fillOpen, kitOf, kitTodo, work } from './rules/work';
 import { KEEPS } from './art/people';
-import { SPOTS } from './art/room';
+import { SPOTS } from '#stage';
 import { CloseUp, type Option } from './CloseUp';
 import { act, type Spot } from './Scene';
 import { Portrait, rollDice, Tale, TaleEnd } from './Tale';

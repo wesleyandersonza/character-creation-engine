@@ -13,7 +13,7 @@ async function check(page: Page, where: string) {
 async function make(page: Page) { await page.goto(HOME); await press(page, 'New character'); await press(page, 'High elf'); await press(page, 'Wizard'); await page.getByLabel('Name of the character').fill('Radagast'); }
 
 test('the main page shows three versions, and old addresses still work', async ({ page, isMobile }) => {
-  await page.goto('/'); await title(page, 'Choose your version'); await expect(page.getByRole('link')).toHaveCount(2); await expect(page.getByText('Coming soon')).toBeVisible(); await page.waitForTimeout(300); await check(page, 'main page');
+  await page.goto('/'); await title(page, 'Choose your version'); await expect(page.getByRole('link')).toHaveCount(3); await page.waitForTimeout(300); await check(page, 'main page');
   // Bars below each other on a phone, and side by side on a computer. All of them are on the screen.
   const b = await page.locator('.frame').evaluateAll((l) => l.map((e) => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.bottom]; })), size = page.viewportSize()!; expect(b).toHaveLength(3); if (isMobile && size.width < 800) { expect(b[1][0]).toBe(b[0][0]); expect(b[1][1]).toBeGreaterThan(b[0][1]); } else { expect(b[1][1]).toBe(b[0][1]); expect(b[1][0]).toBeGreaterThan(b[0][0]); } expect(b[2][2]).toBeLessThanOrEqual(size.height + 1);
   await page.getByRole('link', { name: /^Plain/ }).click(); await title(page, /^Make a character/); await page.goto(`${HOME}#/settings`); await page.getByRole('link', { name: 'Choose another version' }).click(); await page.getByRole('link', { name: /^Pixel/ }).click(); await title(page, 'The tavern');

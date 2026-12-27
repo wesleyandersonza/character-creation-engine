@@ -1,0 +1,39 @@
+/* Parchment, brown ink, and the red, blue and gold of old books. The names of the colours are the same as in src/tavern/tavern.css. */
+:root {
+  --page: #efe2c2; --panel: #f9f0d9; --field: #f1e4c4; --line: #8a6a3e; --hair: #d5bf92; --ink: #38240f; --soft: #654a2a;
+  --accent: #dcb45c; --on-accent: #35200a; --accent-line: #a4762a; --accent-ink: #8a2c1c; --accent-soft: #f3dfae;
+}
+:root.dusk { --page: #2a1e14; --panel: #36281b; --field: #423122; --accent-ink: #f0a88c; --accent-soft: #54391f; }
+:root.strong { --ink: #241404; --accent-ink: #6e1c10; } :root.dusk.strong { --accent-ink: #ffcab4; }
+.app { background: radial-gradient(90rem 50rem at 20% -10%, #fff6dc66, transparent 60%), radial-gradient(70rem 60rem at 110% 90%, #b98a4233, transparent 60%); }
+.dusk .app { background: none; }
+
+/* Paintings are soft, so nothing keeps the hard pixels. */
+:is(.scene, .cut.coloured, .flag, .drawing, .board-sign, .sign, .look, .pinboard, .note-pin::before, .board-sign::before, .sign::before, .hero-window .scene, .icon) { image-rendering: auto !important; }
+.wide-picture :is(.btn, .talk, .paper, .panel, .reply, .pick, .choice-box) { border-radius: 4px; }
+.reply::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 11px; height: 11px; }
+
+/* Two thin lines and gold corners around the large boxes, like the frame of a page. */
+:is(.talk, .paper) { border: 3px double var(--accent-line); outline: 2px solid #5a3414; box-shadow: 0 0 0 7px var(--panel), 0 0 0 9px #b98a34, 0 .6rem 1.6rem #1c0e0466; margin-block: 9px; }
+.cut.coloured { filter: drop-shadow(0 1px 1px #3a200a55); }
+:is(.board-sign, .sign) { text-shadow: 0 1px 0 var(--sign-shade); }
+.pinboard { background-size: 900px 675px; box-shadow: inset 0 0 0 10px #6a4020, inset 0 0 0 13px #2c1a10; }
+.note-pin.blueprint { background: #efe0b8; color: #3a2410; } .note-pin.blueprint :is(b, span) { color: inherit; }
+.note-pin { box-shadow: 0 3px 8px #2c160677; }
+.bubble { border-width: 2px; border-radius: 12px; }
+
+/* The pages of the codex have a border with leaves, when there is room for it. */
+@media (min-width: 900px) { .app.codex :is(.mist, .talk) { box-shadow: 0 .8rem 2rem #02100c88; } }
+@media (min-width: 1200px) { .app:not(.wide-picture) { border: 74px solid transparent; border-image: var(--border-art) 246 / 74px stretch; } }
+
+/* The iron corners of the boards stay small, so that they never touch the words. */
+:is(.board-sign, .sign, .look) { border-image: var(--board) 20 fill / 11px / 0 stretch; }
+
+/* The character in the window and the fight: a cover of dark red leather with gold. */
+.rpg { --panel: #3d1d18; --field: #502821; --line: #c39a74; --hair: #7d4a38; --ink: #fbeed6; --soft: #e6cdb0; --page: #2c1210; --accent: #dcb045; --on-accent: #2a1206; --accent-line: #c89a34; --accent-ink: #f6ce74; --accent-soft: #6a3a24; background: #2c1210; outline-color: #1c0a08; }
+.rpg-tabs button, .slot, .slot > b, .pips i { background: #230d0b; }
+
+/* The arrow of the tour is a gold leaf shape instead of pixels. */
+.tour-arrow svg { visibility: hidden; } .tour-arrow { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 66'%3E%3Cpath d='M20 4h14v30h13L27 62 7 34h13z' fill='%23f2bf3c' stroke='%233a2410' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M24.5 8v30' stroke='%23fff0b4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; animation: float 1.1s ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(-12px); } } .calm .tour-arrow { animation: none; } @media (prefers-reduced-motion: reduce) { .tour-arrow { animation: none; } }
+.tour-box { border-radius: 10px; border-width: 4px; } .tour-text { border-radius: 6px; }

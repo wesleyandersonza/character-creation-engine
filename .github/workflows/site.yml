@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        size: [phone, tablet, desktop]
+        size: [phone, tablet, desktop, medieval-phone, medieval-desktop]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

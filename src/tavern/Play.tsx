@@ -3,7 +3,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { go } from '../app/route';
 import { Btn, Fold, say, Stepper, Toggle } from '../ui/controls';
 import { x, xStat } from '../ui/explain';
-import { drawWindow, icon, iconFor, WH, WW } from './art/icons';
+import { iconFor } from './art/icons';
+import { usePages } from './art/pages';
+import { drawWindow, icon, WINDOW_H as WH, WINDOW_W as WW } from '#stage';
 import { getClass } from './basics';
 import { Cut, cutOf } from './Cut';
 import { lineOf } from './names';
@@ -20,7 +22,7 @@ import { preparedOf, spellFacts } from './SpellBook';
 import { Features, signed, thingText } from './steps';
 import { changeHero, floorOf, lookOf, undo, useTavern, type Hero } from './store';
 
-export const Icon = ({ name }: { name: string }) => { const ref = useRef<HTMLCanvasElement>(null); useEffect(() => { const c = ref.current!, s = icon(name); c.width = s.width; c.height = s.height; c.getContext('2d')!.drawImage(s, 0, 0); }, [name]); return <canvas ref={ref} className="icon" aria-hidden="true" />; };
+export const Icon = ({ name }: { name: string }) => { const ref = useRef<HTMLCanvasElement>(null), here = usePages(); useEffect(() => { const c = ref.current!, s = icon(name); c.width = s.width; c.height = s.height; c.getContext('2d')!.drawImage(s, 0, 0); }, [name, here]); return <canvas ref={ref} className="icon" aria-hidden="true" />; };
 /** The state of the fight. Every change is saved, and Undo takes it back. */
 function useFight(h: Hero, w: Work) { const f = h.fight ?? calm(), put = (n: Fight, text?: string) => { changeHero(h.id, { fight: n }); if (text) say(text, undo); }; return { f, put, max: w.hp.value, now: hpNow(f, w.hp.value) }; }
 

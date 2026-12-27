@@ -5,6 +5,11 @@ const F = (1 + Math.sqrt(5)) / 2, N = Math.hypot(1, F), CORNERS: number[][] = []
 const near = (a: number[], b: number[]) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - 2 / N) < 0.01;
 const SIDES: number[][] = []; for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) for (let k = j + 1; k < 12; k++) if (near(CORNERS[i], CORNERS[j]) && near(CORNERS[j], CORNERS[k]) && near(CORNERS[i], CORNERS[k])) SIDES.push([i, j, k]);
 const HUES = ['#7c5cd8', '#4c8ce0', '#48c0d0', '#c060d0', '#6c70e8'].map(hex), WHITE = hex('#ffffff'), DEEP = hex('#120a24');
+/** The sides of the die as plain triangles, from back to front, for an edition that paints with a brush. */
+export function edgesOf(cx: number, cy: number, r: number, [a, b, c]: [number, number, number]) {
+  const [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)], P = CORNERS.map(([x, y, z]) => { const u = x * ca + z * sa, w = -x * sa + z * ca, v = y * cb - w * sb, d = y * sb + w * cb, p = u * cc - v * sc, q = u * sc + v * cc, k = 1 + d * 0.16; return [cx + p * r * k, cy + q * r * k, d, p, q]; });
+  return SIDES.map((s, n) => { const m = (i: number) => (P[s[0]][i] + P[s[1]][i] + P[s[2]][i]) / 3, l = Math.hypot(m(3), m(4), m(2)); return { n, p: s.map((i) => [P[i][0], P[i][1]] as [number, number]), z: m(2), back: m(2) < 0, light: Math.max(0, (-m(3) * 0.5 - m(4) * 0.66 + m(2) * 0.56) / l) }; }).sort((x, y) => x.z - y.z);
+}
 /** Paints the die into the pixels of a picture. "grey" takes its colours away, and "open" cuts holes until nothing is left. */
 export function paintDie(d: ImageData, cx: number, cy: number, r: number, turn: [number, number, number], grey = 0, open = 0) {
   const [a, b, c] = turn, [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)], P = CORNERS.map(([x, y, z]) => { let u = x * ca + z * sa, w = -x * sa + z * ca; const v = y * cb - w * sb; w = y * sb + w * cb; const p = u * cc - v * sc, q = u * sc + v * cc; u = p; const k = 1 + w * 0.16; return [cx + u * r * k, cy + q * r * k, w, u, q]; });

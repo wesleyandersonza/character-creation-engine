@@ -16,7 +16,7 @@ The main page (`/`, in `src/editions/home`) shows a frame for each edition, and 
 | --- | --- | --- | --- |
 | Simple | `/simple/` | Plain pages in black, white and light grey, with woodcut icons. It makes a sheet quickly and sends it to the Game Master | Ready, with all icons in the new style |
 | Pixel | `/pixel/` | The tavern, with animations | Ready, with pixel art for all scenes and icons |
-| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Prepared, and not published. The scenes of the game are ready. [docs/ART-LIST-MEDIEVAL.md](docs/ART-LIST-MEDIEVAL.md) lists the pictures that it still needs |
+| Manuscript | `/manuscript/` | The same tavern, painted like a medieval manuscript | Ready. [docs/CREDITS-MEDIEVAL.md](docs/CREDITS-MEDIEVAL.md) names the source of each picture |
 
 All editions save in the same place, so a character from one edition also opens in the others, in the same browser. Each edition has its own folder in `src/editions`. The differences for the shared parts are in `src/tavern/edition.ts`.
 
@@ -88,7 +88,7 @@ These commands check and build the app:
 | `npm run build` | Makes the main page in the `dist` folder, the pixel edition in `dist/pixel` and the simple edition in `dist/simple` |
 | `npm run build:single` | Makes one HTML file for each of these two editions in the `dist-single` folder. You can open them without a server |
 | `npm run dev:simple` | Starts the simple edition while you work on it |
-| `npm run build:manuscript` | Makes the manuscript edition in `dist/manuscript`. It is not published yet. `npx vite build --mode manuscript-single` makes one HTML file of it |
+| `npm run build:manuscript` | Makes only the manuscript edition in `dist/manuscript`. `npx vite build --mode manuscript-single` makes one HTML file of it |
 
 ## Where things are
 
@@ -106,7 +106,9 @@ These commands check and build the app:
 | `src/tavern/art` | The pictures. The code draws the pixel art of the tavern. The pictures of the adventure belong to the editions, and `pages.ts` loads them. `pages` has the painted ones of the manuscript edition. `pages.ts` also makes the grey versions, and `tale.ts` puts the scenes together |
 | `scripts/pixel` | Makes the pixel art of the questions and the icons. `scenes.py` paints the questions: run `python scripts/pixel/scenes.py` for everything, or add for example `places`, `cast`, `props` or `thing-book`. `places.py` has the 24 places, `brush.py` the tools for painting them, and `medal.py` the medal and the golden door. The folder `flat` has the traveller, the creatures and the objects. They are flat pixel art, drawn with the same tool as the barkeepers (`src/tavern/art/flat.ts`): every shadow and every light is a form that somebody has planned. All of these are drawings of their own, and none of them comes from the medieval edition. `hand.py`, `make.py`, `cast.py` and `props.py` made older pictures and are not used any more. `icons.py` gives the forms of `scripts/engrave` flat colours: run `python scripts/pixel/icons.py`, or add names. The results are in `src/editions/pixel/pages` and `src/editions/pixel/icons` |
 | `scripts/art` | Paints the pictures of the adventure with the [Scriptorium](https://github.com/wesleyandersonza/medieval-manuscript-artwork-tool) tool. Set `SCRIPTORIUM` to its `scriptorium/scripts` folder, and run `python scripts/art/make.py all`, or for example `python scripts/art/make.py places road` |
-| `src/tavern/icons` | The first woodcuts of the classes, subclasses, races and backgrounds. Only the manuscript edition uses them until it has its own icons. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
+| `src/editions/*/stage.ts` | Everything that an edition draws: the street, the room, the cellar, the bar, the board, the signs and the flags. The pixel edition and the manuscript edition offer the same functions, and the pages use them under the name `#stage` |
+| `scripts/manuscript` | Brings the pictures of the Scriptorium tool into the manuscript edition. First make the complete set with `examples/art_pack.py` of that tool. Then set `SCRIPTORIUM` to its `scriptorium/scripts` folder, and run `python scripts/manuscript/make.py` with the folder of the set |
+| `src/tavern/icons` | The first woodcuts of the classes, subclasses, races and backgrounds. No edition uses them now. `scripts/icons` draws them: run `python3 scripts/icons/make.py` with Pillow and numpy |
 | `scripts/engrave` | The new woodcut tool. It draws the icons of the simple edition as vector files: run `python scripts/engrave/make.py`, or add names such as `wizard sub-moon`, with numpy, scipy, opencv and scikit-image |
 | `src/ui/controls.tsx`, `src/ui/explain.tsx` | The shared buttons and boxes, and the explanations of **Inspect** |
 | `src/app` | The addresses of the pages, the room on the screen and the updates |

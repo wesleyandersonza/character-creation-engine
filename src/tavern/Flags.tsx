@@ -4,7 +4,7 @@ import { go } from '../app/route';
 import { Btn, hush, say } from '../ui/controls';
 import { setInspect, useInspect } from '../ui/explain';
 import type { DecorId } from './art/decor';
-import { flag, type FlagId } from './art/flags';
+import { flag, type FlagId } from '#stage';
 import { undo, useTavern } from './store';
 
 /** One HTML file has no main page above it. */

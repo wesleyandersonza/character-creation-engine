@@ -16,7 +16,7 @@ import { Flags } from './Flags';
 import { Edit, LevelUp } from './grow';
 import { HelpPage, SettingsPage } from './more';
 import { Book, Floor, NewFloor, roomSpots, Stairs, Street } from './places';
-import { SEATS } from './art/room';
+import { SEATS, STYLE } from '#stage';
 import { useChatter } from './Chatter';
 import { CodexScene, RoomScene, signStyle, still, seating, type Focus, type SpotNear } from './Scene';
 import { Tour } from './Tour';
@@ -103,7 +103,7 @@ export function App() {
   }, [inspect, page]);
 
   return (
-    <div className={['app', `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', (page === 'floor' && !part) || (below && !id) ? 'whole-room' : '', page === 'codex' ? 'codex' : '', tale === 'result' ? 'telling' : tale ? 'in-tale' : '', table ? 'close-up' : '', pins ? 'pins-page' : '', moved ? 'moved' : ''].join(' ')} style={wide ? signStyle(page === '' ? 'tavern' : lookOf(s, floor).decor) : undefined}>
+    <div className={['app', STYLE, `size-${look.size}`, `hand-${look.hand}`, look.calm ? 'calm' : '', inspect ? 'is-inspecting' : '', wide ? 'wide-picture' : '', (page === 'floor' && !part) || (below && !id) ? 'whole-room' : '', page === 'codex' ? 'codex' : '', tale === 'result' ? 'telling' : tale ? 'in-tale' : '', table ? 'close-up' : '', pins ? 'pins-page' : '', moved ? 'moved' : ''].join(' ')} style={wide ? signStyle(page === '' ? 'tavern' : lookOf(s, floor).decor) : undefined}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       {page !== '' && <Flags page={page} room={page === 'floor' && !part} open={below && !id} floor={floor} decor={lookOf(s, floor).decor} />}
       {s.problem && <div className="problem" data-tool role="alert"><p>This device could not save your last change. Its storage may be full or switched off. Save a file now, so that nothing is lost.</p><Btn look="main" onClick={() => saveFile(s.heroes, 'tavern')}>Save everything as a file</Btn></div>}

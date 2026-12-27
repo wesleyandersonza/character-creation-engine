@@ -1,6 +1,6 @@
 # Pictures for the medieval version
 
-This is the list of pictures for Version 3, the medieval version of the app. You can make them with the Scriptorium tool in any order. The app can use each picture as soon as it is ready.
+This is the list of pictures for Version 3, the medieval version of the app. **All of them are ready and in the app.** To change one, use the same file name in the Scriptorium tool, and run `scripts/manuscript/make.py` again.
 
 ## How to use this list
 

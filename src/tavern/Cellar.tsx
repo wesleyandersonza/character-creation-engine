@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { go } from '../app/route';
 import { Btn, Dialog, Field, say } from '../ui/controls';
 import { x } from '../ui/explain';
-import { FRAMES, frameBox, PLACES, type End } from './art/cellar';
+import { FRAMES, frameBox, PLACES, type End } from '#stage';
 import { lineOf, titleOf, Token } from './bits';
 import { Share } from './Share';
 import type { Spot } from './Scene';

@@ -3,13 +3,9 @@ import { useEffect, useRef, useState, type MutableRefObject, type CSSProperties,
 import { Glyph } from '../ui/controls';
 import { x } from '../ui/explain';
 import { DECORS, type DecorId } from './art/decor';
-import { signLook } from './art/signs';
 import type { Looks } from './art/people';
-import { drawCellar } from './art/cellar';
-import { BAR, drawRoom, OUT, RW, SEATS, seatsFor, SPOTS, TOP, VH as RH, type Actor, type SpotId } from './art/room';
-import { DOOR, drawFront, drawStreet, FH, FW, SH, SW } from './art/street';
-import { drawPortal } from './art/portal';
-import { drawWalk, WH } from './art/walk';
+import { onPage, usePages } from './art/pages';
+import { BAR, DOOR, drawCellar, drawFront, drawPortal, drawRoom, drawStreet, drawWalk, FH, FINE, FRONT_TEXT, FW, OUT, RW, SEATS, seatsFor, SH, signLook, SPOTS, SW, TOP, VH as RH, WH, type Actor, type SpotId } from '#stage';
 import { go } from '../app/route';
 import { GROUND, heroesOn, lookOf, onWall, titleOf, useTavern, type Hero } from './store';
 
@@ -32,10 +28,15 @@ export function useLoop(ref: MutableRefObject<HTMLCanvasElement | null>, draw: (
     return () => { cancelAnimationFrame(frame); watch.disconnect(); size.disconnect(); };
   }, [calm]);
   useEffect(() => { if (still()) once.current(); }, deps);
+  // A painted picture can arrive later than the page.
+  useEffect(() => onPage(() => { if (still()) once.current(); }), []);
 }
 /** Gives the canvas as many pixels as the screen has, and returns the size of the box in those pixels. */
-export function fit(c: HTMLCanvasElement) { const k = Math.min(3, window.devicePixelRatio || 1), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; return { g, w, h, k }; }
-export const sheet = (w: number, h: number) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); return { c, g: c.getContext('2d')! }; };
+export function fit(c: HTMLCanvasElement) { const k = Math.min(3, window.devicePixelRatio || 1), w = Math.max(1, Math.round(c.clientWidth * k)), h = Math.max(1, Math.round(c.clientHeight * k)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.imageSmoothingEnabled = FINE > 1; return { g, w, h, k }; }
+/** A sheet of paper in the size of the plan. A painting has several real pixels for each pixel of the plan. */
+export const sheet = (w: number, h: number, fine = FINE) => { const c = Object.assign(document.createElement('canvas'), { width: Math.round(w * fine), height: Math.round(h * fine) }), g = c.getContext('2d')!; if (fine > 1) { g.scale(fine, fine); g.imageSmoothingQuality = 'high'; } return { c, g }; };
+/** Puts a part of a sheet onto the screen. The numbers are those of the plan. */
+export const show = (g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, w: number, h: number, W: number, H: number) => g.drawImage(c, x * FINE, y * FINE, w * FINE, h * FINE, 0, 0, W, H);
 export const ease = (q: number) => (q < 0.5 ? 2 * q * q : 1 - (1 - q) ** 2 * 2);
 
 /** A button that lies on a place in the picture. The picture moves it to the right position. */
@@ -61,11 +62,11 @@ export function StreetScene({ opening, enter, done }: { opening: boolean; enter:
     const { g, w, h } = fit(ref.current!), p = paper.current ??= sheet(SW, SH); if (opening) q.current = Math.min(1, q.current + dt / 1.5);
     const o = q.current, zoom = 1 + ease(Math.max(0, (o - 0.35) / 0.65)) * 4.4; glow.current += ((hover ? 1 : 0) - glow.current) * (still() ? 1 : Math.min(1, dt * 9)); drawStreet(p.g, t, ease(Math.min(1, o / 0.45)), hover, Math.max(glow.current, touch() && !still() && !opening ? 0.35 + 0.35 * Math.sin(t * 2) : 0));
     const { w: vw, h: vh } = cover(SW, SH, w, h, zoom), m = (zoom - 1) / 4.4, cx = SW / 2 + (DOOR.x + 20 - SW / 2) * Math.min(1, m * 1.3), rest = vw < SW - 1 ? DOOR.x + 17 : SW / 2, cy = 132 + (DOOR.y + 28 - 132) * Math.min(1, m * 1.3), v = view.current = { x: Math.max(0, Math.min(SW - vw, (m ? cx : rest) - vw / 2)), y: Math.max(0, Math.min(SH - vh, cy - vh / 2)), w: vw, h: vh };
-    g.drawImage(p.c, v.x, v.y, vw, vh, 0, 0, w, h); lay(spot.current, { x: DOOR.x - 4, y: DOOR.y - 4, w: DOOR.w + 8, h: DOOR.h + 6 }, v, ref.current!);
+    show(g, p.c, v.x, v.y, vw, vh, w, h); lay(spot.current, { x: DOOR.x - 4, y: DOOR.y - 4, w: DOOR.w + 8, h: DOOR.h + 6 }, v, ref.current!);
     if (o > 0.8) { g.fillStyle = `rgba(255,214,140,${((o - 0.8) * 5).toFixed(2)})`; g.fillRect(0, 0, w, h); }
     if (o >= 1 && !told.current) { told.current = true; done(); } return opening || Math.abs((hover ? 1 : 0) - glow.current) > 0.02;
   }, [opening, hover]);
-  return <section className="scene-box" aria-label="Picture of the tavern"><canvas ref={ref} className="scene street-scene" role="img" aria-label="A tavern in the evening. Its windows shine, smoke rises from the chimney, and a black cat sits on a barrel under the sign." />
+  return <section className="scene-box" aria-label="Picture of the tavern"><canvas ref={ref} className="scene street-scene" role="img" aria-label={FRONT_TEXT} />
     {!opening && <button ref={spot} type="button" className="hotspot" data-tour="spot" aria-label="Open the door" onClick={enter} onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}><Sign s={{ sign: 'Open the door', hover: true }} /></button>}</section>;
 }
 
@@ -129,7 +130,7 @@ export function RoomScene({ floor, focus, spots, aim = 160, cellar, said }: { /*
     if (cellar) { hang.current = Math.min(1, hang.current + dt / 1.6); drawCellar(p.g, t, { fallen: onWall(heroes, 'fallen'), legend: onWall(heroes, 'legend'), fresh: fresh ? { id: fresh, q: still() ? 1 : hang.current } : undefined, lit: glow }); } else drawRoom(p.g, t, { ...look, time: all.past.length > 0, seated: seats.filter((s) => s.h.id !== hide), actors, door: door.current, lit: glow });
     // The view keeps the shape of its box, and it never shows more than the room.
     const tall = w < h, z = tall ? 1 + (Math.max(c.z, 1) - 1) * 0.3 : Math.max(c.z, 1), { w: vw, h: vh } = cover(RW, RH, w, h, z), v = view.current = { x: Math.max(0, Math.min(RW - vw, c.x - vw / 2)), y: Math.max(0, Math.min(RH - vh, c.y - vh * (focus.at !== 'floor' || close ? 0.3 : 0.5))), w: vw, h: vh };
-    g.drawImage(p.c, v.x, v.y, v.w, v.h, 0, 0, w, h); for (const q of spots) lay(buttons.current.get(q.id) ?? null, { ...q.box, y: q.box.y + TOP }, v, ref.current!);
+    show(g, p.c, v.x, v.y, v.w, v.h, w, h); for (const q of spots) lay(buttons.current.get(q.id) ?? null, { ...q.box, y: q.box.y + TOP }, v, ref.current!);
     const end = focus.at !== 'floor' || close || m ? 'none' : `${v.x > 4 ? 'left' : ''} ${v.x + v.w < RW - 4 ? 'right' : ''}`; if (end !== ends) setEnds(end); return moving || !!drag.current || (!!fresh && hang.current < 1) || spots.some((q) => Math.abs((glow[q.id] ?? 0) - (q.id === hot ? 1 : 0)) > 0.02);
   }, [floor, focus.at, near(focus), id, mid, spots, hot, heroes, campaigns, look.decor, look.who, all.past.length > 0, quiet && focus.h?.race, quiet && focus.h?.cls]);
 
@@ -152,10 +153,10 @@ export function RoomScene({ floor, focus, spots, aim = 160, cellar, said }: { /*
 
 /** A part of one floor as a small picture: the tables for the plan of the house, or the fire for a kind of decor. */
 export function FloorPicture({ floor, heroes, decor }: { floor: string; heroes: Hero[]; decor?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null), look = lookOf(useTavern((s) => s), floor), kind = decor ?? look.decor, key = heroes.map((h) => `${h.id}${h.race}${h.cls}${h.role}`).join(), high = decor ? 150 : 124;
+  const ref = useRef<HTMLCanvasElement>(null), look = lookOf(useTavern((s) => s), floor), kind = decor ?? look.decor, arrived = usePages(), key = heroes.map((h) => `${h.id}${h.race}${h.cls}${h.role}`).join(), high = decor ? 150 : 124;
   useEffect(() => { // The pictures come one after another, so that the page can already be used.
-    const n = Math.max(0, DECORS.findIndex((d) => d.id === decor)), t = setTimeout(() => { const c = ref.current; if (!c) return; const p = sheet(RW, RH); drawRoom(p.g, 2.3, { ...look, decor: kind, seated: seating(heroes, floor), actors: [], door: 0 }); c.width = decor ? 240 : RW; c.height = high; c.getContext('2d')!.drawImage(p.c, decor ? -170 : 0, decor ? -16 : TOP - 162); }, n * 30); return () => clearTimeout(t);
-  }, [floor, key, kind, look.who]);
+    const n = Math.max(0, DECORS.findIndex((d) => d.id === decor)), t = setTimeout(() => { const c = ref.current; if (!c) return; const p = sheet(RW, RH); drawRoom(p.g, 2.3, { ...look, decor: kind, seated: seating(heroes, floor), actors: [], door: 0 }); const wide = decor ? 240 : RW, x = decor ? 170 : 0, y = decor ? 16 : 162 - TOP; c.width = wide * Math.min(2, FINE); c.height = high * Math.min(2, FINE); show(c.getContext('2d')!, p.c, x, y, wide, high, c.width, c.height); }, n * 30); return () => clearTimeout(t);
+  }, [floor, key, kind, look.who, arrived]);
   return <canvas ref={ref} className="scene floor-picture" aria-hidden="true" />;
 }
 export function FrontPicture({ hover }: { hover: boolean }) {
@@ -165,7 +166,7 @@ export function FrontPicture({ hover }: { hover: boolean }) {
 }
 export function WalkScene({ h }: { h: Hero }) {
   const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), from = useRef(0);
-  useLoop(ref, (t) => { const { g, w, h: high } = fit(ref.current!), wide = Math.max(60, Math.round((w / high) * WH)); let p = paper.current; if (!p || p.c.width !== wide) p = paper.current = sheet(wide, WH); from.current ||= t; drawWalk(p.g, wide, t - from.current, h, still()); g.drawImage(p.c, 0, 0, w, high); return false; }, [h.race, h.cls, h.id]);
+  useLoop(ref, (t) => { const { g, w, h: high } = fit(ref.current!), wide = Math.max(60, Math.round((w / high) * WH)); let p = paper.current; if (!p || p.c.width !== wide * FINE) p = paper.current = sheet(wide, WH); from.current ||= t; drawWalk(p.g, wide, t - from.current, h, still()); g.drawImage(p.c, 0, 0, w, high); return false; }, [h.race, h.cls, h.id]);
   return <canvas ref={ref} className="scene" role="img" aria-label={`${titleOf(h)} walks on a road through hills and forests.`} />;
 }
 
@@ -177,12 +178,12 @@ export const dive = () => { diving = true; go('codex'); };
 export function CodexScene({ floor, turn, busy }: { floor: string; turn: string; busy: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null), paper = useRef<ReturnType<typeof sheet>>(null), room = useRef<ReturnType<typeof sheet>>(null), fall = useRef(diving && !still() ? 0 : 1), rush = useRef(0), way = useRef(0), all = useTavern((s) => s), look = lookOf(all, floor); useEffect(() => { diving = false; }, []); useEffect(() => { rush.current = 1; }, [turn]);
   useLoop(ref, (t, dt) => {
-    const { g, w, h } = fit(ref.current!), high = 150, wide = Math.max(70, Math.round((w / h) * high)); let p = paper.current; if (!p || p.c.width !== wide) p = paper.current = sheet(wide, high);
+    const { g, w, h } = fit(ref.current!), high = 150, wide = Math.max(70, Math.round((w / h) * high)); let p = paper.current; if (!p || p.c.width !== wide * FINE) p = paper.current = sheet(wide, high);
     rush.current = busy ? 1 : Math.max(0, rush.current - dt * 1.3); way.current += dt * (0.35 + ease(rush.current) * 3.2); if (fall.current < 1) fall.current = Math.min(1, fall.current + dt / 1.5); const q = fall.current;
     if (q > 0.5 || q >= 1) { drawPortal(p.g, wide, high, still() ? 4 : way.current + 4, rush.current); g.drawImage(p.c, 0, 0, w, h); }
     if (q < 1) { // The room comes closer until the ball fills the screen. Then the world inside opens like a window.
       const k = room.current ??= sheet(RW, RH); if (q < 0.62) drawRoom(k.g, t, { ...look, seated: seating(heroesOn(all, floor), floor), actors: [], door: 0 }); const z = 1 + ease(Math.min(1, q / 0.62)) ** 2 * 15, { w: vw, h: vh } = cover(RW, RH, w, h, z), near = Math.min(1, (z - 1) / 3), x = Math.max(0, Math.min(RW - vw, RW / 2 + (312 - RW / 2) * near - vw / 2)), y = Math.max(0, Math.min(RH - vh, RH / 2 + (164 + TOP - RH / 2) * near - vh / 2));
-      const open = Math.max(0, (q - 0.5) / 0.5) ** 2 * Math.hypot(w, h) * 0.56, step = Math.max(4, h / 60); g.save(); g.beginPath(); g.rect(0, 0, w, h); for (let v = -open; v < open; v += step) { const s = Math.round(Math.sqrt(Math.max(0, open * open - v * v)) / step) * step; g.rect(w / 2 - s, h / 2 + v, s * 2, step + 0.5); } g.clip('evenodd'); g.drawImage(k.c, x, y, vw, vh, 0, 0, w, h); g.restore();
+      const open = Math.max(0, (q - 0.5) / 0.5) ** 2 * Math.hypot(w, h) * 0.56, step = Math.max(4, h / (FINE > 1 ? 240 : 60)); g.save(); g.beginPath(); g.rect(0, 0, w, h); for (let v = -open; v < open; v += step) { const s = Math.round(Math.sqrt(Math.max(0, open * open - v * v)) / step) * step; g.rect(w / 2 - s, h / 2 + v, s * 2, step + 0.5); } g.clip('evenodd'); show(g, k.c, x, y, vw, vh, w, h); g.restore();
     } return q < 1 || rush.current > 0;
   }, [turn, busy]);
   return <section className="scene-box" aria-label="Picture of the codex"><canvas ref={ref} className="scene" role="img" aria-label="A world of green mist inside the crystal ball. Old signs turn around a bright light." /></section>;

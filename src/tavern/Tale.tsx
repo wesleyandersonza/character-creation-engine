@@ -3,11 +3,10 @@
  * There are no plain buttons for the answers: every answer is a thing on the ground, and the player uses it on the gold thing.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { paintDie } from './art/crystal';
 import { PIXELS, usePages } from './art/pages';
 import { KEEPS } from './art/people';
 import { PORTRAIT } from './art/portrait';
-import { paintKeep, wallOf } from './Keep';
+import { paintCrystal, paintKeep, wallOf, FINE } from '#stage';
 import { BOX, drawTale, GOLD, PLACE_NAMES, readyPages, SH, SW, thingBox, type Mood, type Stage, type Tint } from './art/tale';
 import type { Act, TaleScene } from './game/play';
 import { THEMES } from './game/colours';
@@ -31,12 +30,13 @@ export const rollDice = () => { rolling = true; };
 function Roll({ who, decor, done }: { who: number; decor: string; done: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null), q = useRef(0), turn = useRef(0.4), end = useRef(false), stop = () => { if (!end.current) { end.current = true; done(); } }, paper = useRef<{ c: HTMLCanvasElement; g: CanvasRenderingContext2D }>(null);
   useLoop(ref, (t, dt) => {
-    const el = ref.current!, { g, w, h } = fit(el), H = 200, W = Math.max(90, Math.round((w / h) * H)); let p = paper.current; if (!p || p.c.width !== W) p = paper.current = sheet(W, H); q.current += dt / 4.2; const k = q.current; if (k >= 1 || still()) { stop(); return false; }
+    const el = ref.current!, { g, w, h } = fit(el), H = 200, W = Math.max(90, Math.round((w / h) * H)); let p = paper.current; if (!p || p.c.width !== W * FINE) p = paper.current = sheet(W, H); q.current += dt / 4.2; const k = q.current; if (k >= 1 || still()) { stop(); return false; }
     const big = Math.max(0, (k - 0.66) / 0.34), rise = ease(Math.min(1, k / 0.2)), dark = Math.min(1, k * 1.9), fast = 0.7 + Math.min(1, k / 0.66) ** 2.4 * 15; turn.current += dt * fast; p.g.clearRect(0, 0, W, H);
     if (big < 0.5) { p.g.drawImage(wallOf(decor), 0, 0, W, H); p.g.save(); p.g.translate(Math.round(W / 2 - PORTRAIT.w), H - PORTRAIT.h * 2 + 40); p.g.scale(2, 2); paintKeep(p.g, t, who, null, k < 0.5); p.g.restore(); p.g.fillStyle = `rgba(14,8,28,${(0.35 + dark * 0.6).toFixed(2)})`; p.g.fillRect(0, 0, W, H); }
     const cx = W / 2, cy = H * (0.86 - 0.34 * rise), r = 15 + rise * 21 + Math.min(1, k / 0.66) * 12 + big ** 3 * Math.hypot(W, H) * 1.3;
-    if (big < 0.75) { p.g.save(); p.g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { p.g.fillStyle = `rgba(130,110,255,${(0.05 + k * 0.05).toFixed(3)})`; const R = r * (1.2 + i * 0.26) + Math.sin(t * 5 + i) * 2; for (let j = -R; j < R; j += 2) { const v = Math.round(Math.sqrt(Math.max(0, R * R - j * j)) / 2) * 2; p.g.fillRect(Math.round(cx - v), Math.round(cy + j), v * 2, 2); } } p.g.restore(); for (let i = 0; i < 46; i++) { const a = i * 2.4 + turn.current * (0.5 + (i % 3) * 0.2), u = ((i * 37) % 100) / 100, R = r + 8 + u * 66 * (1 - big); p.g.fillStyle = ['#a8f0ff', '#d8b0ff', '#ffffff', '#ffc8f0'][i % 4]; const n = i % 5 === 0 ? 2 : 1; p.g.fillRect(Math.round(cx + Math.cos(a) * R), Math.round(cy + Math.sin(a) * R * 0.62), n + Math.round(fast / 5), n); } }
-    const d = p.g.getImageData(0, 0, W, H); paintDie(d, cx, cy, r, [turn.current, 0.5 + turn.current * 0.31, 0.2 + Math.sin(turn.current * 0.4) * 0.3], Math.min(1, big * 1.5), Math.max(0, (big - 0.55) / 0.45)); if (big > 0.62) { const s = d.data, cut = (big - 0.62) / 0.38; for (let i = 3; i < s.length; i += 4) if (s[i] && ((i >> 2) * 7919) % 97 < cut * 97) s[i] = 0; } p.g.putImageData(d, 0, 0);
+    if (big < 0.75 && FINE > 1) { const R = r * 2.1, s = p.g.createRadialGradient(cx, cy, r * 0.6, cx, cy, R); s.addColorStop(0, `rgba(255,214,120,${(0.3 + k * 0.3).toFixed(2)})`); s.addColorStop(1, 'rgba(255,190,90,0)'); p.g.fillStyle = s; p.g.fillRect(cx - R, cy - R, R * 2, R * 2); for (let i = 0; i < 46; i++) { const a = i * 2.4 + turn.current * (0.5 + (i % 3) * 0.2), q = r + 8 + (((i * 37) % 100) / 100) * 66 * (1 - big); p.g.fillStyle = ['#ffe9a8', '#f2c860', '#ffffff', '#f6b8a0'][i % 4]; p.g.beginPath(); p.g.arc(cx + Math.cos(a) * q, cy + Math.sin(a) * q * 0.62, i % 5 === 0 ? 1.1 : 0.6, 0, 7); p.g.fill(); } }
+    if (big < 0.75 && FINE === 1) { p.g.save(); p.g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { p.g.fillStyle = `rgba(130,110,255,${(0.05 + k * 0.05).toFixed(3)})`; const R = r * (1.2 + i * 0.26) + Math.sin(t * 5 + i) * 2; for (let j = -R; j < R; j += 2) { const v = Math.round(Math.sqrt(Math.max(0, R * R - j * j)) / 2) * 2; p.g.fillRect(Math.round(cx - v), Math.round(cy + j), v * 2, 2); } } p.g.restore(); for (let i = 0; i < 46; i++) { const a = i * 2.4 + turn.current * (0.5 + (i % 3) * 0.2), u = ((i * 37) % 100) / 100, R = r + 8 + u * 66 * (1 - big); p.g.fillStyle = ['#a8f0ff', '#d8b0ff', '#ffffff', '#ffc8f0'][i % 4]; const n = i % 5 === 0 ? 2 : 1; p.g.fillRect(Math.round(cx + Math.cos(a) * R), Math.round(cy + Math.sin(a) * R * 0.62), n + Math.round(fast / 5), n); } }
+    paintCrystal(p.g, W, H, cx, cy, r, [turn.current, 0.5 + turn.current * 0.31, 0.2 + Math.sin(turn.current * 0.4) * 0.3], Math.min(1, big * 1.5), Math.max(0, (big - 0.55) / 0.45)); if (big > 0.62 && FINE === 1) { const d = p.g.getImageData(0, 0, W, H); const s = d.data, cut = (big - 0.62) / 0.38; for (let i = 3; i < s.length; i += 4) if (s[i] && ((i >> 2) * 7919) % 97 < cut * 97) s[i] = 0; p.g.putImageData(d, 0, 0); }
     g.clearRect(0, 0, w, h); g.drawImage(p.c, 0, 0, w, h); return true;
   }, []);
   return <div className="roll" aria-hidden="true" onPointerDown={stop}><canvas ref={ref} /></div>;
@@ -44,7 +44,7 @@ function Roll({ who, decor, done }: { who: number; decor: string; done: () => vo
 /** A small crystal that turns the story back by one scene. */
 function BackDie({ label, press }: { label: string; press: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null), hot = useRef(false), turn = useRef(0.5);
-  useLoop(ref, (_, dt) => { const c = ref.current!, n = 56; if (c.width !== n) { c.width = n; c.height = n; } const g = c.getContext('2d')!; turn.current -= Math.min(dt, 0.1) * (hot.current ? 4 : 0.6); const d = g.createImageData(n, n); paintDie(d, n / 2, n / 2, 25, [turn.current, 0.5, 0.2]); g.putImageData(d, 0, 0); return hot.current; }, []);
+  useLoop(ref, (_, dt) => { const c = ref.current!, n = 56 * Math.min(2, FINE); if (c.width !== n) { c.width = n; c.height = n; } const g = c.getContext('2d')!; turn.current -= Math.min(dt, 0.1) * (hot.current ? 4 : 0.6); g.clearRect(0, 0, n, n); paintCrystal(g, n, n, n / 2, n / 2, n * 0.446, [turn.current, 0.5, 0.2]); return hot.current; }, []);
   return <button type="button" className="back-die" aria-label={label} onClick={press} onPointerEnter={() => { hot.current = true; }} onPointerLeave={() => { hot.current = false; }}><canvas ref={ref} aria-hidden="true" /><span aria-hidden="true">{label}</span></button>;
 }
 
@@ -52,7 +52,7 @@ function BackDie({ label, press }: { label: string; press: () => void }) {
 const small = new WeakMap<HTMLCanvasElement, ReturnType<typeof sheet>>();
 const paint = (c: HTMLCanvasElement, x: number, y: number, s: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const { g, w, h } = fit(c); if (!PIXELS) { g.save(); g.scale(s, s); g.translate(-x, -y); draw(g); g.restore(); return; }
-  const k = s / PIXELS, W = Math.ceil(w / k) + 1, H = Math.ceil(h / k) + 1; let p = small.get(c); if (!p || p.c.width !== W || p.c.height !== H) small.set(c, (p = sheet(W, H)));
+  const k = s / PIXELS, W = Math.ceil(w / k) + 1, H = Math.ceil(h / k) + 1; let p = small.get(c); if (!p || p.c.width !== W || p.c.height !== H) small.set(c, (p = sheet(W, H, 1)));
   p.g.save(); p.g.scale(PIXELS, PIXELS); p.g.translate(-x, -y); draw(p.g); p.g.restore(); g.drawImage(p.c, 0, 0, W * k, H * k);
 };
 /** The nearest size that gives clean pixels. Below four screen pixels, half steps are allowed. */
