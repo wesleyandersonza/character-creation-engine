@@ -13,8 +13,9 @@ import { lineOf } from './names';
 import { getBackground } from './rules/backgrounds';
 import { itemName } from './rules/gear';
 import { ABILITIES, ABILITY_NAMES, ALIGNMENTS, nameOf, SKILLS } from './rules/model';
+import { abilityRolls, casterOf, inWords, spellRolls } from './rules/dice';
 import { getSpell } from './rules/magic';
-import { classLine } from './rules/multi';
+import { classLine, totalOf } from './rules/multi';
 import { preparedOf } from './SpellBook';
 import { work } from './rules/work';
 import { armorText, weaponText } from './steps';
@@ -56,7 +57,7 @@ export async function makeSheet(h: Hero, campaign: Campaign | undefined, json: s
   s.area('Equipment', h.gear.map((i) => `${i.n > 1 ? `${i.n} x ` : ''}${itemName(i)}${i.worn ? ' (in use)' : ''}`).join(', '), xr, yb + 19, half, low - 19, 8.5);
   // The features on their own pages
   const other = w.choices.filter((q) => q.kind === 'other' && q.picked.length).flatMap((q) => q.picked.map((id) => ({ q, o: q.options?.find((k) => k.id === id) }))).filter((q) => q.o?.text);
-  s.flow('Features and traits', [...(w.table.length ? [{ head: 'Numbers of the class', text: w.table.map(([k, v]) => `${k}: ${v}`).join('. ') }] : []), ...w.sources.flatMap((q) => q.features.map((f) => ({ head: `${f.name} (${q.name})`, text: `${f.text} Page ${f.page}.` }))), ...other.map(({ q, o }) => ({ head: `${q.name}: ${o!.name}`, text: o!.text ?? '' }))]);
+  s.flow('Features and traits', [...(w.table.length ? [{ head: 'Numbers of the class', text: w.table.map(([k, v]) => `${k}: ${v}`).join('. ') }] : []), ...w.sources.flatMap((q) => q.features.map((f) => ({ head: `${f.name} (${q.name})`, text: [f.text, inWords(abilityRolls(f.name, { w, race: h.race, total: totalOf(h), at: q.at })), `Page ${f.page}.`].filter(Boolean).join(' ') }))), ...other.map(({ q, o }) => ({ head: `${q.name}: ${o!.name}`, text: [o!.text, inWords(abilityRolls(o!.name, { w, race: h.race, total: totalOf(h), at: w.sources.find((k) => k.choices.some((c) => c.id === q.id))?.at }))].filter(Boolean).join(' ') }))]);
   if (w.casts.length || w.spells.size) {
     const list = [...w.spells].map(([id, from]) => ({ q: getSpell(id)!, from })).filter((k) => k.q).sort((m, n) => m.q.level - n.q.level || m.q.name.localeCompare(n.q.name)), ready = preparedOf(w), pact = w.magics.find((k) => k.cls === 'warlock')?.magic;
     if (w.casts.length) { const g = s.start('panel'); let yy = s.heading('Spells', g.x, g.y); const n = (g.w - 24) / 5;
@@ -65,7 +66,7 @@ export async function makeSheet(h: Hero, campaign: Campaign | undefined, json: s
       yy = s.heading('Spell slots', g.x, yy + 4);
       for (let i = 0; i < 9; i++) { const cx = g.x + (i % 3) * (g.w / 3), cy = yy + Math.floor(i / 3) * 20, k = (w.slots[i] ?? 0) + (pact?.max === i + 1 ? pact.slots[i] : 0); s.text(`Level ${i + 1}`, cx, cy + 3, 9); s.box(`Slots of level ${i + 1}`, k || '', cx + 42, cy, 26, 15, { size: 9, align: 'center' }); for (let j = 0; j < Math.min(5, k); j++) s.tick(`Level ${i + 1}, slot ${j + 1} used`, false, cx + 74 + j * 14, cy + 2); }
       if (pact && w.slots.length) s.text(`${pact.slots[pact.max - 1]} of the slots of level ${pact.max} belong to the pact. They come back after a short rest.`, g.x, yy + 60, 8, { hex: PAL.soft }); yy = s.heading('Your spells', g.x, yy + 72); const rows = [...new Set(list.map((k) => k.q.level))].map((l) => `${l ? `Level ${l}` : 'Cantrips'}: ${list.filter((k) => k.q.level === l).map((k) => k.q.name + (ready.has(k.q.id) ? ' (prepared)' : '')).join(', ')}`).join('\n'); s.area('Your spells', rows, g.x, yy, g.w, (g.bottom - yy) * 0.6, 9.5); yy += (g.bottom - yy) * 0.6 + 8; yy = s.heading('More spells and scrolls', g.x, yy); s.area('More spells and scrolls', '', g.x, yy, g.w, g.bottom - yy); }
-    s.flow('What the spells do', list.map(({ q }) => ({ head: `${q.name} (${q.level ? `level ${q.level}` : 'cantrip'})`, text: `${q.text} Page ${q.page}.` })));
+    s.flow('What the spells do', list.map(({ q, from }) => ({ head: `${q.name} (${q.level ? `level ${q.level}` : 'cantrip'})`, text: [q.text, inWords(spellRolls(q, casterOf(w, h.race, totalOf(h), q, from))), `Page ${q.page}.`].filter(Boolean).join(' ') })));
   }
   const last = s.start('panel'), ly = s.heading('Notes', last.x, last.y); s.area('Notes', h.notes, last.x, ly, last.w, last.bottom - ly - 14); s.text(`${h.name}: ${lineOf(h)}. Made with the Character Creation Engine. The texts are short summaries with page numbers of the Player's Handbook.`, last.x, last.bottom - 9, 7.5, { hex: PAL.soft, w: last.w });
   const all: PDFForm = s.doc.getForm(), seen = Object.fromEntries(Object.keys(BACK).map((k) => [k, all.getTextField(k).getText() ?? '']));

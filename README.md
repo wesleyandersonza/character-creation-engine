@@ -100,6 +100,7 @@ These commands check and build the app:
 | `src/tavern/game` | The game of questions. `quiz.ts` has the questions, the answers and their points, and `play.ts` turns them into scenes. `things.ts` and `world.ts` name the objects, places and creatures. `intent.ts`, `ways.ts` and `end.ts` belong to an earlier version of the game that no page uses any more |
 | `src/tavern/game/colours.ts` | The five colour themes that the answers bring into the pictures of the pixel and the manuscript edition, the classes that belong to each of them, and their strength after every answer |
 | `src/tavern/keepers.ts` | How the ten barkeepers talk, ask and chat |
+| `src/tavern/rules/dice.ts` | The dice of all spells and abilities: what to roll, how it grows, and what a save changes. The codex, the sheets, the fight page and the PDF all use it. The numbers of a character are filled in |
 | `src/tavern/rules/multi.ts` | The optional rule for more than one class |
 | `src/tavern/codex.ts` | The entries of the codex, and the search |
 | `data/phb-spells.txt`, `data/phb-pages.json` | Our own summaries and page numbers for the spells. `node scripts/build-tavern-spells.mjs` makes `spells.json` from them |

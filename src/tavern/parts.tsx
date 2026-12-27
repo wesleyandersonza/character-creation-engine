@@ -9,6 +9,9 @@ import { MagicFacts, SpellList } from './SpellBook';
 import { getBackground } from './rules/backgrounds';
 import { getThing, itemKey, itemName, KIND_NAMES, pile, THINGS } from './rules/gear';
 import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, ALIGNMENTS, nameOf, SKILLS, type Item } from './rules/model';
+import { abilityRolls } from './rules/dice';
+import { totalOf } from './rules/multi';
+import { Rolls } from './Rolls';
 import { able, type Work } from './rules/work';
 import { armorText, Features, signed, thingText, weaponText } from './steps';
 import { changeHero, type Hero } from './store';
@@ -41,17 +44,17 @@ export function Things({ h, w, short }: { h: Hero; w: Work; /** Only the coins a
     <form className="row end-line" onSubmit={(e) => { e.preventDefault(); const name = own.trim().slice(0, 120); if (name) { gear(pile([...h.gear, { id: 'own', name, n: 1 }])); setOwn(''); } }}><Field label="Something else" value={own} set={setOwn} /><Btn glyph="add" type="submit" disabled={!own.trim()}>Add this</Btn></form></>;
 }
 /** What a class and a race can do. */
-export function FeatureList({ w }: { w: Work }) {
+export function FeatureList({ w, h }: { w: Work; h: Hero }) {
   return <>
         {w.table.length > 0 && <dl className="facts">{w.table.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-        {w.sources.map((s) => { const mine = w.choices.filter((c) => c.kind === 'other' && c.picked.length && c.id !== 'bg.two' && !/(^|:)asi\.\d+$/.test(c.id) && s.choices.some((q) => q.id === c.id)).flatMap((c) => c.picked.map((id) => ({ c, o: c.options!.find((q) => q.id === id)! }))); return <section key={s.step + s.name}><Head name={s.name} />{mine.length > 0 && <ul className="plain-list features">{mine.map(({ c, o }) => <li key={c.id + o.id}><b>{c.name}: {o.name}</b>{o.text && <><br />{o.text}</>}</li>)}</ul>}<Features list={s.features} /></section>; })}
+        {w.sources.map((s) => { const mine = w.choices.filter((c) => c.kind === 'other' && c.picked.length && c.id !== 'bg.two' && !/(^|:)asi\.\d+$/.test(c.id) && s.choices.some((q) => q.id === c.id)).flatMap((c) => c.picked.map((id) => ({ c, o: c.options!.find((q) => q.id === id)! }))); return <section key={s.step + s.name}><Head name={s.name} />{mine.length > 0 && <ul className="plain-list features">{mine.map(({ c, o }) => <li key={c.id + o.id}><b>{c.name}: {o.name}</b>{o.text && <><br />{o.text}</>}<Rolls list={abilityRolls(o.name, { w, race: h.race, total: totalOf(h), at: s.at })} /></li>)}</ul>}<Features list={s.features} own={{ w, race: h.race, total: totalOf(h), at: s.at }} /></section>; })}
         <p className="soft">The page numbers belong to the {BOOK}. The texts are short summaries.</p>
   </>;
 }
 export function Magic({ h, w }: { h: Hero; w: Work }) {
   return <>
         {w.casts.length ? <>{w.casts.map((c) => <div key={c.cls}>{w.casts.length > 1 && <h3>{c.name}</h3>}<div className="nums sheet-nums"><Num name="Spell save DC" s={c.dc} term="dc" /><Num name="Spell attack" s={c.hit} plus term="spell-attack" /></div></div>)}<MagicFacts w={w} /></> : <p>The class of {h.name} has no spells at this level.</p>}
-        {(w.casts.length > 0 || w.spells.size > 0) && <SpellList w={w} />}
+        {(w.casts.length > 0 || w.spells.size > 0) && <SpellList w={w} h={h} />}
   </>;
 }
 export function Story({ h }: { h: Hero }) {

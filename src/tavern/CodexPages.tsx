@@ -4,6 +4,7 @@ import { go } from '../app/route';
 import { Btn, Field, Fold, Select } from '../ui/controls';
 import { CLASSES } from './basics';
 import { CATS, getEntry, inCat, ponder, type Entry, type Part } from './codex';
+import { Rolls } from './Rolls';
 import { Cut } from './Cut';
 import { isDiving } from './Scene';
 
@@ -34,7 +35,7 @@ const Way = ({ cat }: { cat?: string }) => <nav className="row tight" aria-label
 /** Paragraphs, and lines that belong to a list. */
 function Text({ parts }: { parts: Part[] }) {
   const out: ReactNode[] = []; let rows: string[] = []; const end = () => { if (rows.length) out.push(<ul className="plain-list" key={out.length}>{rows.map((r) => { const m = /^([^:]{1,40}): (.+)$/.exec(r); return <li key={r}>{m ? <><b>{m[1]}:</b> {m[2]}</> : r}</li>; })}</ul>); rows = []; };
-  for (const p of parts) { if (p.text.startsWith('* ')) { rows.push(p.text.slice(2)); continue; } end(); out.push(p.name ? <section key={out.length}><h2>{p.name} {(p.level || p.page) && <span className="soft">({[p.level && `level ${p.level}`, p.page && `page ${p.page}`].filter(Boolean).join(', ')})</span>}</h2><p>{p.text}</p></section> : <p key={out.length}>{p.text}</p>); } end(); return <>{out}</>;
+  for (const p of parts) { if (p.text.startsWith('* ')) { rows.push(p.text.slice(2)); continue; } end(); out.push(p.name ? <section key={out.length}><h2>{p.name} {(p.level || p.page) && <span className="soft">({[p.level && `level ${p.level}`, p.page && `page ${p.page}`].filter(Boolean).join(', ')})</span>}</h2><p>{p.text}</p>{p.rolls && <Rolls list={p.rolls} />}</section> : <div key={out.length}><p>{p.text}</p>{p.rolls && <Rolls list={p.rolls} />}</div>); } end(); return <>{out}</>;
 }
 export function CodexEntry({ e }: { e: Entry }) {
   const all = inCat(e.cat), at = all.indexOf(e), before = all[at - 1], next = all[at + 1], from = useRef<{ x: number; y: number } | null>(null);

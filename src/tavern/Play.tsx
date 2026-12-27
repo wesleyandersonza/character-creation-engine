@@ -11,12 +11,14 @@ import { Cut, cutOf } from './Cut';
 import { lineOf } from './names';
 import { getThing, itemKey, itemName } from './rules/gear';
 import { attack, attacksOf, calm, cast, costOf, damage, heal, hpNow, left, longRest, nextTurn, shortRest, slotsOf, spend, takeSlot, type Fight, type Slot } from './rules/fight';
+import { casterOf, spellRolls, spellShort, useRolls, type Line } from './rules/dice';
 import { RULES } from './rules/howto';
 import { getSpell, type Spell } from './rules/magic';
 import { ABILITIES, ABILITY_NAMES, ABILITY_TEXT, SKILLS, type Item } from './rules/model';
 import { slicesOf, totalOf } from './rules/multi';
 import { able, work, type Work } from './rules/work';
 import { FREE, usesOf, type Cost, type Use } from './rules/uses';
+import { Rolls } from './Rolls';
 import { fit, sheet, useLoop } from './Scene';
 import { preparedOf, spellFacts } from './SpellBook';
 import { Features, signed, thingText } from './steps';
@@ -65,15 +67,17 @@ function Bag({ h, w, goods }: { h: Hero; w: Work; goods: ReactNode }) {
 const COST: Record<Cost, string> = { action: 'Action', bonus: 'Bonus action', reaction: 'Reaction', free: 'No action' };
 const restText = (u: Use) => (u.max >= FREE ? 'No limit.' : `Comes back after a ${u.rest === 'short' ? 'short or long' : 'long'} rest.`);
 /** One power with its uses. A pool of points has its own buttons. */
-function UseCard({ u, f, put }: { u: Use; f: Fight; put: (f: Fight, text?: string) => void }) {
+function UseCard({ u, f, put, rolls }: { rolls: Line[]; u: Use; f: Fight; put: (f: Fight, text?: string) => void }) {
   const [n, setN] = useState(1), rest = left(f, u), many = Math.min(n, Math.max(1, rest)), blocked = u.cost !== 'free' && f[u.cost], name = u.name === 'Spell of your race' ? getSpell(u.id.slice(5))!.name : u.name;
   return <section className="use"><h3>{name} <span className="tag">{COST[u.cost]}</span></h3>{u.max >= FREE ? <p><b>No limit</b></p> : u.max > 8 || u.pool ? <p><b>{rest} of {u.max}</b> left</p> : <Pips now={rest} max={u.max} name={name} />}
-    <p className="soft">{u.text || getSpell(u.id.slice(5))?.text} {restText(u)}</p>
+    <p className="soft">{u.text || getSpell(u.id.slice(5))?.text} {restText(u)}</p><Rolls list={rolls} />
     <div className="row">{u.pool && <Stepper label={`Points: ${name}`} hide value={many} min={1} max={Math.max(1, rest)} by={u.max > 20 ? [1, 5] : [1]} keys={false} set={setN} />}<Btn look="main" disabled={rest < 1 || blocked} aria-label={`Use: ${name}`} onClick={() => put(spend(f, u, u.pool ? many : 1), `${name}: ${u.max >= FREE ? 'used' : `${rest - (u.pool ? many : 1)} left`}.`)}>{rest < 1 ? 'Nothing left' : blocked ? `${COST[u.cost]} is used` : u.pool ? `Use ${many}` : 'Use'}</Btn>{rest < u.max && u.max < FREE && <Btn aria-label={`Give back one: ${name}`} onClick={() => put(spend(f, u, -1))}>Give one back</Btn>}</div></section>;
 }
+/** The dice of a power, with the numbers of the character. */
+const rollsOf = (u: Use, h: Hero, w: Work): Line[] => { const s = u.id.startsWith('race.') ? getSpell(u.id.slice(5)) : undefined; return s ? spellRolls(s, casterOf(w, h.race, totalOf(h), s, 'Your race')) : useRolls(u.name, { w, race: h.race, total: totalOf(h) }); };
 function Powers({ h, w }: { h: Hero; w: Work }) {
   const { f, put } = useFight(h, w), uses = usesOf(h, w);
-  return <>{uses.length > 0 && <><h2>Powers with a limit</h2><div className="uses">{uses.map((u) => <UseCard key={u.id} u={u} f={f} put={put} />)}</div></>}<h2>Everything that {h.name} can do</h2>{w.sources.map((s) => <Fold key={s.step + s.name} title={<span className="cut-head">{cutOf(s.name) && <Cut name={cutOf(s.name)!} size="small" />}<b>{s.name}</b></span>}><Features list={s.features} /></Fold>)}</>;
+  return <>{uses.length > 0 && <><h2>Powers with a limit</h2><div className="uses">{uses.map((u) => <UseCard key={u.id} u={u} f={f} put={put} rolls={rollsOf(u, h, w)} />)}</div></>}<h2>Everything that {h.name} can do</h2>{w.sources.map((s) => <Fold key={s.step + s.name} title={<span className="cut-head">{cutOf(s.name) && <Cut name={cutOf(s.name)!} size="small" />}<b>{s.name}</b></span>}><Features list={s.features} own={{ w, race: h.race, total: totalOf(h), at: s.at }} /></Fold>)}</>;
 }
 
 // ---- Spells ----
@@ -88,11 +92,11 @@ function Slots({ slots, f, put }: { slots: Slot[]; f: Fight; put: (f: Fight) => 
 }
 function Magic({ h, w }: { h: Hero; w: Work }) {
   const { f, put } = useFight(h, w), slots = slotsOf(f, w), list = readyOf(w, usesOf(h, w)); if (!list.length) return <p>{h.name} has no spells.</p>;
-  const act = (r: Ready, slot?: Slot, ritual = false) => { const s = r.s, n = r.use ? cast(spend(f, r.use), s) : cast(f, s, slot, ritual), rest = slot ? slot.left - 1 : 0; put(n, `${s.name}${ritual ? ' as a ritual' : ''}. ${slot ? `Slots of level ${slot.level} left: ${rest}.` : 'No slot is used.'}${s.conc ? ' You concentrate on it.' : ''}`); };
+  const by = (r: Ready) => casterOf(w, h.race, totalOf(h), r.s, r.from), act = (r: Ready, slot?: Slot, ritual = false) => { const s = r.s, n = r.use ? cast(spend(f, r.use), s) : cast(f, s, slot, ritual), rest = slot ? slot.left - 1 : 0; put(n, `${s.name}${ritual ? ' as a ritual' : ''}. ${spellShort(s) ? `Dice: ${spellShort(s, by(r), slot?.level)}. ` : ''}${slot ? `Slots of level ${slot.level} left: ${rest}.` : 'No slot is used.'}${s.conc ? ' You concentrate on it.' : ''}`); };
   return <>{w.casts.length > 0 && <div className="nums">{w.casts.flatMap((c) => [<span key={c.cls} className="num" {...xStat('dc', c.dc)}><span>{w.casts.length > 1 ? `${c.name}: ` : ''}Spell save DC</span><b>{c.dc.value}</b></span>, <span key={`${c.cls}h`} className="num" {...xStat('spell-attack', c.hit)}><span>{w.casts.length > 1 ? `${c.name}: ` : ''}Spell attack</span><b>{signed(c.hit.value)}</b></span>])}</div>}
     <Slots slots={slots} f={f} put={put} />
     {[...new Set(list.map((r) => r.s.level))].map((l) => <section key={l}><h2>{l ? `Level ${l}` : 'Cantrips'}</h2><ul className="casts">{list.filter((r) => r.s.level === l).map((r) => { const s = r.s, cost = costOf(s), blocked = cost !== 'free' && f[cost], fit2 = slots.filter((q) => q.level >= s.level); return <li key={s.id}>
-      <Fold title={<span className="fold-title"><b>{s.name}</b> <span className="tag">{COST[cost] === 'No action' ? s.time : COST[cost]}</span>{s.conc && <span className="tag">Concentration</span>}{r.note && <span className="tag">{r.note}</span>}</span>}><p>{s.text}</p><p className="soft">{spellFacts(s)}. {s.comps}. Page {s.page}.</p></Fold>
+      <Fold title={<span className="fold-title"><b>{s.name}</b> <span className="tag">{COST[cost] === 'No action' ? s.time : COST[cost]}</span>{spellShort(s) && <span className="tag dice">{spellShort(s, by(r))}</span>}{s.conc && <span className="tag">Concentration</span>}{r.note && <span className="tag">{r.note}</span>}</span>}><p>{s.text}</p><Rolls list={spellRolls(s, by(r))} /><p className="soft">{spellFacts(s)}. {s.comps}. Page {s.page}.</p></Fold>
       <div className="row tight" role="group" aria-label={`Cast ${s.name}`}>{l === 0 ? <Btn look="main" disabled={blocked} aria-label={`Cast ${s.name}`} onClick={() => act(r)}>Cast</Btn> : r.use ? <Btn look="main" disabled={!left(f, r.use) || blocked} aria-label={`Cast ${s.name}`} onClick={() => act(r)}>{left(f, r.use) ? 'Cast once' : 'Used'}</Btn> : r.note ? null : fit2.length ? <><span className="soft" aria-hidden="true">Slot level:</span>{fit2.map((q, i) => <Btn key={q.id} look={i === fit2.findIndex((k) => k.left > 0) ? 'main' : undefined} disabled={!q.left || blocked} aria-label={`Cast ${s.name} with a ${q.pact ? 'pact slot' : 'slot'} of level ${q.level}`} onClick={() => act(r, q)}>{q.pact ? `Pact ${q.level}` : q.level}</Btn>)}</> : <span className="soft">No slot is high enough.</span>}
         {s.ritual && l > 0 && !r.use && <Btn aria-label={`Cast ${s.name} as a ritual`} onClick={() => act(r, undefined, true)}>Ritual</Btn>}</div>{blocked && <p className="soft">Your {COST[cost].toLowerCase()} is used.</p>}</li>; })}</ul></section>)}</>;
 }
@@ -119,7 +123,7 @@ export function Combat({ h, tab }: { h: Hero; tab?: string }) {
         {at === 'act' && <><h2>Attacks</h2>{per > 1 && <p>{f.hits > 0 ? `${f.hits} ${f.hits === 1 ? 'attack is' : 'attacks are'} left in this action.` : `One action has ${per} attacks.`}</p>}<ul className="casts">{w.attacks.map((a) => <li key={a.id} className="hit"><Icon name={a.id === 'fist' ? 'mace' : iconFor(getThing(a.id))} /><span {...xStat('attack', a.hit, { title: `Attack: ${a.name}` })}><b>{a.name}</b><br />{signed(a.hit.value)} to hit. {a.damage} {a.type}.{a.notes.length > 0 && <><br /><span className="soft">{a.notes.join('. ')}.</span></>}</span><Btn look="main" disabled={f.action && f.hits < 1} aria-label={`Attack with: ${a.name}`} onClick={() => put(attack(f, per), `${a.name}: roll a d20 ${signed(a.hit.value)}. A hit deals ${a.damage} ${a.type}.`)}>Attack</Btn></li>)}</ul>
           <h2>Other actions</h2><ul className="casts basics">{BASIC.map((name) => <li key={name}><Fold title={<b>{name}</b>}><p>{rule(name)}</p></Fold><div className="row tight"><Btn disabled={f.action} aria-label={`Use your action: ${name}`} onClick={() => basic(name)}>{f.action ? 'Action used' : 'Do it'}</Btn>{quick && ['Dash', 'Disengage', 'Hide'].includes(name) && <Btn disabled={f.bonus} aria-label={`Use your bonus action: ${name}`} onClick={() => basic(name, true)}>As a bonus action</Btn>}</div></li>)}</ul></>}
         {at === 'magic' && <Magic h={h} w={w} />}
-        {at === 'powers' && (uses.length ? <div className="uses">{uses.map((u) => <UseCard key={u.id} u={u} f={f} put={put} />)}</div> : <p>{h.name} has no powers with a limit at this level.</p>)}
+        {at === 'powers' && (uses.length ? <div className="uses">{uses.map((u) => <UseCard key={u.id} u={u} f={f} put={put} rolls={rollsOf(u, h, w)} />)}</div> : <p>{h.name} has no powers with a limit at this level.</p>)}
         {at === 'state' && <Rest h={h} w={w} f={f} put={put} uses={uses} />}
       </div></section></div>;
 }

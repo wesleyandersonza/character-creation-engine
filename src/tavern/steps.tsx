@@ -8,7 +8,9 @@ import { MagicFacts, SpellChoice } from './SpellBook';
 import { BACKGROUNDS, getBackground, IDEAS } from './rules/backgrounds';
 import { CLASS_RULES } from './rules/classes';
 import { getThing, itemKey, itemName, KIND_NAMES, money, pile, THINGS, type Thing } from './rules/gear';
+import { abilityRolls } from './rules/dice';
 import { getSpell } from './rules/magic';
+import { Rolls } from './Rolls';
 import { raceRules } from './rules/races';
 import { totalOf } from './rules/multi';
 import { able, ARRAY, COST, gains, kitChoices, kitOf, modOf, place, POINTS, raises, spent, startScores, swap, work, type Choice } from './rules/work';
@@ -33,13 +35,14 @@ export function ChoiceBox({ c, b, set }: Props & { c: Choice }): ReactNode {
       <h3>{c.name}{c.page ? <span className="soft"> (page {c.page})</span> : null}</h3>
       <p className={c.open > 0 ? 'open' : 'soft'}>{c.open > 0 ? `Choose ${c.count === 1 ? 'one' : c.picked.length ? `${c.open} more` : c.count}.` : c.count > 1 ? 'Complete. To change it, choose one of your answers again to take it back.' : 'Complete.'} {c.help}</p>
       <div className={long ? 'picks' : 'row tight'}>{c.rows.map((r) => { const on = c.picked.includes(r.id), off = !!r.taken && !on; return long
-        ? <button key={r.id} type="button" className="pick" aria-pressed={on} disabled={off || (full && !on)} onClick={() => put(r.id)}><b>{r.name}</b><span>{off ? `${reason(r.taken!)} ${has ? '' : r.text ?? ''}` : r.text}</span></button>
+        ? <button key={r.id} type="button" className="pick" aria-pressed={on} disabled={off || (full && !on)} onClick={() => put(r.id)}><b>{r.name}</b><span>{off ? `${reason(r.taken!)} ${has ? '' : r.text ?? ''}` : r.text}</span>{r.text && !has && <Rolls list={abilityRolls(r.name)} />}</button>
         : <button key={r.id} type="button" className="btn toggle" aria-pressed={on} disabled={off || (full && !on)} title={off ? reason(r.taken!) : undefined} onClick={() => put(r.id)}>{on && <span aria-hidden="true">✓</span>}<span>{r.name}{off && <span className="sr"> (you already have this)</span>}</span></button>; })}</div>
     </div>
   );
 }
 const Choices = ({ b, set, list }: Props & { list: Choice[] }) => <>{list.map((c) => <ChoiceBox key={c.id} c={c} b={b} set={set} />)}</>;
-export const Features = ({ list }: { list: (Feature & { level?: number })[] }) => <ul className="plain-list features">{list.map((f) => <li key={f.name + f.level}><b>{f.name}</b> <span className="soft">({f.level && f.level > 1 ? `level ${f.level}, ` : ''}page {f.page})</span><br />{f.text}</li>)}</ul>;
+/** "own" fills in the numbers of a character. */
+export const Features = ({ list, own }: { list: (Feature & { level?: number })[]; own?: Parameters<typeof abilityRolls>[1] }) => <ul className="plain-list features">{list.map((f) => <li key={f.name + f.level}><b>{f.name}</b> <span className="soft">({f.level && f.level > 1 ? `level ${f.level}, ` : ''}page {f.page})</span><br />{f.text}<Rolls list={abilityRolls(f.name, own)} /></li>)}</ul>;
 const Facts = ({ list }: { list: [string, string][] }) => <dl className="facts">{list.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 
 function RaceStep({ b, set }: Props) {

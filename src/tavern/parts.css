@@ -31,3 +31,5 @@ h1 + .figure { margin-top: .75rem; } .soft + .says { margin-top: 1rem; }
 .chosen { margin-bottom: .75rem; } .level-up { margin-bottom: 1rem; } .goods li > span > .soft { line-height: 1.7; }
 .todo-steps { padding-left: 1.4rem; display: grid; gap: .9rem; } .todo-steps .btn { margin-top: .4rem; }
 .cut.small { width: 3rem; height: 3rem; } .cut-head { display: flex; align-items: center; gap: .6rem; } .signs { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .5rem 0; } .signs .cut { width: 5rem; height: 5rem; }
+/* The dice of spells and abilities */
+.rolls { display: grid; gap: .1rem; margin: .45rem 0; padding: .1rem 0 .1rem .7rem; border-left: 3px solid var(--accent-line); color: var(--ink); line-height: 1.4; } .rolls > span { min-width: 0; } .pick > .rolls { text-align: left; color: var(--ink); } .tag.dice { font-weight: 700; border-color: var(--accent-line); }

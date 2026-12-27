@@ -82,7 +82,7 @@ export function Sheet({ h, part, tab }: { h: Hero; part?: string; tab?: string }
       <nav className="steps" aria-label="Parts of the sheet">{PARTS.map((p) => <button key={p.id} type="button" className="btn toggle" aria-current={p.id === at ? 'page' : undefined} onClick={() => go(`sheet/${h.id}/${p.id}`, true)}>{p.name}</button>)}</nav>
       <Box title={PARTS.find((p) => p.id === at)!.name} k={{ numbers: 'numbers', features: 'feature', spells: 'spells', equipment: 'equipment', story: 'personality' }[at]} action={<Btn glyph="edit" onClick={() => edit({ numbers: 'scores', features: 'class', spells: w.choices.some((c) => c.step === 'spells') ? 'spells' : 'class', equipment: 'class', story: 'background' }[at]!)}>Change choices</Btn>}>
         {at === 'numbers' && <Numbers w={w} />}
-        {at === 'features' && <FeatureList w={w} />}
+        {at === 'features' && <FeatureList w={w} h={h} />}
         {at === 'spells' && <Magic h={h} w={w} />}
         {at === 'equipment' && <Things h={h} w={w} />}
         {at === 'story' && story}

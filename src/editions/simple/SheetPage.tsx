@@ -27,7 +27,7 @@ export function SheetPage({ h }: { h: Hero }) {
       <nav className="jump" aria-label="Parts of the sheet">{parts.map((p) => <button key={p.id} type="button" className="btn quiet" onClick={() => jump(p.id)}>{p.name}</button>)}</nav>
       {parts.map((p) => <section key={p.id} className="sheet-part" aria-labelledby={`part-${p.id}`}>
         <div className="part-head"><h2 id={`part-${p.id}`} tabIndex={-1} {...x({ numbers: 'numbers', features: 'feature', spells: 'spells', equipment: 'equipment', story: 'personality' }[p.id]!)}>{p.name}</h2>{STEP[p.id] && (p.id !== 'spells' || w.choices.some((c) => c.step === 'spells')) && <Btn onClick={() => go(`edit/${h.id}/${STEP[p.id]}`)} aria-label={`Change: ${p.name}`}>Change</Btn>}</div>
-        {p.id === 'numbers' ? <Numbers w={w} /> : p.id === 'features' ? <FeatureList w={w} /> : p.id === 'spells' ? <Magic h={h} w={w} /> : p.id === 'equipment' ? <Things h={h} w={w} /> : <Story h={h} />}
+        {p.id === 'numbers' ? <Numbers w={w} /> : p.id === 'features' ? <FeatureList w={w} h={h} /> : p.id === 'spells' ? <Magic h={h} w={w} /> : p.id === 'equipment' ? <Things h={h} w={w} /> : <Story h={h} />}
       </section>)}
       {open === 'share' && <Share h={h} close={shut} />}
       {open === 'more' && <Dialog title={`More for ${first}`} close={shut}><NameField h={h} /><Campaign d={h} set={(p) => changeHero(h.id, p)} /><div className="stack"><Btn onClick={() => { shut(); const c = copyHero(h); go(`sheet/${c.id}`); say(`This is ${c.name}.`); }}>Make a copy</Btn><Btn onClick={() => saveFile([h], h.name)}>Save a file</Btn><Btn onClick={() => setOpen('remove')}>Remove</Btn></div></Dialog>}
